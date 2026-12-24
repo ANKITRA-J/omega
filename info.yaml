@@ -1,0 +1,41 @@
+# Adapted from TinyTapeout/ttihp-verilog-template (Apache-2.0).
+project:
+  title: "Interval programmable I/O"
+  author: "ANKITRA-J"
+  discord: ""
+  description: "Reloadable timed pin sequencer with measured waits and latency branches"
+  language: "Verilog"
+  clock_hz: 50000000
+  tiles: "8x4"
+  top_module: "tt_um_ankitraj_interval"
+  source_files:
+    - "project.v"
+    - "store.v"
+    - "engine.v"
+
+pinout:
+  ui[0]: "Payload 0"
+  ui[1]: "Payload 1"
+  ui[2]: "Payload 2"
+  ui[3]: "Payload 3"
+  ui[4]: "Command 0"
+  ui[5]: "Command 1"
+  ui[6]: "Command 2"
+  ui[7]: "Request toggle"
+  uo[0]: "Readback 0"
+  uo[1]: "Readback 1"
+  uo[2]: "Readback 2"
+  uo[3]: "Readback 3"
+  uo[4]: "Partial instruction"
+  uo[5]: "Fault"
+  uo[6]: "Running"
+  uo[7]: "Acknowledge toggle"
+  uio[0]: "P0 TX / MOSI / SDA"
+  uio[1]: "P1 SCK / SCL"
+  uio[2]: "P2 MISO / RX"
+  uio[3]: "P3 CS_n"
+  uio[4]: "P4"
+  uio[5]: "P5"
+  uio[6]: "P6"
+  uio[7]: "P7"
+yaml_version: 6
