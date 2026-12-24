@@ -32,4 +32,5 @@ References: [RP2040 SDK, chapter 3](https://datasheets.raspberrypi.com/pico/sdk/
 - [x] Check signed timing margins and area after routing. Leave the single execution thread intact. The spare area would allow further experiments, but a second thread would also need pin ownership and arbitration rules.
 - [x] Use the spare instruction space for a pulse classifier and a program that chooses between two UART rates. Run all nine tests across RTL, mapped and routed netlists.
 - [x] Run the two formal harnesses and three negative controls. Publish no files or remote branches.
-- [ ] See [entry checklist](checklist.md) for outstanding release decisions and physical check status.
+- [x] Complete hardening, compare packaged files against TT precheck, and rerun the packaged gate netlist. Keep the verified layout and record the clock root fanout marker.
+- [ ] Review the [entry checklist](checklist.md) before any public release.

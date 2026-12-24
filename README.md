@@ -6,7 +6,9 @@ The defining pair of instructions is **WAIT + LATE**. WAIT records how many samp
 
 ## First experiment
 
-Use Python 3.11, Icarus Verilog and make. No hardware is needed.
+On the configured Mac, run [Verify-Interval.command](Verify-Interval.command) to repeat the simulations, negative controls and formal checks. The launcher also runs the local packaged netlist when the IHP models are available. It installs nothing.
+
+For a fresh checkout, use Python 3.11, Icarus Verilog and make. No hardware is needed.
 
 ```sh
 python3 -m venv .venv
@@ -45,7 +47,7 @@ The footprint is the 8×4 IHP CMOS5L template. The core uses 64 writable 24-bit 
 - [Physical measurements](reports/README.md) and [entry checklist](docs/checklist.md)
 - [Tiny Tapeout datasheet](docs/info.md)
 
-Nine pin-level tests passed on RTL, the synthesized netlist and the routed netlist. With a 20 ns clock, post-route worst slack is +6.1662 ns setup and +0.1065 ns hold across the three analyzed corners. These are local EDA results. Silicon performance remains unmeasured.
+Nine pin-level tests passed on RTL, the synthesized netlist and the routed netlist. With a 20 ns clock, post-route worst slack is +6.1662 ns setup and +0.1065 ns hold across the three analyzed corners. The local TT GDS flow completed and [precheck passed 10/10](reports/precheck.md). One clock-buffer fanout marker remains detailed in the [physical report](reports/README.md). These are local EDA results. Silicon performance remains unmeasured.
 
 ![KLayout render of the routed 8 by 4 layout](docs/layout.png)
 

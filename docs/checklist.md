@@ -17,8 +17,13 @@
 - [x] Apache-2.0 license and template attribution included.
 - [x] Local functional gate simulation, strongly recommended by the organizers.
 - [x] Local synthesis, placement, routing, clock tree, parasitic extraction and post-route STA.
+- [x] Full native LibreLane 3.1.0 run completed with the TT 8×4 configuration. [Antenna, Magic DRC and layout versus schematic passed](../reports/manufacturability.rpt).
+- [x] [Tiny Tapeout precheck](../reports/precheck.md) passed all ten applicable checks, including KLayout CMOS5L DRC. The prechecked GDS, LEF and netlist match the local package byte for byte.
+- [x] Tiny Tapeout documentation check passed. Local datasheet source is included. The optional actions PDF render has not run.
 
 ## Release decisions
+
+- [ ] Review the single clock-buffer fanout marker in the [physical report](../reports/README.md). It did not fail the flow. Any physical revision needs fresh timing, precheck and gate simulation.
 
 - [ ] Entrant reviews the design, confirms the name ANKITRA-J, license, team details and disclosure. A video, FPGA demonstration and additional protocols are optional.
 - [ ] Confirm access to the final entry form. Jane Street says it was emailed to sign-ups. Use the sign-up link or organizer contact on the official page if needed.
