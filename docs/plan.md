@@ -22,3 +22,14 @@ The main experiment is to make time observable to software. A wait can both sync
 Prioritize real programs and reliable sign-off over adding more engines. Revisit SRAM, concurrency or wider storage only after measuring the baseline. USB and Ethernet are outside this milestone.
 
 References: [RP2040 SDK, chapter 3](https://datasheets.raspberrypi.com/pico/sdk/pico_c_sdk.pdf), [TI PRU building blocks](https://software-dl.ti.com/public/hpmp/sitara/building_blocks_for_pru_dev_summary/presentation_content/external_files/Building%20Blocks%20for%20PRU%20Development%20Slides.pdf), [Jane Street FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/), [Tiny Tapeout brief](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
+
+## Implementation record
+
+- [x] Adopt the main-branch IHP template, validate the 8×4 pin interface and keep the default 20 ns configuration.
+- [x] Implement the host, store and execution modules. Run the UART test with four payloads before expanding firmware. Save RTL checkpoint 820bf51.
+- [x] Map on the competition PDK. The 180,289 µm² result justified keeping the flop store. Fix a macOS SDC report output issue in the disposable tool installation.
+- [x] Freeze the hardware. Add SPI and I²C by editing firmware and tests only. Check open-drain enables, ACKs, clock stretching and failure handling.
+- [x] Check signed timing margins and area after routing. Leave the single execution thread intact. The spare area would allow further experiments, but a second thread would also need pin ownership and arbitration rules.
+- [x] Use the spare instruction space for a pulse classifier and a program that chooses between two UART rates. Run all nine tests across RTL, mapped and routed netlists.
+- [x] Run the two formal harnesses and three negative controls. Publish no files or remote branches.
+- [ ] See [entry checklist](checklist.md) for outstanding release decisions and physical check status.

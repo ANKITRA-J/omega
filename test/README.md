@@ -1,47 +1,18 @@
-# Sample testbench for a Tiny Tapeout project
+# Running the tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
-
-## Setting up
-
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
+The local entry point is `make test` at the project root. See [build instructions](../docs/build.md) for dependencies. For the unmodified Tiny Tapeout invocation, use a checkout and virtual environment without spaces, then run the following commands from this folder.
 
 ```sh
 make -B
+python -m cocotb_tools.check_results results.xml
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
+After local hardening and packaging, set PDK and PDK_ROOT as in the build instructions and run the following.
 
 ```sh
+cp ../tt_submission/tt_um_ankitraj_interval.v gate_level_netlist.v
 make -B GATES=yes
+python -m cocotb_tools.check_results results.xml
 ```
 
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+Open `tb.fst` with GTKWave or Surfer. The template testbench exposes the same pins for both runs. The host drives the device through those pins for every test. The CSVs under output are sampled by the monitors. The top-level Makefile stages temporary copies and saves outputs under build/rtl or build/gl.

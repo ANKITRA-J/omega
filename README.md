@@ -1,42 +1,52 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Interval · programmable I/O for Tiny Tapeout
 
-# Tiny Tapeout Verilog Project Template
+**One engine, thirteen programs.** Load an eight-word program to transmit a UART byte. Replace the contents of the same memory to read an I²C target, exchange a byte over SPI or measure a pulse. No hardware mode selects a protocol.
 
-- [Read the documentation for project](docs/info.md)
+The defining pair of instructions is **WAIT + LATE**. WAIT records how many samples missed before a level matched. LATE lets the program branch on that measurement. In [autobaud.asm](programs/autobaud.asm), the first bit of a 0x55 training byte tells the receiver which timing loop to run. The same image receives a following byte at 57600 or 115200 baud. In I²C, WAIT instead keeps the engine from sampling data while a target holds the clock low. A timeout releases the bus and preserves the failing instruction address.
 
-## What is Tiny Tapeout?
+## First experiment
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+Use Python 3.11, Icarus Verilog and make. No hardware is needed.
 
-To learn more and get started, visit https://tinytapeout.com.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r test/requirements.txt
+python tools/asm.py programs/uart.asm --host --data 0xa6
+make test
+make mutations
+```
 
-## Set up your Verilog project
+The assembler prints one host byte per line. The simulation performs the handshakes for you. To read the program, start with [one bit through the engine](docs/architecture.md). For the physical flow, see [reproduction instructions](docs/build.md). The negative tests deliberately produce three failed assertions in temporary copies and check the reasons.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+![UART, SPI and I²C samples from simulation](docs/waveforms.svg)
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Example programs
 
-## Enable GitHub actions to build the results page
+| Program | Words | Host contract at 50 MHz |
+|---|---:|---|
+| [UART TX](programs/uart.asm) | 8 | Register 0 to P0, 115200 baud 8N1 |
+| [UART pair](programs/uart_pair.asm) | 14 | Registers 0 and 1 to P0, one stop bit between frames |
+| [UART RX](programs/uart_rx.asm) | 13 | P2 to register 1, P4 flags a framing error |
+| [Two-rate UART](programs/autobaud.asm) | 40 | Send 0x55 then a byte on P2. Read register 1. P6 indicates 57600, P4 indicates rejection. |
+| [SPI 0](programs/spi0.asm) · [1](programs/spi1.asm) · [2](programs/spi2.asm) · [3](programs/spi3.asm) | 13 each | Controller, full duplex, 1.5625 MHz, MSB first. Register 0 out, register 1 in. |
+| I²C [100 read](programs/i2c_100_read.asm) · [write](programs/i2c_100_write.asm) · [400 read](programs/i2c_400_read.asm) · [write](programs/i2c_400_write.asm) | 43 each | Nominal kHz. Register 0 holds address shifted left with R/W in bit 0. Register 1 holds write data, register 2 address NACK, register 3 read data or data NACK. |
+| [Pulse classifier](programs/pulse.asm) | 9 | P5 high for fewer than 32 clocks selects P6, otherwise P7. Read measured offset through the host. |
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+For an I²C read of address 0x52, use register 0 = 0xA5. Use 0xA4 for a write. Choose the corresponding program. Always check fault and address NACK before interpreting register 3. P0 and P1 are SDA and SCL and need pull-ups. For SPI, P0–P3 are MOSI, SCK, MISO and active-low select. All the pin assignments come from software.
 
-## Resources
+## Evidence
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+The footprint is the 8×4 IHP CMOS5L template. The core uses 64 writable 24-bit instructions, 16 byte registers and one execution thread. It runs one program at a time. Examples perform bounded transactions. No continuous host FIFO, arbitration, USB or Ethernet is claimed.
 
-## What next?
+- [Architecture, encoding and host interface](docs/architecture.md)
+- [Design alternatives and decision log](docs/plan.md)
+- [Verification results and AI disclosure](docs/verification.md)
+- [Physical measurements](reports/README.md) and [entry checklist](docs/checklist.md)
+- [Tiny Tapeout datasheet](docs/info.md)
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Nine pin-level tests passed on RTL, the synthesized netlist and the routed netlist. With a 20 ns clock, post-route worst slack is +6.1662 ns setup and +0.1065 ns hold across the three analyzed corners. These are local EDA results. Silicon performance remains unmeasured.
+
+![KLayout render of the routed 8 by 4 layout](docs/layout.png)
+
+Apache-2.0. Based on the [Tiny Tapeout IHP template](https://github.com/TinyTapeout/ttihp-verilog-template). See [NOTICE](NOTICE) for provenance. Developed with substantial OpenAI Codex assistance.

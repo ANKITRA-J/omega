@@ -1,0 +1,8 @@
+Interval programmable I/O
+
+Based on TinyTapeout/ttihp-verilog-template, revision
+3b87b05b738e62103995470f655c4d218d6407fb, under Apache-2.0.
+The template supplies the interface, configuration, CI and test scaffold.
+The project metadata, test setup, documentation and top-level logic are
+adapted for Interval. The sequencer, loader, assembler, firmware examples
+and verification logic were written for this project. See LICENSE.

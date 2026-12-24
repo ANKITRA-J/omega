@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 790" width="1160" height="790">
+<rect width="1160" height="790" fill="#101f30" rx="16"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#f2f9ff">
+<text x="30" y="43" font-size="26" text-anchor="start" fill="#f2f9ff">Interval   /   pin captures</text>
+<text x="1110" y="42" font-size="16" text-anchor="end" fill="#b2c8db">RTL simulation    •    50 MHz    •    one sample per clock</text>
+<text x="30" y="95" font-size="20" text-anchor="start" fill="#f2f9ff">UART    0xA5 then 0x3C, one stop bit between frames</text>
+<text x="1110" y="95" font-size="16" text-anchor="end" fill="#acbfd1">8,680 clocks</text>
+<path d="M170.0 111V156" stroke="#30475d"/>
+<text x="170.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">0</text>
+<path d="M264.0 111V156" stroke="#30475d"/>
+<text x="264.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">17.36</text>
+<path d="M358.0 111V156" stroke="#30475d"/>
+<text x="358.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">34.72</text>
+<path d="M452.0 111V156" stroke="#30475d"/>
+<text x="452.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">52.08</text>
+<path d="M546.0 111V156" stroke="#30475d"/>
+<text x="546.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">69.44</text>
+<path d="M640.0 111V156" stroke="#30475d"/>
+<text x="640.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">86.8</text>
+<path d="M734.0 111V156" stroke="#30475d"/>
+<text x="734.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">104.16</text>
+<path d="M828.0 111V156" stroke="#30475d"/>
+<text x="828.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">121.52</text>
+<path d="M922.0 111V156" stroke="#30475d"/>
+<text x="922.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">138.88</text>
+<path d="M1016.0 111V156" stroke="#30475d"/>
+<text x="1016.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">156.24</text>
+<path d="M1110.0 111V156" stroke="#30475d"/>
+<text x="1110.0" y="175" font-size="13" text-anchor="middle" fill="#b2c8db">173.6</text>
+<text x="30" y="175" font-size="14" text-anchor="start" fill="#b2c8db">Time (µs)</text>
+<text x="30" y="137" font-size="16" text-anchor="start" fill="#f2f9ff">TX</text>
+<path d="M170 142H217.00V119H264.00V142H311.00V119H358.00V142H452.00V119H499.00V142H546.00V119H640.00V142H781.00V119H969.00V142H1063.00V119H1110" stroke="#6aebca" fill="none" stroke-width="2.2"/>
+<text x="30" y="234" font-size="20" text-anchor="start" fill="#f2f9ff">SPI    mode 0, controller sends 0x93 and receives 0xB6</text>
+<text x="1110" y="234" font-size="16" text-anchor="end" fill="#acbfd1">293 clocks</text>
+<path d="M170.0 250V421" stroke="#30475d"/>
+<text x="170.0" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">0</text>
+<path d="M272.66 250V421" stroke="#30475d"/>
+<text x="272.66" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">0.64</text>
+<path d="M375.32 250V421" stroke="#30475d"/>
+<text x="375.32" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">1.28</text>
+<path d="M477.99 250V421" stroke="#30475d"/>
+<text x="477.99" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">1.92</text>
+<path d="M580.65 250V421" stroke="#30475d"/>
+<text x="580.65" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">2.56</text>
+<path d="M683.31 250V421" stroke="#30475d"/>
+<text x="683.31" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">3.2</text>
+<path d="M785.97 250V421" stroke="#30475d"/>
+<text x="785.97" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">3.84</text>
+<path d="M888.63 250V421" stroke="#30475d"/>
+<text x="888.63" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">4.48</text>
+<path d="M991.3 250V421" stroke="#30475d"/>
+<text x="991.3" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">5.12</text>
+<path d="M1093.96 250V421" stroke="#30475d"/>
+<text x="1093.96" y="440" font-size="13" text-anchor="middle" fill="#b2c8db">5.76</text>
+<text x="30" y="440" font-size="14" text-anchor="start" fill="#b2c8db">Time (µs)</text>
+<text x="30" y="276" font-size="16" text-anchor="start" fill="#f2f9ff">CS_n</text>
+<path d="M170 258H182.83V281H1106.79V258H1110" stroke="#6aebca" fill="none" stroke-width="2.2"/>
+<text x="30" y="318" font-size="16" text-anchor="start" fill="#f2f9ff">SCK</text>
+<path d="M170 323H279.08V300H330.41V323H381.74V300H433.07V323H484.40V300H535.73V323H587.06V300H638.40V323H689.73V300H741.06V323H792.39V300H843.72V323H895.05V300H946.38V323H997.71V300H1049.04V323H1110" stroke="#ffcb66" fill="none" stroke-width="2.2"/>
+<text x="30" y="360" font-size="16" text-anchor="start" fill="#f2f9ff">MOSI</text>
+<path d="M170 365H234.16V342H336.83V365H542.15V342H644.81V365H850.14V342H1110" stroke="#9cc7ff" fill="none" stroke-width="2.2"/>
+<text x="30" y="402" font-size="16" text-anchor="start" fill="#f2f9ff">MISO</text>
+<path d="M170 407H182.83V384H330.41V407H433.07V384H638.40V407H741.06V384H946.38V407H1110" stroke="#ec9ccf" fill="none" stroke-width="2.2"/>
+<text x="30" y="501" font-size="20" text-anchor="start" fill="#f2f9ff">I²C    read 0x6D from address 0x52, with a 37-clock stretch</text>
+<text x="1110" y="501" font-size="16" text-anchor="end" fill="#acbfd1">2,620 clocks</text>
+<path d="M170.0 517V688" stroke="#30475d"/>
+<text x="170.0" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">0</text>
+<path d="M259.69 517V688" stroke="#30475d"/>
+<text x="259.69" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">5</text>
+<path d="M349.39 517V688" stroke="#30475d"/>
+<text x="349.39" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">10</text>
+<path d="M439.08 517V688" stroke="#30475d"/>
+<text x="439.08" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">15</text>
+<path d="M528.78 517V688" stroke="#30475d"/>
+<text x="528.78" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">20</text>
+<path d="M618.47 517V688" stroke="#30475d"/>
+<text x="618.47" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">25</text>
+<path d="M708.17 517V688" stroke="#30475d"/>
+<text x="708.17" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">30</text>
+<path d="M797.86 517V688" stroke="#30475d"/>
+<text x="797.86" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">35</text>
+<path d="M887.56 517V688" stroke="#30475d"/>
+<text x="887.56" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">40</text>
+<path d="M977.25 517V688" stroke="#30475d"/>
+<text x="977.25" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">45</text>
+<path d="M1066.95 517V688" stroke="#30475d"/>
+<text x="1066.95" y="707" font-size="13" text-anchor="middle" fill="#b2c8db">50</text>
+<text x="30" y="707" font-size="14" text-anchor="start" fill="#b2c8db">Time (µs)</text>
+<text x="30" y="543" font-size="16" text-anchor="start" fill="#f2f9ff">SCL</text>
+<path d="M170 525H217.00V548H242.11V525H261.85V548H286.96V525H306.69V548H331.81V525H351.54V548H389.93V525H409.66V548H434.78V525H454.51V548H479.63V525H499.36V548H524.47V525H544.21V548H569.32V525H589.05V548H614.17V525H634.62V548H659.73V525H679.47V548H704.58V525H724.31V548H749.43V525H769.16V548H794.27V525H814.01V548H839.12V525H858.85V548H883.97V525H903.70V548H928.82V525H948.55V548H973.66V525H993.40V548H1018.51V525H1038.24V548H1063.36V525H1110" stroke="#6aebca" fill="none" stroke-width="2.2"/>
+<text x="30" y="585" font-size="16" text-anchor="start" fill="#f2f9ff">SDA</text>
+<path d="M170 567H196.55V590H218.79V567H263.64V590H308.49V567H353.34V590H456.31V567H501.15V590H546.00V567H589.05V590H679.47V567H769.16V590H814.01V567H903.70V590H948.55V567H1040.04V590H1084.53V567H1110" stroke="#ffcb66" fill="none" stroke-width="2.2"/>
+<text x="30" y="627" font-size="16" text-anchor="start" fill="#f2f9ff">Controller low</text>
+<path d="M170 632H196.55V609H218.79V632H263.64V609H308.49V632H353.34V609H456.31V632H501.15V609H546.00V632H1040.04V609H1084.53V632H1110" stroke="#9cc7ff" fill="none" stroke-width="2.2"/>
+<text x="30" y="669" font-size="16" text-anchor="start" fill="#f2f9ff">Target low</text>
+<path d="M170 674H589.05V651H679.47V674H769.16V651H814.01V674H903.70V651H948.55V674H1110" stroke="#ec9ccf" fill="none" stroke-width="2.2"/>
+<text x="30" y="755" font-size="16" text-anchor="start" fill="#b2c8db">The last two traces show which side is pulling SDA low. Both release it for a one bit.</text>
+</g></svg>
