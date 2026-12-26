@@ -13,9 +13,9 @@ All results here are local runs on the four-engine design. [Source hashes](desig
 | Icarus with unpowered CMOS5L gates after the last global-route repair | 13 of 13 passed |
 | Assembler | Four tests passed, including round trips of all 65,536 instruction words |
 | Icarus and Verilator lint | Both completed |
-| Formal | Guard, FIFO and host passed base case, induction and cover runs at depth 7 |
+| Formal | Guard, FIFO, host, temporal and isolation groups passed at depth 7. The loader passed at depth 10 |
 | Two-state equivalence | Engine, guard and queue matched the first Omega revision at shared state |
-| Negative controls | The tests detected all five injected defects in temporary source copies |
+| Negative controls | All nine injected defects detected in temporary source copies |
 
 [Pin test results](simulation.csv) and [trace digests](parity.csv) cover five configurations. All 23,606 output-change records agree. Both gate replays used zero-delay cell models. The 20 ns testbench clock is a simulation convention. Neither replay establishes silicon frequency. The assembler permits reserved encodings as literal words.
 
@@ -23,12 +23,17 @@ All results here are local runs on the four-engine design. [Source hashes](desig
 - [Fault capture](audit.csv) has 15,556 samples. The [C++ decoder](peer.txt) recovered all four transfers and observed the veto at cycle 7,131.
 - [Burst](burst.csv) covers an eight-byte stream after one training byte. E2 accumulates a CRC of the input queue. E3 computes a second CRC from the returned SPI pad levels. Only the second checksum changes when return bit 19 is inverted. The host compares them.
 - [Readback sweep](sweep.csv) covers 64 single-bit errors at 64 through 127 clocks per bit and eight clean bursts between 48 and 6,250 clocks per bit. Each position was tested at one rate. These are additional Verilator runs.
+- [Instruction model](reference.txt) checks 137 programs and 41,178 cycles on a single lane. The oracle interprets the generated assembly independently of the hardware fetch sequence. Only the RTL side consumes the assembler's output. The model checks 32 operations, stalls, deadlines and selected faults. It excludes codec execution, queue backpressure, pause and dynamic inputs. Four negative controls change a branch threshold, stack check, slew limiter or register source.
 - [Proof transcript](formal.txt) includes a FIFO scoreboard tracking an arbitrary bit of each accepted token. The host proof starts at the synchronized input and checks framing, a reflected CRC recurrence and update conditions. The host cover exercises a bad short frame. Complete 48-bit transfers are exercised in simulation.
+- The temporal proof checks low duration, pulse width, turnaround and forced release for an arbitrary pin under fixed rules. The two-copy guard proof checks that varying the three other lanes leaves an owner's outputs, counters, veto and fault reason unchanged when its own inputs stay equal.
+- The loader proof checks that the protocol pads are inactive before launch, clear releases them, sealing locks pin rules and a bad load blocks a new launch. Decoded frames, the digest and SRAM read data are arbitrary. Only the host's mutual exclusion of valid and bad is assumed. The cover phase alone uses [directed frames](../formal/loader-cover.smtc) to reach both a load error and an active output. This is a control-path proof. It does not verify firmware correctness or the full SPI data path.
 - [Equivalence](equivalence.txt) compares next-state vectors and outputs against Git revision 7f2d7a6. The engine comparison assumes the fast stop equals a nonzero fault code. The guard proof checks that identity. [Mutation results](mutations.txt) include substituting the internal MOSI drive for the pad sample.
 
 ## FPGA
 
 The [standalone ULX3S image](ulx3s.json) includes the test fixture and all four engines. With seed 1, nextpnr reports 36.05 MHz at a 25 MHz constraint for the 85F speed grade 6 target. It uses 14,658 combinational sites, 3,656 flip-flops, seven DP16KD memories and one multiplier. The [fixture replay](selftest.txt) also checks the synchronized board buttons and latched result LEDs. The [board guide](../docs/fpga.md) explains the demo and its limits. There has been no physical board run.
+
+The [Arty A7 standalone](arty.json) and [Arty A7 external link](arty-link.json) images target the 35T. The openXC7 flow derived 100 MHz at the PLL input and 25 MHz at the fabric clock. The final estimates were 43.96 MHz and 50.05 MHz respectively. Both reports preserve the missing measured clock-tree delay warning. The [pin test](arty-sim.txt) checks the actual RTL for the two board wrappers with a functional PLL model. The external harness checks MISO release, observes 64 outgoing SPI bits per transaction and sends two distinct UART payloads. See the [board guide](../docs/arty.md) for pin directions, safeguards and tool versions.
 
 The separate [XC7 synthesis](xc7.rpt) maps the core without the fixture to five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,501 logic cells. Those numbers do not represent a routed XC7 board.
 

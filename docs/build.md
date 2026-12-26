@@ -1,8 +1,8 @@
 # Reproduce the experiments
 
-Use Python 3.11, Icarus Verilog 13, a C++17 compiler and make for the default suite. From a clean checkout use a Python environment and install the dependencies in test/requirements.txt. Run `make test`. The root runner handles paths containing spaces. The separate `test/Makefile` is the Tiny Tapeout CI entry point and needs a checkout path without spaces.
+Use Python 3.11, Icarus Verilog 13, a C++17 compiler and make for the default suite. From a clean checkout use a Python environment and install the dependencies in test/requirements.txt. Run `make test`. This includes `make reference`, which compares architectural state and issued transactions against a standalone Python instruction interpreter. The harness uses fixed input levels, synchronous instruction RAM and always-ready queues. The root runner handles paths containing spaces. The separate `test/Makefile` is the Tiny Tapeout CI entry point and needs a checkout path without spaces.
 
-Use `make formal` with recent Yosys, yosys-smtbmc and Z3. For `make equivalence`, use a clone that includes Git commit 7f2d7a6. The equivalence script exposes the state of the engine, queue and guard and compares all next-state vectors and outputs under arbitrary shared two-state inputs. For `make parity` use Verilator 5.054 and a C++20 compiler. `make mutations` uses isolated copies, requires assertion failures in the targeted tests and leaves the working RTL unchanged. `make waves` requests an FST. Each run in build/icarus, build/verilator or build/gate replaces that simulator's local results.
+Use `make formal` with recent Yosys, yosys-smtbmc and Z3. The loader base and induction passes accept arbitrary decoded packets. The cover run uses formal/loader-cover.smtc only to accelerate the two witnesses. Separate traces are written under build. For `make equivalence`, use a clone that includes Git commit 7f2d7a6. The equivalence script exposes the state of the engine, queue and guard and compares all next-state vectors and outputs under arbitrary shared two-state inputs. For `make parity` use Verilator 5.054 and a C++20 compiler. `make mutations` uses isolated copies, requires assertion failures in the targeted tests and leaves the working RTL unchanged. `make waves` requests an FST. Each run in build/icarus, build/verilator or build/gate replaces that simulator's local results.
 
 ## Physical probe
 
@@ -37,7 +37,7 @@ python tools/physical.py runs/timing --through timing
 python tools/physical.py runs/full --through finish
 ```
 
-Only one of those runs is necessary for a given experiment. For a standard Tiny Tapeout build, follow the [local hardening procedure](https://tinytapeout.com/guides/local-hardening/) in a checkout without spaces. The plugin depends on the LibreLane 3.1.0 composite step interface. Check plugin discovery after any tool version change.
+Add `--snapshots` for an ODB after each detailed routing iteration. These partial databases are for diagnosis only. Only one of those runs is necessary for a given experiment. For a standard Tiny Tapeout build, follow the [local hardening procedure](https://tinytapeout.com/guides/local-hardening/) in a checkout without spaces. The plugin depends on the LibreLane 3.1.0 composite step interface. Check plugin discovery after any tool version change.
 
 ## Gate-level replay
 
@@ -63,3 +63,5 @@ The first diagnostic intersects the reported boxes with source Metal4 drawings. 
 ## FPGA
 
 Run `make fpga` for pin replay with synchronous full-word RAMs and a separate XC7 synthesis. The adapter implements the connections used by the core. It omits byte masking, BIST and physical macro delays. Run `make selftest` to exercise the standalone fixture or follow [the ULX3S build](fpga.md) for a board bitstream. Run `python tools/evidence.py --board` after a successful board build to refresh the resource and timing summary.
+
+The [Arty guide](arty.md) describes the additional board targets. `make arty-sim` uses only Icarus and Python. It checks the 100 MHz input model, buttons, external SPI loader, UART input and bidirectional SPI pad samples. The router records its clock-tree warning in each result file.

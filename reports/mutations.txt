@@ -4,3 +4,7 @@ guard.v veto mutation detected
 engine.v live_fault mutation detected
 project.v burst mutation detected
 host.v boot mutation detected
+reference model detected branch threshold mutation
+reference model detected valid return rejected mutation
+reference model detected slew limiter mutation
+reference model detected register readback mutation

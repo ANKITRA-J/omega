@@ -17,7 +17,7 @@ jobs:
         run: |
           export VERILATOR_ROOT="$(python -c 'import pathlib,verilator; print(pathlib.Path(verilator.__file__).parent)')"
           export PATH="$VERILATOR_ROOT/bin:$PATH"
-          make test parity mutations lint selftest
+          make test parity mutations lint selftest arty-sim
       - name: Archive pin traces and test results
         if: always()
         uses: actions/upload-artifact@v7

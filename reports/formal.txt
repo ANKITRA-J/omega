@@ -1,3 +1,4 @@
+./formal/run.sh
 Warning: Replacing memory \stable with list of registers. See src/guard.v:30
 Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
 guard base
@@ -8,8 +9,8 @@ guard base
 ##   0:00:00  Checking assertions in step 3..
 ##   0:00:00  Checking assertions in step 4..
 ##   0:00:01  Checking assertions in step 5..
-##   0:00:02  Checking assertions in step 6..
-##   0:00:03  Status: PASSED
+##   0:00:01  Checking assertions in step 6..
+##   0:00:02  Status: PASSED
 guard induction
 ##   0:00:00  Solver: z3
 ##   0:00:00  Trying induction in step 7..
@@ -24,10 +25,10 @@ guard cover
 ##   0:00:00  Checking cover reachability in step 2..
 ##   0:00:00  Checking cover reachability in step 3..
 ##   0:00:00  Reached cover statement in step 3 at guard_proof: formal/guard.sv:31.13-31.48 ($formal/guard.sv:31$cover$2210)
-##   0:00:00  Writing trace to VCD file: build/guard-cover.vcd
+##   0:00:00  Writing trace to VCD file: build/guard-cover-0.vcd
 ##   0:00:00  Checking cover reachability in step 3..
 ##   0:00:00  Reached cover statement in step 3 at guard_proof: formal/guard.sv:32.13-32.64 ($formal/guard.sv:32$cover$2216)
-##   0:00:00  Writing trace to VCD file: build/guard-cover.vcd
+##   0:00:00  Writing trace to VCD file: build/guard-cover-1.vcd
 ##   0:00:00  Status: PASSED
 queue base
 ##   0:00:00  Solver: z3
@@ -56,11 +57,11 @@ queue cover
 ##   0:00:00  Checking cover reachability in step 4..
 ##   0:00:00  Checking cover reachability in step 5..
 ##   0:00:00  Reached cover statement in step 5 at queue_proof: formal/queue.sv:60.13-60.47 ($formal/queue.sv:60$cover$852)
-##   0:00:00  Writing trace to VCD file: build/queue-cover.vcd
+##   0:00:00  Writing trace to VCD file: build/queue-cover-0.vcd
 ##   0:00:00  Checking cover reachability in step 5..
 ##   0:00:00  Checking cover reachability in step 6..
 ##   0:00:00  Reached cover statement in step 6 at queue_proof: formal/queue.sv:59.13-59.34 ($formal/queue.sv:59$cover$849)
-##   0:00:00  Writing trace to VCD file: build/queue-cover.vcd
+##   0:00:00  Writing trace to VCD file: build/queue-cover-1.vcd
 ##   0:00:00  Status: PASSED
 host base
 ##   0:00:00  Solver: z3
@@ -88,5 +89,108 @@ host cover
 ##   0:00:00  Checking cover reachability in step 4..
 ##   0:00:00  Checking cover reachability in step 5..
 ##   0:00:00  Reached cover statement in step 5 at host_proof: formal/host.sv:55.13-55.35 ($formal/host.sv:55$cover$266)
-##   0:00:00  Writing trace to VCD file: build/host-cover.vcd
+##   0:00:00  Writing trace to VCD file: build/host-cover-0.vcd
 ##   0:00:00  Status: PASSED
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+temporal base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:01  Checking assertions in step 5..
+##   0:00:02  Checking assertions in step 6..
+##   0:00:04  Status: PASSED
+temporal induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Trying induction in step 4..
+##   0:00:01  Temporal induction successful.
+##   0:00:01  Status: PASSED
+temporal cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:01  Reached cover statement in step 5 at temporal_proof: formal/temporal.sv:78.13-78.81 ($formal/temporal.sv:78$cover$2835)
+##   0:00:01  Writing trace to VCD file: build/temporal-cover-0.vcd
+##   0:00:01  Checking cover reachability in step 5..
+##   0:00:01  Reached cover statement in step 5 at temporal_proof: formal/temporal.sv:77.13-77.58 ($formal/temporal.sv:77$cover$2829)
+##   0:00:01  Writing trace to VCD file: build/temporal-cover-1.vcd
+##   0:00:01  Status: PASSED
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+isolation base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:02  Checking assertions in step 4..
+##   0:00:17  Checking assertions in step 5..
+##   0:00:40  Checking assertions in step 6..
+##   0:01:13  Status: PASSED
+isolation induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:04  Temporal induction successful.
+##   0:00:04  Status: PASSED
+isolation cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Reached cover statement in step 3 at isolation_proof: formal/temporal.sv:108.13-108.65 ($formal/temporal.sv:108$cover$2905)
+##   0:00:00  Writing trace to VCD file: build/isolation-cover-0.vcd
+##   0:00:00  Status: PASSED
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+loader base
+##   0:00:00  Solver: z3
+##   0:00:01  Checking assertions in step 0..
+##   0:00:01  Checking assertions in step 1..
+##   0:00:01  Checking assertions in step 2..
+##   0:00:01  Checking assertions in step 3..
+##   0:00:01  Checking assertions in step 4..
+##   0:00:01  Checking assertions in step 5..
+##   0:00:01  Checking assertions in step 6..
+##   0:00:01  Checking assertions in step 7..
+##   0:00:02  Checking assertions in step 8..
+##   0:00:02  Checking assertions in step 9..
+##   0:00:02  Status: PASSED
+loader induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 10..
+##   0:00:01  Trying induction in step 9..
+##   0:00:18  Trying induction in step 8..
+##   0:00:21  Temporal induction successful.
+##   0:00:21  Status: PASSED
+loader cover
+##   0:00:00  Solver: z3
+##   0:00:01  Checking cover reachability in step 0..
+##   0:00:01  Checking cover reachability in step 1..
+##   0:00:01  Checking cover reachability in step 2..
+##   0:00:01  Checking cover reachability in step 3..
+##   0:00:05  Reached cover statement in step 3 at loader_proof: formal/loader.sv:40.13-40.49 ($formal/loader.sv:40$cover$17178)
+##   0:00:05  Writing trace to VCD file: build/loader-cover-0.vcd
+##   0:00:06  Checking cover reachability in step 3..
+##   0:00:06  Checking cover reachability in step 4..
+##   0:00:06  Checking cover reachability in step 5..
+##   0:00:06  Checking cover reachability in step 6..
+##   0:00:06  Checking cover reachability in step 7..
+##   0:00:06  Checking cover reachability in step 8..
+##   0:00:06  Checking cover reachability in step 9..
+##   0:01:06  waiting for solver (1 minute)
+##   0:02:48  Reached cover statement in step 9 at loader_proof: formal/loader.sv:39.13-39.34 ($formal/loader.sv:39$cover$17175)
+##   0:02:48  Writing trace to VCD file: build/loader-cover-1.vcd
+##   0:02:50  Status: PASSED

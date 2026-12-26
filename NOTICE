@@ -21,3 +21,8 @@ Trailing line whitespace in these model copies was normalized.
 
 Pin assignments for the optional ULX3S fixture use the board project's
 v2.x and v3.0 reference at https://github.com/emard/ulx3s/blob/master/doc/constraints/ulx3s_v20.lpf
+
+The Arty A7 pin assignments use Digilent's Arty A7-35 master constraints
+https://github.com/Digilent/digilent-xdc/blob/master/Arty-A7-35-Master.xdc
+and the fpgas.online Arty to Raspberry Pi wiring table
+https://docs.fpgas.online/en/latest/boards/arty-a7/setup/wiring.html

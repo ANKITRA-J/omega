@@ -53,6 +53,8 @@ def main():
     p.add_argument('output',type=Path,help='New run directory, outside any existing runs')
     p.add_argument('--through',choices=('global','timing','finish'),default='global')
     p.add_argument('--threads',type=int,default=8)
+    p.add_argument('--snapshots',action='store_true',
+                   help='Keep a debug ODB after each detailed-routing iteration')
     a=p.parse_args()
     base=a.output.resolve()
     if any(' ' in x for x in [str(ROOT),str(base),os.environ['PDK_ROOT']]):
@@ -94,7 +96,8 @@ def main():
         print('Global timing and antenna estimates passed. Detailed routing was not requested.')
         return
     routed=step(base,'candidate',prev=final,first='OpenROAD.DetailedRouting',
-        last='OpenROAD.STAPostPNR',overrides={'OPENROAD_THREADS':a.threads,'DRT_SAVE_DRC_REPORT_ITERS':5})
+        last='OpenROAD.STAPostPNR',overrides={'OPENROAD_THREADS':a.threads,'DRT_SAVE_DRC_REPORT_ITERS':1 if a.snapshots else 5,
+              'DRT_SAVE_SNAPSHOTS':'true' if a.snapshots else 'false'})
     if a.through=='finish':
         step(base,'finish',prev=routed,first='OpenROAD.IRDropReport',
              overrides={'OPENROAD_THREADS':a.threads})

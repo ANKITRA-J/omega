@@ -1,0 +1,2 @@
+Seed 0xa6e6a. 137 programs, 41178 cycles, 32 operations matched.
+adapt=1116 after=128 anchor=130 call=261 clear=1034 count=128 delay=257 get=1052 halt=129 if=128 imm=889 in=907 invert=1158 jmp=128 late=128 load=924 loop=325 mark=128 nop=859 out=952 period=1040 pin=965 put=873 readreg=981 reject=1 ret=257 save=958 seek=129 store=920 swap=1145 tick=130 wait=129

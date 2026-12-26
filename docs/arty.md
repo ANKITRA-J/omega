@@ -1,0 +1,53 @@
+# Omega on an Arty A7-35T
+
+The two targets below use the XC7A35T-CSG324-1, the board's 100 MHz E3 oscillator, one PLLE2_BASE with a 1 GHz VCO and a BUFG supplying 25 MHz. Reset release waits for PLL lock. The design has one logic clock. Both builds check the clock rates reported by nextpnr before packing. The timing numbers are openXC7 estimates. The router warns that it has no measured clock delays for the underlying xc7a50t clock tree. This matters when interpreting either estimate.
+
+The older 25 MHz probe in build/arty_a7 applied a 40 ns constraint directly to E3. Keep that probe for comparison only. **Do not program it.** The targets here use separate build directories and a 10 ns input constraint.
+
+## Reproduce locally
+
+Run from the project root. The simulations need Icarus and Python 3. Board builds need the Apio openxc7 and oss-cad-suite packages. The tested installation used Apio 1.7.0 with both packages dated 2026.11.28. The script locates the executables directly under the Apio packages directory. It does not change the shell environment or connect to a board.
+
+```sh
+make arty-sim
+make arty
+make arty-link
+```
+
+The last two targets rerun the simulation before building. To use another packages directory, pass `--packages` to `python tools/arty_build.py arty` or `python tools/arty_build.py arty_link`. Images are hardware specific. Verify the board part, wiring and directions before use.
+
+| Image | Purpose | Router estimate |
+|---|---|---:|
+| `build/arty/omega-arty.bit` | Autonomous four-engine demonstration with no Pmod connections | 43.96 MHz |
+| `build/arty_link/omega-arty-link.bit` | SPI host, USB UART input and SPI output on physical JD pins | 50.05 MHz |
+
+The standalone target reuses the ULX3S fixture. BTN0 holds reset and BTN1 selects the return-bit inversion during reset. LD4 through LD7 show done, pass, mismatch and error respectively. After a clean run LD4 and LD5 light. With the injected error LD4 and LD6 light. The four blue channels mirror the protocol signals. No user firmware is required on the host.
+
+## External link
+
+The second target runs the original ASIC RTL behind the FPGA memory adapter. It boots over the real host SPI, accepts bytes on the USB UART and uses JD pins for the emulated SPI output. JD is separate from the host SPI. Its bidirectional buffers return actual input levels to the chip. Injection inverts the sampled copy of bit 19. It never drives against an output. In simulation the bench independently captured all 64 outgoing bits.
+
+| Board pin | Direction at FPGA | Connection |
+|---|---|---|
+| JA1, JA2, JA3, JA4 | In, in, tri-state out, in | SPI0 CE0, MOSI, MISO, SCLK on BCM 8, 10, 9, 11 |
+| JA7 | In, pulled down | BCM 19 enables operation. Low gates off external outputs and holds reset after synchronization |
+| JA8 | In, pulled down | BCM 21 enables return-bit inversion |
+| A9 | In | USB serial from host to P4, 115200 baud 8N1 |
+| JD1, JD2, JD3, JD4 | Bidirectional | P0 MOSI, P1 SCLK, P2 unused in this image, P3 active-low select |
+| LD4, LD5, LD6, LD7 | Out | Stable clock, live, injection enabled, core IRQ |
+
+The pin table assumes the [Digilent master constraints](https://github.com/Digilent/digilent-xdc/blob/master/Arty-A7-35-Master.xdc) and the lab's [documented Pi connection](https://docs.fpgas.online/en/latest/boards/arty-a7/setup/wiring.html). In that configuration JA and JB share SPI data and clock. The design leaves JB and JC unused. Check the assigned host wiring first. Keep JD unloaded or use high-impedance logic analyzer inputs for the initial test. A peripheral on JD needs a pull-up on active-low select. Avoid any second driver on MISO.
+
+After the correct image is loaded on a compatible, verified setup, the host needs SPI0 CE0 enabled, GPIO access, Python 3, gpiozero, pyserial and spidev. Run this on that host with its UART device path.
+
+```sh
+python tools/arty_link.py --pi-uart /dev/ttyUSB1 --data 0123456789abcdef
+```
+
+This command actively drives BCM 19 and 21, sends SPI frames and writes the serial port. With no arguments the tool only prepares local simulation files. The driver runs clean, fault and recovery cases, reads status and both CRCs, compares each to a zlib-based reference, then disarms. The default payload is 00 FF 55 AA 81 01 FD 73.
+
+The wire demo prefixes the burst firmware on each lane with a slow timeout for the first 0x55 wake byte. This gives the host about 2.68 seconds to switch links. A second 0x55 supplies the actual baud training, followed immediately by the eight bytes. The simulation inserts a 3.1 ms gap before wake, longer than the normal unscaled timeout. No change to the chip or the original burst image is needed.
+
+## Verification limits
+
+The bench models the PLL ratio and lock delay functionally. It checks the SPI signature, data, both CRCs, output releases, status and button recovery. A successful bitstream build and the [simulation transcript](../reports/arty-sim.txt) do not establish physical signal integrity, remote host scheduling or behavior on an attached board. No physical FPGA run is claimed.

@@ -31,3 +31,25 @@ for filename,old,new,case,diagnostic in experiments:
             or diagnostic not in log.read_text() or 'AssertionError' not in log.read_text()):
             sys.exit(f'Invalid control or surviving mutation {filename} {case}\n{r.stdout[-900:]}')
         print(f'{filename} {case} mutation detected')
+
+# Independently challenge both the instruction interpreter and the boundary
+# checks. Reject build errors or timeouts as evidence of bug detection.
+for before,after,name in [
+    ('threshold<=arg;', 'threshold<=0;', 'branch threshold'),
+    ('imm==8 && sp==0', 'imm==8 && sp<=1', 'valid return rejected'),
+    ('period<=adapted;', 'period<=clipped;', 'slew limiter'),
+    ('rx<=bank;', 'rx<=tx;', 'register readback')]:
+    with tempfile.TemporaryDirectory(dir='/tmp',prefix='omega-isa-mut-') as folder:
+        dest=Path(folder)
+        for d in ('src','tools','spec','verification'):
+            shutil.copytree(root/d,dest/d,ignore=shutil.ignore_patterns('__pycache__'))
+        engine=dest/'src/engine.v'
+        text=engine.read_text()
+        if text.count(before)!=1:
+            sys.exit('Mutation target changed: '+before)
+        engine.write_text(text.replace(before,after))
+        result=subprocess.run([sys.executable,'verification/reference.py'],cwd=dest,
+                              stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        if result.returncode==0 or 'expected ' not in result.stdout or 'received ' not in result.stdout:
+            sys.exit('Invalid or missed mutation '+name+'\n'+result.stdout[-500:])
+        print('reference model detected '+name+' mutation')

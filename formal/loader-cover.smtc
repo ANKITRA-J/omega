@@ -1,0 +1,20 @@
+# Cover witnesses only. The base and induction proofs never use this file.
+always
+assume [enable]
+assume [reset_n]
+assume (= [ui] #x01)
+assume (= [chip.q] #x0000000000001040)
+state 1
+assume (or [bad] (and [valid] (= [packet] #x200000000008)))
+state 2
+assume [valid]
+assume (= [packet] #x100000001040)
+state 3
+assume [valid]
+assume (= [packet] (concat #x3000 [digest]))
+state 4
+assume [valid]
+assume (= [packet] #x400000000001)
+always 5
+assume (not [valid])
+assume (not [bad])

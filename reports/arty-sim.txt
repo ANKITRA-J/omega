@@ -1,0 +1,6 @@
+inject=0 SPI=00ff55aa8101fd73 edges=64 status=00000010 E2=d1f173d7 E3=d1f173d7
+inject=1 SPI=0123456789abcdef edges=64 status=00000010 E2=09eede06 E3=bfaf1431
+inject=0 SPI=0123456789abcdef edges=64 status=00000010 E2=09eede06 E3=09eede06
+inject=0 LEDs=0011
+inject=1 LEDs=0101
+inject=0 LEDs=0011

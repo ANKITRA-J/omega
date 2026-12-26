@@ -1,0 +1,16 @@
+read_verilog -formal -sv -Isrc src/*.v
+hierarchy -top tt_um_ankitraj_interval
+proc
+flatten
+opt_clean
+# Remove the synchronous SRAM black boxes and allow any instruction contents.
+delete t:RM_IHPSG13_*
+cutpoint tt_um_ankitraj_interval/valid tt_um_ankitraj_interval/bad tt_um_ankitraj_interval/packet tt_um_ankitraj_interval/digest
+setundef -undriven -anyseq
+expose tt_um_ankitraj_interval/clear tt_um_ankitraj_interval/started tt_um_ankitraj_interval/sealed tt_um_ankitraj_interval/load_error tt_um_ankitraj_interval/valid tt_um_ankitraj_interval/bad tt_um_ankitraj_interval/packet tt_um_ankitraj_interval/digest tt_um_ankitraj_interval/running tt_um_ankitraj_interval/writes tt_um_ankitraj_interval/we tt_um_ankitraj_interval/launch tt_um_ankitraj_interval/start tt_um_ankitraj_interval/rules
+read_verilog -formal -sv formal/loader.sv
+prep -top loader_proof -flatten
+async2sync
+dffunmap
+chformal -lower
+write_smt2 -wires build/loader.smt2

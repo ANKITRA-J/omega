@@ -3,7 +3,7 @@ CXX ?= c++
 NETLIST ?= build/synth/omega.v
 GLOBAL_NETLIST ?= build/physical/global.nl.v
 .PHONY: test unit sim formal gates lint parity peer mutations waves
-test: unit peer
+test: unit reference peer
 unit:
 	$(PYTHON) tools/omega.py --check
 	$(PYTHON) test/test_assembler.py -v
@@ -59,3 +59,20 @@ global-gates: sim
 .PHONY: sweep
 sweep:
 	OMEGA_SWEEP=1 $(PYTHON) tools/test_run.py --sim verilator --filter burst
+
+.PHONY: arty-sim arty arty-link
+arty-sim:
+	$(PYTHON) tools/arty_link.py
+	$(PYTHON) tools/selftest.py
+	iverilog -g2012 -Isrc -Ibuild -DSIM -s arty_tb -o build/arty-link.vvp src/*.v fpga/sram.v fpga/arty_clock.v fpga/arty_link.v fpga/arty_tb.v
+	vvp build/arty-link.vvp
+	iverilog -g2012 -Isrc -Ibuild -DSIM -s arty_buttons_tb -o build/arty-buttons.vvp src/*.v fpga/sram.v fpga/arty_clock.v fpga/arty.v fpga/arty_tb.v fpga/ulx3s.v fpga/selftest.v
+	vvp build/arty-buttons.vvp
+arty: arty-sim
+	$(PYTHON) tools/arty_build.py arty
+arty-link: arty-sim
+	$(PYTHON) tools/arty_build.py arty_link
+
+.PHONY: reference
+reference:
+	$(PYTHON) verification/reference.py
