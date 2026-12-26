@@ -11,7 +11,7 @@ fi
 if [[ -z "${PDK_ROOT:-}" && -d ../.local/sim-models/ihp-sg13cmos5l ]]; then
     export PDK_ROOT="$PWD/../.local/sim-models"
 fi
-make test formal mutations
+make test formal mutations selftest
 if [[ -n "${PDK_ROOT:-}" && -f build/synth/omega.v ]]; then
     make gates
 else

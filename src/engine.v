@@ -4,7 +4,7 @@
 module omega_engine(input wire clk,reset,start,pause,step,program_write,input wire [7:0] program_addr,
   input wire [8:0] length,input wire [15:0] instr,input wire [15:0] pins,
   input wire [15:0] lower,upper,slew,input wire [7:0] bias,
-  input wire [3:0] veto,
+  input wire stop,input wire [3:0] veto,
   input wire accepted,available,input wire [31:0] incoming,
   output wire push,pop,output wire [1:0] dest,output wire [31:0] token,
   output wire write_pin,output wire [3:0] pin,output wire [1:0] action,
@@ -92,17 +92,21 @@ module omega_engine(input wire clk,reset,start,pause,step,program_write,input wi
   wire codec_block=codec_busy || (codec_emit && (op==1 || op==2));
   wire adjust_stall=op==14 && pin==1 && !adjusting;
   wire blocked=adjust_stall || wait_block || queue_block || (op==13 && age<deadline) || codec_block;
-  assign push=attempt && !codec_block && veto==0 && op==10;
-  assign pop=attempt && !codec_block && veto==0 && op==11;
-  assign write_pin=attempt && !codec_block && (op==1 || op==2);
-  assign codec_issue=attempt && !codec_block && veto==0 && op==15;
+  // Narrow the early decode to just the checks for this opcode.
+  wire issue_ok=ready && !codec_busy && !codec_fault;
+  assign push=issue_ok && !stop && op==10 && ir[5:0]==0;
+  assign pop=issue_ok && !stop && op==11 && imm==0;
+  assign write_pin=issue_ok && !codec_emit && (op==1 || op==2) && ir[11:8]<14;
+  assign codec_issue=attempt && !codec_block && !stop && op==15;
   wire time_out=wait_block && sample_tick && waited>=limit;
   wire missed=op==13 && age>deadline;
   wire queue_timeout=queue_block && waited==16'hffff;
-  wire [3:0] exception=veto!=0 ? veto : codec_fault ? 4'd12 :
+  wire rejected=op==0 && imm==7 && (|flags[4:1]);
+  wire internal_fault=illegal || time_out || missed || queue_timeout || rejected;
+  wire [3:0] exception=stop ? veto : codec_fault ? 4'd12 :
       invalid ? 4'd7 : illegal ? 4'd8 : time_out ? 4'd9 :
       missed ? 4'd10 : queue_timeout ? 4'd11 :
-      (op==0 && imm==7 && |flags[4:1]) ? 4'd13 : 4'd0;
+      rejected ? 4'd13 : 4'd0;
   wire do_branch=op==7 || (op==6 && count>1) || (op==8 && matched) ||
                  (op==14 && (pin==3 || (pin==4 && dt>={8'd0,threshold}))) ||
                  (op==0 && imm==8);
@@ -125,7 +129,7 @@ module omega_engine(input wire clk,reset,start,pause,step,program_write,input wi
         divider<=reload;
         if(since_edge!=16'hffff) since_edge<=since_edge+1'b1;
       end else divider<=divider-1'b1;
-      if(veto!=0 || codec_fault || (ready && !codec_block && exception!=0) ||
+      if(stop || codec_fault || (ready && !codec_block && internal_fault) ||
          (prime==0 && invalid)) begin
         running<=0; fault<=exception;
       end else if(prime!=0) begin

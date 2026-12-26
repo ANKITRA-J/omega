@@ -159,7 +159,7 @@ module tt_um_ankitraj_interval(
     assign act[2*j+:2]=c_emit[j] ? ca[2*b+:2] : nact[2*j+:2];
     omega_engine cpu(clk,clear,start[j],paused[j],step[j],writes[j],index[7:0],
       length[j],q[j*16+:16],samples,bounds[j][15:0],bounds[j][31:16],
-      adjust[j][15:0],adjust[j][23:16],causes[j*4+:4],granted[j],available[j],
+      adjust[j][15:0],adjust[j][23:16],veto[j],causes[j*4+:4],granted[j],available[j],
       heads[j*32+:32],push[j],pop[j],routes[j*2+:2],tokens[j*32+:32],
       normal_write[j],normal_pin[j*4+:4],nact[j*2+:2],c_has[j],c_busy[j],c_emit[j],
       c_fault[j],c_dec[j],c_stuff[j],c_crc[32*j+:32],c_issue[j],c_cmd[3*j+:3],c_serial[j],

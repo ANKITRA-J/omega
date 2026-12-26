@@ -1,33 +1,35 @@
+
 10. Printing statistics.
 
 === tt_um_ankitraj_interval ===
 
         +----------Local Count, excluding submodules.
         |
-    10515 wires
-    25598 wire bits
-      344 public wires
+    10580 wires
+    26020 wire bits
+      330 public wires
      3790 public wire bits
         8 ports
        43 port bits
-    12258 cells
+    12353 cells
        19   $scopeinfo
         1   BUFG
-      475   CARRY4
+      476   CARRY4
         1   DSP48E1
      3110   FDRE
       340   FDSE
        19   IBUF
       289   INV
-     1361   LUT2
-      990   LUT3
-     1503   LUT4
-     2246   LUT5
-     1771   LUT6
-       52   MUXF7
-       20   MUXF8
+        3   LUT1
+     1492   LUT2
+     1040   LUT3
+     1617   LUT4
+     2229   LUT5
+     1615   LUT6
+       28   MUXF7
+       13   MUXF8
        24   OBUF
        32   RAM32M
         5   RAMB18E1
 
-   Estimated number of LCs:       6510
+   Estimated number of LCs:       6501

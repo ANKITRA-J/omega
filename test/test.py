@@ -410,3 +410,65 @@ async def boundaries(dut):
     await b.load({0:'call 0'},[])
     await b.tick(40)
     assert await b.read()>>16==8
+
+@cocotb.test()
+async def burst(dut):
+    """One training byte, eight uninterrupted octets, input and pad CRCs."""
+    import zlib
+    b=await setup(dut,24)
+    data=bytes([0x00,0xff,0x55,0xaa,0x81,0x01,0xfd,0x73])
+    def checksum(payload):
+        reverse=lambda v,w: int(f'{v:0{w}b}'[::-1],2)
+        return reverse(zlib.crc32(bytes(reverse(x,8) for x in payload))^0xffffffff,32)
+    results=[]
+    vectors=[(64,None),(97,19)]
+    if os.getenv('OMEGA_SWEEP')=='1':
+        # Exercise every transmitted bit independently at both even and odd
+        # half-divisions, then stress the low-rate timeout boundary.
+        vectors=[(64+i,i) for i in range(64)]
+        vectors.extend((t,None) for t in (48,49,64,97,123,521,1042,6250))
+    for period,flip in vectors:
+        dut.uio_in.value=24
+        await b.load(*demo('burst'))
+        uart=[1]*20
+        for i,byte in enumerate(b'\x55'+data):
+            for j,bit in enumerate([0]+[(byte>>k)&1 for k in range(8)]+[1]):
+                # Preserve the training pulse. Jitter payload edge timing by one clock.
+                jitter=0 if i==0 else (1 if j%2==0 else -1)
+                uart.extend([bit]*(period+jitter))
+        uart.extend([1]*(period*10))
+        observed=[]; edges=[]; old=8; selected=0; sampling=False
+        for t,bit in enumerate(uart):
+            level=(b.drive&b.oe) | (8&~b.oe)
+            # Feed registered outputs back to physical pad inputs, with a single
+            # data bit inverted on the return path in the second experiment.
+            pad=level
+            if (level&8)==0 and (old&8): selected+=1
+            if level&8:
+                if not old&8:
+                    assert len(edges)==16 and all(y-x==period//2 for x,y in zip(edges,edges[1:]))
+                    edges=[]
+                sampling=False
+            elif (level^old)&2:
+                edges.append(t)
+                sampling=bool(level&2 and len(observed)==flip)
+                if level&2: observed.append(level&1)
+            if sampling: pad^=1
+            dut.uio_in.value=pad|(bit<<4)
+            old=level
+            await b.tick()
+            assert not b.irq and not b.drive&64,(t,b.drive,b.irq)
+        assert selected==8 and not edges and b.oe==0
+        assert observed==[int(x) for byte in data for x in f'{byte:08b}']
+        assert (await b.read())&0xffff000f==0
+        a=await b.read(7,2)
+        z=await b.read(7,3)
+        expected=bytearray(data)
+        if flip is not None: expected[flip//8]^=128>>(flip%8)
+        assert a==checksum(data) and z==checksum(expected),(hex(a),hex(z))
+        assert (a==z)==(flip is None),(period,flip)
+        results.append(f'{period},{flip},{a:08x},{z:08x}\n')
+        await b.abort()
+    if os.getenv('OMEGA_OUT'):
+        (Path(os.environ['OMEGA_OUT'])/'burst.csv').write_text(
+            'uart_cycles,flipped_bit,input_crc,pad_crc\n'+''.join(results))

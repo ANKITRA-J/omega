@@ -2,19 +2,32 @@
 
 A four-engine programmable I/O processor for an 8×4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine has its own instruction SRAM. A byte can travel to another engine together with the measured duration of a bit. The receiver can then use that duration to schedule its own edges.
 
-**Development build.** The clock target is 60 MHz. Physical closure is open. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
+**Development build.** At the 60 MHz ASIC constraint the staged global route passes all three timing corners. Physical sign-off remains open. The separate ULX3S demo meets its 25 MHz FPGA constraint in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
 
-## Start with the fault during a transfer
+## Run the two fault demonstrations
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r test/requirements.txt
+make selftest
 python tools/test_run.py --filter live_fault
 python tools/demo.py audit
 ```
 
-The simulator needs Icarus Verilog. The last command prints the SPI words needed to load the same four programs. No board or external service is needed for simulation. On the development Mac the existing environment also works through `Verify-Interval.command`.
+The simulator needs Icarus Verilog. `make selftest` builds a host ROM from the firmware, loads the four engines and sends a UART training byte followed by eight contiguous bytes. E2 computes the CRC of the received data. E3 independently decodes the SPI pin samples and computes a second CRC. The fixture compares the replies over the host SPI link.
+
+| Run | E2 source CRC | E3 readback CRC | Expected indication |
+|---|---|---|---|
+| Clean | D1F173D7 | D1F173D7 | Pass |
+| Flip return bit 19 | D1F173D7 | 67B0B9E0 | Mismatch |
+| Reset and replay | D1F173D7 | D1F173D7 | Pass |
+
+The output stays `00 FF 55 AA 81 01 FD 73` in all three passes. The injected fault affects the copy sampled by E3. The testbench decodes all 64 outgoing bits separately. See [the FPGA demo](docs/fpga.md) for the board controls and expected LEDs.
+
+### Containing an open-drain violation
+
+The second demonstration uses a different set of programs. The final command in the example prints the SPI words needed to load the same four programs. No board or external service is needed for simulation. On the development Mac the existing environment also works through `Verify-Interval.command`.
 
 | Engine | Work performed during the test |
 |---|---|
@@ -29,8 +42,10 @@ The programs run without host intervention between start and the final status re
 
 ```sh
 make test       # assembler, pin tests and C++ capture replay
-make formal     # Yosys, yosys-smtbmc, Z3
-make mutations  # four deliberately damaged copies in temporary directories
+make formal     # host, guard and FIFO proofs with Yosys, yosys-smtbmc, Z3
+make equivalence  # compare against Git revision 7f2d7a6
+make mutations  # five deliberately damaged copies in temporary directories
+make sweep      # flip each of the 64 return bits, plus eight clean bursts
 make parity     # also needs Verilator and a C++20 compiler
 make lint
 make fpga       # verify the FPGA memory adapter and map to Xilinx 7 series
@@ -38,4 +53,4 @@ make fpga       # verify the FPGA memory adapter and map to Xilinx 7 series
 
 [Build instructions](docs/build.md) cover physical runs, the gate simulation and simulator versions. [Architecture and wire format](docs/architecture.md) describes cycle costs, configuration and trace decoding. [Firmware](firmware) includes all four SPI modes, a stretch-aware I²C write, UART, pulse measurement and programmable symbol generation. [AI use and attribution](AI_USE.md) lists the origin of the code.
 
-The short bridge example needs one training byte before each payload and time for the outgoing SPI transaction before the next training burst. Its input may change rate between bursts. It does not provide continuous clock recovery within a payload or support back-to-back asynchronous streams at arbitrary rates.
+The burst firmware uses one preamble for eight bytes at a fixed rate. The short bridge example needs one training byte before each payload and time for the outgoing SPI transaction before the next training burst. Its input may change rate between bursts. It does not provide continuous clock recovery within a payload or support back-to-back asynchronous streams at arbitrary rates.

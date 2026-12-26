@@ -83,3 +83,11 @@ Pin ownership is exclusive. The masked policy sees the registered driven value o
 Read the latest trace entry at (write pointer minus one) modulo 512. Only entries written in this session are meaningful. Each word stores cause [31:28], engine [27:26], PC [25:18], elapsed clocks minus one [17:8], and observed P7 to P0 [7:0]. A heartbeat prevents longer gaps. Only one entry fits per clock. Veto, stop and send have priority in that order, with lower engine index first. Concurrent secondary events can be lost. A pure level-change entry has no reliable engine attribution. Read the status nibbles as well.
 
 Fault codes 1 to 6 represent ownership or mode, active high on open drain, excessive low time, short active pulse, insufficient turnaround and policy abort. Codes 7 to 13 represent program bounds, invalid instruction or stack, wait timeout, missed deadline, queue timeout, codec error and rejected flags. Trace codes 14 and 15 indicate a token send and policy freeze.
+
+### Burst readback example
+
+E0 uses the first low pulse of a 0x55 training byte to estimate a UART bit period. It seeks the remaining training edges and locks to the start of each subsequent octet. It samples the start bit near its center, samples eight data bits LSB first and checks the stop level. An invalid start or stop raises P6 for 64 clocks and halts E0. Other lanes can time out waiting for data.
+
+E0 sends the byte and its measured period to E1 and E2 in separate queue operations. E1 schedules one SPI half-cycle per half of that period, rounded down to a whole clock. E2 checks the received bytes in MSB-first order. E3 ignores the queues and samples P0 on synchronized P1 rising edges while P3 selects the transfer. P3 needs an idle pull-up. After eight transfers the host reads the two codec CRCs. A mismatch is a host observation and does not trigger the chip's fault interrupt.
+
+The sweep checks alternating one-clock lengthening and shortening of payload bits. It does not establish arbitrary jitter tolerance, a continuous stream of unlimited length or immunity to analog bus faults. The SPI readback path must reflect actual pin levels for this monitor to observe a wire error.

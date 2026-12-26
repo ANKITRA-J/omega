@@ -1,0 +1,16 @@
+instance,supply,lef_ports,contacted_ports,connected_ports,metal_overlap_um2,unexpected_metal_um2
+imem0,VDD!,20,11,20,1649.428,0.000
+imem0,VDDARRAY!,16,9,16,1854.136,0.000
+imem0,VSS!,20,11,20,3671.490,0.000
+imem1,VDD!,20,9,20,1431.231,0.000
+imem1,VDDARRAY!,16,7,16,1442.106,0.000
+imem1,VSS!,20,9,20,3003.946,0.000
+imem2,VDD!,20,9,20,1431.231,0.000
+imem2,VDDARRAY!,16,7,16,1442.106,0.000
+imem2,VSS!,20,9,20,3003.946,0.000
+imem3,VDD!,20,11,20,1649.428,0.000
+imem3,VDDARRAY!,16,9,16,1854.136,0.000
+imem3,VSS!,20,11,20,3671.490,0.000
+trace_mem,VDD!,36,19,36,2930.001,0.000
+trace_mem,VDDARRAY!,32,17,32,6968.449,0.000
+trace_mem,VSS!,36,19,36,10215.643,0.000

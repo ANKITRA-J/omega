@@ -1,3 +1,4 @@
+[INFO PSM-0040] All shapes on net VGND are connected.
 [WARNING PSM-0043] Shorted shape on net VPWR to instance imem0 at (7.620um, 77.355um) - (10.430um, 83.475um), layer: Metal4.
 [WARNING PSM-0043] Shorted shape on net VPWR to instance imem0 at (30.100um, 77.355um) - (32.910um, 83.475um), layer: Metal4.
 [WARNING PSM-0043] Shorted shape on net VPWR to instance imem0 at (52.580um, 77.355um) - (55.390um, 83.475um), layer: Metal4.
@@ -47,3 +48,4 @@
 [WARNING PSM-0043] Shorted shape on net VPWR to instance trace_mem at (997.410um, 149.915um) - (1000.220um, 156.035um), layer: Metal4.
 [WARNING PSM-0043] Shorted shape on net VPWR to instance trace_mem at (1019.890um, 149.915um) - (1022.700um, 156.035um), layer: Metal4.
 [WARNING PSM-0043] Shorted shape on net VPWR to instance trace_mem at (1042.370um, 149.915um) - (1045.180um, 156.035um), layer: Metal4.
+[ERROR PSM-0069] Check connectivity failed on VPWR.

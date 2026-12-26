@@ -1,48 +1,53 @@
 # Evidence for Interval Omega
 
-The source manifest covers the design, host tooling, examples, testbenches and flow inputs. All data here is from local runs on the Omega branch. It excludes the old single-engine chip's reports.
+All results here are local runs on the four-engine design. [Source hashes](design.sha256) identify the tested RTL, firmware, tools and verification inputs. The single-engine Interval reports belong to a separate build.
 
-## Functional results
+## Functional checks
 
 | Check | Result |
 |---|---|
-| Icarus with IHP SRAM models | 12 of 12 passed |
-| Verilator with IHP SRAM models | 12 of 12 passed |
-| Icarus with the unpowered CMOS5L synthesized netlist | 12 of 12 passed |
-| Icarus with the FPGA memory adapter | 12 of 12 passed |
+| Icarus with IHP memory models | 13 of 13 passed |
+| Verilator with IHP memory models | 13 of 13 passed |
+| Icarus with the FPGA SRAM adapter | 13 of 13 passed |
+| Icarus with unpowered CMOS5L synthesis gates | 13 of 13 passed |
+| Icarus with unpowered CMOS5L gates after the last global-route repair | 13 of 13 passed |
+| Assembler | Four tests passed, including round trips of all 65,536 instruction words |
 | Icarus and Verilator lint | Both completed |
-| Assembler unit checks | Four passed, including all 65,536 possible raw instruction encodings |
-| Yosys SMT checks | Guard and queue each passed base, induction and cover runs at depth 7 |
-| Negative controls | Four deliberate faults detected |
-| Tiny Tapeout | Documentation check and user configuration generation succeeded in a path without spaces |
+| Formal | Guard, FIFO and host passed base case, induction and cover runs at depth 7 |
+| Two-state equivalence | Engine, guard and queue matched the first Omega revision at shared state |
+| Negative controls | The tests detected all five injected defects in temporary source copies |
 
-See [test names](simulation.csv), [trace digests](parity.csv), [formal transcript](formal.txt) and [negative controls](mutations.txt). The binary round trip permits literal words for reserved encodings. It does not prove all encodings execute correctly.
+[Pin test results](simulation.csv) and [trace digests](parity.csv) cover five configurations. All 23,606 output-change records agree. Both gate replays used zero-delay cell models. The 20 ns testbench clock is a simulation convention. Neither replay establishes silicon frequency. The assembler permits reserved encodings as literal words.
 
-[Adaptive transfer samples](adaptive.csv) cover seven bit intervals from 64 to 6,250 clocks. [Four-engine capture](audit.csv) contains all 15,556 samples from the live fault test. [Independent replay](peer.txt) checks both streams and the pin release at cycle 7,131 relative to the capture. The SPI monitor observed the correct byte before, during and after the veto. The [interval relay](bridge.csv) records changes during the separate four-engine timing test.
+- [Adaptive transfer](adaptive.csv) checks seven rates from 64 to 6,250 clocks per UART bit. [Bridge](bridge.csv) records the separate interval relay test.
+- [Fault capture](audit.csv) has 15,556 samples. The [C++ decoder](peer.txt) recovered all four transfers and observed the veto at cycle 7,131.
+- [Burst](burst.csv) covers an eight-byte stream after one training byte. E2 accumulates a CRC of the input queue. E3 computes a second CRC from the returned SPI pad levels. Only the second checksum changes when return bit 19 is inverted. The host compares them.
+- [Readback sweep](sweep.csv) covers 64 single-bit errors at 64 through 127 clocks per bit and eight clean bursts between 48 and 6,250 clocks per bit. Each position was tested at one rate. These are additional Verilator runs.
+- [Proof transcript](formal.txt) includes a FIFO scoreboard tracking an arbitrary bit of each accepted token. The host proof starts at the synchronized input and checks framing, a reflected CRC recurrence and update conditions. The host cover exercises a bad short frame. Complete 48-bit transfers are exercised in simulation.
+- [Equivalence](equivalence.txt) compares next-state vectors and outputs against Git revision 7f2d7a6. The engine comparison assumes the fast stop equals a nonzero fault code. The guard proof checks that identity. [Mutation results](mutations.txt) include substituting the internal MOSI drive for the pad sample.
 
-The functional test clock is 20 ns for simulation convenience. The protocol tests use integer cycles. A 521-cycle UART bit corresponds to about 115,163 baud when clocked at the intended 60 MHz. None of the functional tests measures the physical maximum frequency. The external output trace starts after the first reset clock and records the cycle of each change in UO, UIO data or UIO enable. All four runs have the same 20,659 change records. The gate run has no SDF delays.
+## FPGA
 
-## FPGA estimate
+The [standalone ULX3S image](ulx3s.json) includes the test fixture and all four engines. With seed 1, nextpnr reports 36.05 MHz at a 25 MHz constraint for the 85F speed grade 6 target. It uses 14,658 combinational sites, 3,656 flip-flops, seven DP16KD memories and one multiplier. The [fixture replay](selftest.txt) also checks the synchronized board buttons and latched result LEDs. The [board guide](../docs/fpga.md) explains the demo and its limits. There has been no physical board run.
 
-[Yosys XC7 mapping](xc7.rpt) reports five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,510 logic cells. These are synthesis estimates. The FPGA test verifies the inferred memory adapter in RTL. It does not run the technology-mapped netlist or a physical board.
+The separate [XC7 synthesis](xc7.rpt) maps the core without the fixture to five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,501 logic cells. Those numbers do not represent a routed XC7 board.
 
-## Physical experiment
+## ASIC layout
 
-The [synthesis report](synthesis.rpt) contains 32,907 instances including five SRAMs. Its standard-cell area of 468,603 µm² excludes the SRAMs. [The latest global layout](area.json) occupies approximately 795,892 µm² including macros, buffers and other added cells, about 65.9% of the core.
+[Synthesis](synthesis.rpt) reports 32,613 instances including five SRAMs. Standard cells use 465,935 µm² before layout. The five macros occupy 192,228 µm². After global-route repair, [cell and macro area](area.json) is 796,331 µm² or 65.9% of the core.
 
-See [all timing runs](timing.csv) for setup and hold in ns and violation counts. Each stage was measured independently at each PDK corner. The same underlying synthesis was used throughout.
+Every row below uses a 16.666 ns period, 0.25 ns uncertainty and the same timing derates. Each of the three corners was analyzed separately. See the [full timing table](timing.csv) and [worst setup path](critical-path.rpt). These values use **global wire estimates**.
 
-| Checkpoint | Minimum setup | Minimum hold | Interpretation |
-|---|---:|---:|---|
-| Initial post-CTS | −0.002 | 0.100 | Placement estimate, fast hold 0.09953 before rounding |
-| Second post-CTS repair | +0.313 | 0.120 | Placement estimate |
-| First strict global route | −0.476 | 0.111 | Global wire estimate |
-| After timing repair | −0.059 | 0.106 | Ten setup misses, 107 antenna nets flagged on recheck |
-| After design and antenna repairs | −0.497 | 0.116 | Latest layout at 16.666 ns |
-| Same latest layout at 17.857 ns | +0.694 | 0.116 | 56 MHz fallback estimate only |
+| Checkpoint | Minimum setup in ns | Minimum hold in ns | Largest fanout violation count across corners |
+|---|---:|---:|---:|
+| Initial antenna repair | −0.512 | +0.115 | 27 |
+| Timing repair | +0.232 | +0.130 | 27 |
+| Electrical and antenna repair | −0.664 | +0.096 | 13 |
+| Combined repair and fresh antenna pass | +0.722 | +0.132 | 6 |
+| Incremental load and antenna repair | +0.236 | +0.129 | 0 |
 
-[Global route](global-route.rpt) reports no overflow with a 12% routing reserve. [Design repair routing](repair-route.rpt) also reports no overflow before the final antenna pass. [The latest antenna recheck](antenna.json) reports zero violating nets under the global estimate. The default 30% reserve experiment had unresolved congestion. The additional resizer and strict routing parameters are in [the staged script](../tools/physical.py).
+Replaying the composite repair step from the initial antenna checkpoint reproduced the same DEF, netlist and SDC byte for byte and the same three timing results. The final global checkpoint has zero setup, hold, slew, fanout and capacitance violations in each corner. The [separate global antenna check](antenna.json) reports zero violating nets and pins. [Initial routing](global-route.rpt) and the [last full route before incremental repair](repair-route.rpt) have zero overflow. The final load pass inserted nine buffers on six nets. Antenna repair used 34 jumpers on 25 nets. Some earlier full re-routes emitted missing-route warnings while updating estimates. The final incremental step and fresh static timing runs used the resulting routes.
 
-The SRAM reference flow allows initial PDN errors before stripe extension and disables some checks, including Magic DRC, the KLayout DRC and XOR steps and illegal-overlap failure. The standard flow reported 12,541 pre-extension power-grid violations. A separate check of the extended network found VGND connected and [49 VPWR warnings](power-warnings.log). The geometry diagnostic found zero intersections in the SRAM Metal4 drawing layer at those locations. See [open issues](../BUGS.md) before using any layout result.
+[Supply diagnostics](sram-contacts.csv) combine the placed DEF with the source SRAM GDS. All 328 Metal4 port centers connect to their respective supply groups through Metal1 to Metal4 and Via1 to Via3. The stripes overlap 167 ports directly. Each of the 15 groups has at least one contact, and the checker found no contact outside the expected supply metal. OpenROAD reports VGND connected and [49 VPWR obstruction warnings and a failed grid check](power-warnings.log). No source SRAM Metal4 drawing intersects those 49 boxes. See the [release blockers](../BUGS.md) for the remaining top-level checks.
 
-The local ignored build directory retains the synthesis netlist, FPGA mapping, simulation outputs and selected physical checkpoints. The Git history carries the compact evidence and reproduction instructions.
+The SRAM example settings allow PDN errors before stripe extension, disable Magic and KLayout DRC and XOR, and disable failure on illegal overlaps. The local build directory contains the machine-specific netlists and board image. Only compact evidence is tracked.

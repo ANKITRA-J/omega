@@ -1,0 +1,5 @@
+read_verilog -Isrc -Ibuild fpga/sram.v src/host.v src/engine.v src/guard.v src/fabric.v src/codec.v src/project.v fpga/selftest.v fpga/ulx3s.v
+synth_ecp5 -top omega_ulx3s
+check -assert
+tee -o build/ulx3s.rpt stat
+write_json build/ulx3s.json

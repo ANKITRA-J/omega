@@ -11,6 +11,7 @@ experiments=[
     ('engine.v','dt}>>ir[2:0]','dt}>>0','bridge','interval relay'),
     ('guard.v','4\'d2 :','4\'d1 :','veto','AssertionError'),
     ('engine.v','delay_left<={6\'b0,ir[5:0]};','delay_left<={6\'b0,ir[5:0]}+1;','live_fault','AssertionError'),
+    ('project.v','sync[7:4],sync[15:8]','sync[7:4],sync[15:9],drive[0]','burst','AssertionError'),
     ('host.v',"32'h04c11db7","32'h04c11db6",'boot','AssertionError')]
 for filename,old,new,case,diagnostic in experiments:
     with tempfile.TemporaryDirectory(dir='/tmp',prefix='omega-mut-') as folder:

@@ -14,6 +14,8 @@ Send each printed line as a separate 48-bit SPI mode 0 transaction, most signifi
 
 For the adaptive bridge, use `python3 tools/demo.py bridge`. Idle P4 high, then send 0x55 and one payload byte at the same UART rate. Watch P3 select the target, P1 clock and P0 transmit the byte most significant bit first. Wait until P3 returns high before sending the next pair. P5 toggles independently. A new session requires abort or reset. Output 1 signals a fault or trace freeze.
 
+For an eight-byte transfer, run `python3 tools/demo.py burst` and load the printed frames the same way. Pull P3 high. Idle P4 high during loading. Send 0x55 followed by 00 FF 55 AA 81 01 FD 73 at 64 system clocks per bit, 8N1. Watch eight SPI transactions on P3, P1 and P0. After the last transfer, issue READ index 7 for E2, READ index 7 for E3, then NOP. The low 32 bits returned on the last two transactions should both equal D1F173D7. E3 samples P0, P1 and P3 through the pad input path. Do not drive those wires from a second device.
+
 ## External hardware
 
 Use a clock source and SPI host for the loader. A digital logic analyzer can observe the protocol pins. Open-drain experiments need external pull-ups. Disconnect devices that could drive a pin before changing ownership. The simulation tests run without external hardware.

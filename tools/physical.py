@@ -1,4 +1,4 @@
-"""Reproduce the staged placement and strict global-routing experiment in a fresh directory."""
+"""Reproduce the staged Omega layout through global routing, extracted timing or final checks."""
 import argparse
 import json
 import os
@@ -7,7 +7,6 @@ import subprocess
 import sys
 
 CORNERS=['nom_slow_1p08V_125C','nom_typ_1p20V_25C','nom_fast_1p32V_m40C']
-MC=' '.join([CORNERS[0],CORNERS[2],CORNERS[1]])
 ROOT=Path(__file__).resolve().parents[1]
 
 def step(base,name,*,prev=None,only=None,first=None,last=None,overrides=None):
@@ -22,23 +21,38 @@ def step(base,name,*,prev=None,only=None,first=None,last=None,overrides=None):
     if prev: cmd+=['-i',str(prev)]
     for key,value in (overrides or {}).items():
         cmd+=['-c',f'{key}={value}']
-    cmd+=['src/config_merged.json']
+    config='src/config_probe.json'
+    if only in ('Project.Closure','Project.Incremental'):
+        # Keep each experimental step out of the default Classic flow.
+        merged=json.loads(Path(config).read_text())
+        merged['meta']['substituting_steps']['+OpenROAD.RepairAntennasPostGRT']=only
+        config='src/config_staged.json'
+        Path(config).write_text(json.dumps(merged,indent=2))
+    cmd+=[config]
     print(f'Running {name}, log in {dest}.log',flush=True)
     with (base/(name+'.log')).open('x') as log:
         subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,check=True)
     return sorted(dest.glob('[0-9]*-*/state_out.json'))[-1]
 
-def measure(base,name,state,period=None):
+def measure(base,name,state):
+    violations=0
     for corner in CORNERS:
         result=step(base,name+'-'+corner,prev=state,only='OpenROAD.STAMidPNR',
-                    overrides={'PNR_CORNERS':corner, **({'CLOCK_PERIOD':period} if period else {})})
+                    overrides={'PNR_CORNERS':corner})
         m=json.loads(result.with_name('or_metrics_out.json').read_text())
+        for key in ('design__max_fanout_violation','design__max_cap_violation',
+                    'design__max_slew_violation','timing__hold_vio','timing__setup_vio'):
+            violations+=m[f'{key}__count__corner:{corner}']
         print(corner, {k.split('__corner')[0]:v for k,v in m.items()
               if '__ws__corner' in k or 'vio__count__corner' in k or 'violation__count__corner' in k})
+
+    return violations
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('output',type=Path,help='New run directory, outside any existing runs')
+    p.add_argument('--through',choices=('global','timing','finish'),default='global')
+    p.add_argument('--threads',type=int,default=8)
     a=p.parse_args()
     base=a.output.resolve()
     if any(' ' in x for x in [str(ROOT),str(base),os.environ['PDK_ROOT']]):
@@ -48,32 +62,42 @@ def main():
     subprocess.run([sys.executable,'tt/tt_tool.py','--pdk','ihp-sg13cmos5l',
                     '--check-docs','--create-user-config'],check=True)
     merged=json.loads(Path('src/config.json').read_text())
+    # The normal flow embeds all repairs in one composite. This diagnostic
+    # script invokes them individually to make each corner measurable.
+    steps=merged['meta']['substituting_steps']
+    if steps.pop('+OpenROAD.RepairAntennasPostGRT')!='Project.OptimizeOmega':
+        sys.exit('Unexpected repair sequence in src/config.json')
     merged.update(json.loads(Path('src/user_config.json').read_text()))
-    Path('src/config_merged.json').write_text(json.dumps(merged,indent=2))
-    # Pre-CTS placement uses the standard routing reserve. Do the extra
-    # multi-corner repair only after the normal post-CTS resizer.
-    original=step(base,'base',last='OpenROAD.ResizerTimingPostCTS')
-    measure(base,'initial',original)
-    repaired=step(base,'repair',prev=original,only='OpenROAD.ResizerTimingPostCTS',
-        overrides={'PNR_CORNERS':MC,'PL_RESIZER_SETUP_SLACK_MARGIN':0.45,
-                   'PL_RESIZER_HOLD_SLACK_MARGIN':0.12})
-    measure(base,'repaired',repaired)
-    route_opts={'GRT_ADJUSTMENT':0.12,'GRT_ALLOW_CONGESTION':'false','GRT_OVERFLOW_ITERS':25}
-    route=step(base,'route',prev=repaired,only='OpenROAD.GlobalRouting',overrides=route_opts)
-    measure(base,'global',route)
-    fixed=step(base,'postfix',prev=route,first='OpenROAD.CheckAntennas',
-               last='OpenROAD.ResizerTimingPostGRT',
-               overrides={**route_opts,'PNR_CORNERS':MC,'GRT_RESIZER_SETUP_SLACK_MARGIN':0.22,
-                          'GRT_RESIZER_HOLD_SLACK_MARGIN':0.12,'RUN_POST_GRT_RESIZER_TIMING':'true'})
-    measure(base,'final-grt',fixed)
-    step(base,'antenna',prev=fixed,only='OpenROAD.CheckAntennas')
-    polished=step(base,'polish',prev=fixed,first='OpenROAD.RepairDesignPostGRT',
-        last='OpenROAD.RepairAntennasPostGRT',overrides={**route_opts,'PNR_CORNERS':MC,
-        'RUN_POST_GRT_DESIGN_REPAIR':'true','GRT_DESIGN_REPAIR_RUN_GRT':'true',
-        'GRT_RESIZER_SETUP_SLACK_MARGIN':0.22,'GRT_RESIZER_HOLD_SLACK_MARGIN':0.12})
-    measure(base,'polished',polished)
-    step(base,'polished-antenna',prev=polished,only='OpenROAD.CheckAntennas')
-    measure(base,'fallback',polished,17.857)
-    print('Global estimates only. Review all violations before detailed routing.')
+    Path('src/config_probe.json').write_text(json.dumps(merged,indent=2))
+    # Standard floorplan, placement and global route with the SRAM plugin.
+    initial=step(base,'base',last='OpenROAD.RepairAntennasPostGRT')
+    measure(base,'grt',initial)
+    margin=step(base,'margin',prev=initial,only='OpenROAD.ResizerTimingPostGRT',
+        overrides={'RUN_POST_GRT_RESIZER_TIMING':'true',
+                   'GRT_RESIZER_SETUP_BUFFER_REMOVAL':'false',
+                   'GRT_RESIZER_SETUP_SLACK_MARGIN':0.85,'GRT_RESIZER_HOLD_SLACK_MARGIN':0.135})
+    measure(base,'mt',margin)
+    elect=step(base,'elect',prev=margin,first='OpenROAD.RepairDesignPostGRT',
+        last='OpenROAD.RepairAntennasPostGRT',overrides={'MAX_FANOUT_CONSTRAINT':8,
+        'GRT_DESIGN_REPAIR_MAX_SLEW_PCT':15,'GRT_DESIGN_REPAIR_MAX_CAP_PCT':12})
+    measure(base,'checked',elect)
+    eco=step(base,'eco',prev=elect,only='Project.Closure',overrides={'MAX_FANOUT_CONSTRAINT':8})
+    clean=step(base,'cleaneco',prev=eco,only='OpenROAD.RepairAntennasPostGRT')
+    measure(base,'ecofinal',clean)
+    final=step(base,'inc',prev=clean,only='Project.Incremental',overrides={'MAX_FANOUT_CONSTRAINT':8})
+    count=measure(base,'incsta',final)
+    antenna=step(base,'verify',prev=final,only='OpenROAD.CheckAntennas')
+    metrics=json.loads(antenna.with_name('or_metrics_out.json').read_text())
+    if count or metrics['antenna__violating__nets'] or metrics['antenna__violating__pins']:
+        sys.exit('Review timing, electrical and antenna failures before routing')
+    if a.through=='global':
+        print('Global timing and antenna estimates passed. Detailed routing was not requested.')
+        return
+    routed=step(base,'candidate',prev=final,first='OpenROAD.DetailedRouting',
+        last='OpenROAD.STAPostPNR',overrides={'OPENROAD_THREADS':a.threads,'DRT_SAVE_DRC_REPORT_ITERS':5})
+    if a.through=='finish':
+        step(base,'finish',prev=routed,first='OpenROAD.IRDropReport',
+             overrides={'OPENROAD_THREADS':a.threads})
+
 if __name__=='__main__':
     main()

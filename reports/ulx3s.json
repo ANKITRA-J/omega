@@ -1,0 +1,40 @@
+{
+  "device": "LFE5U-85F-6BG381",
+  "fmax_MHz": {
+    "$glbnet$clk$TRELLIS_IO_IN": {
+      "achieved": 36.05292510986328,
+      "constraint": 25
+    }
+  },
+  "resources": {
+    "DCCA": {
+      "available": 56,
+      "used": 1
+    },
+    "DP16KD": {
+      "available": 208,
+      "used": 7
+    },
+    "MULT18X18D": {
+      "available": 156,
+      "used": 1
+    },
+    "TRELLIS_COMB": {
+      "available": 83640,
+      "used": 14658
+    },
+    "TRELLIS_FF": {
+      "available": 83640,
+      "used": 3656
+    },
+    "TRELLIS_IO": {
+      "available": 365,
+      "used": 11
+    },
+    "TRELLIS_RAMW": {
+      "available": 10455,
+      "used": 40
+    }
+  },
+  "bitstream_sha256": "4ee8fecdab5e982a845d978c8c980a0fef75d172d16b7ad62dfcfa257c6ed81e"
+}

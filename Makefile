@@ -1,6 +1,7 @@
 PYTHON ?= python3
 CXX ?= c++
 NETLIST ?= build/synth/omega.v
+GLOBAL_NETLIST ?= build/physical/global.nl.v
 .PHONY: test unit sim formal gates lint parity peer mutations waves
 test: unit peer
 unit:
@@ -13,12 +14,14 @@ peer: sim
 	build/peer build/icarus/audit.csv
 parity: sim
 	$(PYTHON) tools/test_run.py --sim verilator
-	@for f in ports audit bridge adaptive; do cmp build/icarus/$$f.csv build/verilator/$$f.csv || exit 1; done
+	@for f in ports audit bridge adaptive burst; do cmp build/icarus/$$f.csv build/verilator/$$f.csv || exit 1; done
 formal:
 	./formal/run.sh
+equivalence:
+	$(PYTHON) formal/equivalence.py
 gates: sim
 	$(PYTHON) tools/test_run.py --gates "$(NETLIST)"
-	@for f in ports audit bridge adaptive; do cmp build/icarus/$$f.csv build/gate/$$f.csv || exit 1; done
+	@for f in ports audit bridge adaptive burst; do cmp build/icarus/$$f.csv build/gate/$$f.csv || exit 1; done
 lint:
 	iverilog -Wall -g2012 -Isrc -tnull src/*.v
 	verilator --lint-only -Isrc --top-module tt_um_ankitraj_interval src/*.v
@@ -30,5 +33,29 @@ waves:
 .PHONY: fpga
 fpga: sim
 	$(PYTHON) tools/test_run.py --fpga
-	@for f in ports audit bridge adaptive; do cmp build/icarus/$$f.csv build/fpga/$$f.csv || exit 1; done
+	@for f in ports audit bridge adaptive burst; do cmp build/icarus/$$f.csv build/fpga/$$f.csv || exit 1; done
 	yosys -ql build/xc7.log fpga/xc7.ys
+
+.PHONY: selftest equivalence
+selftest:
+	$(PYTHON) tools/selftest.py
+	iverilog -g2012 -Isrc -Ibuild -DSIM -s selftest_tb -o build/selftest.vvp src/*.v fpga/sram.v fpga/selftest.v fpga/ulx3s.v fpga/selftest_tb.v
+	vvp build/selftest.vvp
+
+.PHONY: ulx3s
+ulx3s: selftest
+	yosys -ql build/ulx3s.log fpga/ulx3s.ys
+	yowasp-nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
+	  --json build/ulx3s.json --lpf fpga/ulx3s.lpf --textcfg build/ulx3s.config \
+	  --report build/ulx3s-timing.json > build/ulx3s-route.log 2>&1
+	yowasp-ecppack --compress build/ulx3s.config build/omega-ulx3s.bit
+
+
+.PHONY: global-gates
+global-gates: sim
+	$(PYTHON) tools/test_run.py --global-gates "$(GLOBAL_NETLIST)"
+	@for f in ports audit bridge adaptive burst; do cmp build/icarus/$$f.csv build/global-gate/$$f.csv || exit 1; done
+
+.PHONY: sweep
+sweep:
+	OMEGA_SWEEP=1 $(PYTHON) tools/test_run.py --sim verilator --filter burst

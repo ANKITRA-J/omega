@@ -2,7 +2,7 @@
 
 Use Python 3.11, Icarus Verilog 13, a C++17 compiler and make for the default suite. From a clean checkout use a Python environment and install the dependencies in test/requirements.txt. Run `make test`. The root runner handles paths containing spaces. The separate `test/Makefile` is the Tiny Tapeout CI entry point and needs a checkout path without spaces.
 
-Use `make formal` with recent Yosys, yosys-smtbmc and Z3. For `make parity` use Verilator 5.054 and a C++20 compiler. `make mutations` uses isolated copies, requires assertion failures in the targeted tests and leaves the working RTL unchanged. `make waves` requests an FST. Each run in build/icarus, build/verilator or build/gate replaces that simulator's local results.
+Use `make formal` with recent Yosys, yosys-smtbmc and Z3. For `make equivalence`, use a clone that includes Git commit 7f2d7a6. The equivalence script exposes the state of the engine, queue and guard and compares all next-state vectors and outputs under arbitrary shared two-state inputs. For `make parity` use Verilator 5.054 and a C++20 compiler. `make mutations` uses isolated copies, requires assertion failures in the targeted tests and leaves the working RTL unchanged. `make waves` requests an FST. Each run in build/icarus, build/verilator or build/gate replaces that simulator's local results.
 
 ## Physical probe
 
@@ -28,22 +28,38 @@ python tools/physical.py runs/omega
 
 On this Mac LibreLane's reporting code could not write its SDC dump to /dev/stdout. In the dedicated environment only, `python tools/macos_sdc.py` applies a reporting-only fix for 3.1.0. It saves a backup and leaves timing constraints unchanged. Run the physical probe with a new output directory on retries.
 
-The probe factors the run into separate LibreLane invocations. It reads the normal post-CTS state, repeats resizer timing with all three corners, measures each corner separately and runs strict global routing with a 12% routing reserve. The standard config uses 30% reserve and permits reporting congestion. These experiments do not change Metal2 through Metal4 routing limits, clock period or timing derates. The post-route repair stage uses global wire estimates. This script stops before detailed routing. For a complete standard hardening run use the [Tiny Tapeout flow](https://tinytapeout.com/guides/local-hardening/). The stock workflow does not automatically add these experimental steps.
+The normal Classic flow runs Project.OptimizeOmega immediately after its first global antenna repair. This is a LibreLane 3.1.0 composite step in librelane_plugin_closure.py. It invokes timing repair, electrical repair, antenna repair, the joint timing pass, a new antenna pass and an incremental load repair followed by a fresh antenna check. The last step keeps existing guides on other nets. The 16.666 ns clock, derates and Metal4 limit stay in force.
+
+The diagnostic script splits this sequence into separate processes to record the intermediate timing numbers. Its temporary configs are separate from the normal merged file. The first command above stops after the global checks. To include detailed routing and post-route extraction, use a new directory and the option below instead. For the complete flow use the finish option and put the standalone KLayout executable on PATH alongside Magic and Netgen. The local standalone KLayout was 0.30.14.
+
+```sh
+python tools/physical.py runs/timing --through timing
+python tools/physical.py runs/full --through finish
+```
+
+Only one of those runs is necessary for a given experiment. For a standard Tiny Tapeout build, follow the [local hardening procedure](https://tinytapeout.com/guides/local-hardening/) in a checkout without spaces. The plugin depends on the LibreLane 3.1.0 composite step interface. Check plugin discovery after any tool version change.
 
 ## Gate-level replay
 
 ```sh
 make gates NETLIST="$(echo runs/omega/base/*-yosys-synthesis/tt_um_ankitraj_interval.nl.v)"
+make global-gates GLOBAL_NETLIST="$(echo runs/omega/inc/01-*/tt_um_ankitraj_interval.nl.v)"
+python tools/evidence.py --runs runs/omega --global-gate
 ```
 
-Use the unpowered synthesis netlist and the matching PDK root. The development checkout caches this netlist at build/synth/omega.v. It is ignored by Git. The runner uses functional standard cells and IHP SRAM simulation models. This is a zero-delay comparison. Delays for gate-level sign-off require a routed netlist and SDF.
+The evidence command expects `make parity fpga` and both gate replays to have finished. It reads the XML from each run and refuses mismatched trace hashes or skipped tests. The local checkout caches the unpowered netlists under build/synth and build/physical. The tests use the matching functional standard-cell and IHP SRAM models. Routed delay testing needs SDF and timing-aware models.
 
-The initial power grid check precedes the SRAM stripe extension. To inspect the actual extended network, open the ODB in the project-extendpowerstripes step with OpenROAD, and run `check_power_grid -net VGND` and `check_power_grid -net VPWR` separately. Save the VPWR errors and run `python tools/metal_check.py reports/power-warnings.log` against the same PDK. This compares the reported obstruction boxes with the SRAM Metal4 drawing layer only. Top-level connectivity still requires independent checking.
+## SRAM power diagnostics
 
-The staged experiment was run as individual commands. The helper collects those commands for a fresh checkout. It is not a substitute for sign-off.
+The first PDN check runs before the stripe extension. Inspect the final ODB separately using `read_db` and OpenROAD's `check_power_grid -net VGND` and `check_power_grid -net VPWR`. Run these checks separately because a failure stops the interpreter. Save the VPWR messages to a file, then run the checks below.
 
-## FPGA feasibility
+```sh
+python tools/metal_check.py reports/power-warnings.log
+python tools/check_sram.py runs/omega/inc/01-*/tt_um_ankitraj_interval.def
+```
 
-With Yosys installed run `make fpga`. The same core and top-level ports are used. The ASIC SRAMs are replaced with synchronous full-word block memories. BIST, byte masking and macro delays are outside the FPGA adapter. The pin-level simulation uses the adapter before technology mapping. Yosys maps to Xilinx 7 series and writes build/xc7.json. It does not place or route a board-specific bitstream. A board integration still needs a clock, pin map, electrical constraints and a wrapper that converts the UIO input, output and enable buses to physical bidirectional pins.
+The first diagnostic intersects the reported boxes with source Metal4 drawings. The second reads the vertical VPWR and VGND stripes in the DEF, the placed orientations and the LEF ports. It extracts the connected shapes from the two source GDS macros using drawing layers 8, 19, 10, 29, 30, 49 and 50, in order. It checks every port center, requires separate VDD, VDDARRAY and VSS nets inside each SRAM and verifies actual stripe contacts against the intended conductors. It cannot check standard-cell connections, full-chip routing, transistors or voltage drop.
 
-The optional FPGA comparison uses the same output-change records as `make parity`. The local synthesis and physical evidence can be regenerated separately. The 17.857 ns analysis is a second timing constraint on the same global layout. It does not retune the fixed-clock firmware.
+## FPGA
+
+Run `make fpga` for pin replay with synchronous full-word RAMs and a separate XC7 synthesis. The adapter implements the connections used by the core. It omits byte masking, BIST and physical macro delays. Run `make selftest` to exercise the standalone fixture or follow [the ULX3S build](fpga.md) for a board bitstream. Run `python tools/evidence.py --board` after a successful board build to refresh the resource and timing summary.

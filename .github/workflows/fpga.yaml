@@ -1,19 +1,28 @@
-name: fpga
-
-on:
-  push:
-    # Comment out (or remove) the following line to run the FPGA workflow on every push:
-    branches: none
-  workflow_dispatch:
-
+name: Omega ULX3S fixture
+on: workflow_dispatch
 jobs:
   fpga:
     runs-on: ubuntu-26.04
     steps:
-      - name: checkout repo
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          submodules: recursive
-
-      - name: FPGA bitstream for TT ASIC Sim (ICE40UP5K)
-        uses: TinyTapeout/tt-gds-action/fpga/ice40up5k@ttihp27a
+          python-version: '3.11'
+      - name: Install the ECP5 toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog make yosys
+          python -m pip install yowasp-nextpnr-ecp5==0.11.1.0.post826
+      - name: Check the demo and build the ECP5-85F image
+        run: |
+          make ulx3s
+          python tools/evidence.py --board
+      - name: Archive board image and timing evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: omega-ulx3s-85f
+          path: |
+            build/omega-ulx3s.bit
+            build/ulx3s-route.log
+            build/ulx3s-timing.json
+            reports/ulx3s.json

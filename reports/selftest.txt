@@ -1,0 +1,3 @@
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 input_crc=d1f173d7 readback_crc=d1f173d7 pass=1 mismatch=0
+inject=1 cycles=55945 SPI=00ff55aa8101fd73 input_crc=d1f173d7 readback_crc=67b0b9e0 pass=0 mismatch=1
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 input_crc=d1f173d7 readback_crc=d1f173d7 pass=1 mismatch=0

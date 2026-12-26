@@ -7,20 +7,20 @@ module omega_queue(input wire clk,reset,input wire [3:0] requests,
   output wire valid,output wire [31:0] head,output reg [2:0] used);
   reg [31:0] mem [0:3];
   reg [1:0] first,rd,wr;
-  reg [3:0] win;
-  reg [1:0] who;
-  integer k;
-  always @* begin
-    win=0;
-    who=0;
-    for(k=3;k>=0;k=k-1) begin
-      if(requests[first + k[1:0]]) begin
-        who=first + k[1:0];
-        win=4'b0001<<who;
-      end
-    end
-  end
-  assign grants=used==4 ? 4'b0 : win;
+  // Test the three possible higher-priority contenders in parallel.
+  genvar q;
+  generate for(q=0;q<4;q=q+1) begin : arbitrate
+    localparam integer prev=(q+3)%4, prev2=(q+2)%4, prev3=(q+1)%4;
+    wire ahead1=requests[prev] && first!=q;
+    wire ahead2=requests[prev2] && (first==prev2[1:0] || first==prev3[1:0]);
+    wire ahead3=requests[prev3] && first==prev3[1:0];
+    assign grants[q]=used!=4 && requests[q] && !(ahead1 || ahead2 || ahead3);
+  end endgenerate
+  wire [1:0] who={grants[3] || grants[2],grants[3] || grants[1]};
+  wire [31:0] chosen=({32{grants[0]}} & words[31:0]) |
+                     ({32{grants[1]}} & words[63:32]) |
+                     ({32{grants[2]}} & words[95:64]) |
+                     ({32{grants[3]}} & words[127:96]);
   assign valid=used!=0;
   assign head=mem[rd];
   wire take=pop && valid;
@@ -29,7 +29,7 @@ module omega_queue(input wire clk,reset,input wire [3:0] requests,
     if(reset) begin used<=0; first<=0; rd<=0; wr<=0; end
     else begin
       if(give) begin
-        mem[wr]<=words[who*32+:32];
+        mem[wr]<=chosen;
         wr<=wr+1'b1;
         first<=who+1'b1;
       end

@@ -31,6 +31,11 @@ module guard_proof(input clk);
             cover(oe[p] && drive[p] && mode==2);
             cover(oe[p] && !drive[p] && mode==1 && veto[owner]);
         end
+        // The fast inhibit and the prioritized diagnostic must agree.
+        assert(veto[0]==(|cause[3:0]));
+        assert(veto[1]==(|cause[7:4]));
+        assert(veto[2]==(|cause[11:8]));
+        assert(veto[3]==(|cause[15:12]));
         if(abort_lane[owner]) assert(veto[owner]);
         if(write && a==1 && mode==1) assert(veto[owner]);
         if(req[0] && target[3:0]==p && owner!=0) assert(veto[0]);

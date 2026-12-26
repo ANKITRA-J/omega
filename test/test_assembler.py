@@ -14,10 +14,10 @@ class TestAssembly(unittest.TestCase):
         for file in sorted((ROOT/'firmware').glob('*.asm')):
             words=om.assemble(file.read_text())
             self.assertEqual(om.assemble('\n'.join(map(om.disassemble,words))),words,file.name)
-        for name in ('bridge','uart','audit'):
+        for name in ('bridge','uart','audit','burst'):
             stream=om.image(*demo.demo(name))
             self.assertEqual(stream[-2],om.frame('seal',data=om.crc32(stream[:-2])))
-            self.assertEqual(stream[-1]&15,{'bridge':7,'uart':1,'audit':15}[name])
+            self.assertEqual(stream[-1]&15,{'bridge':7,'uart':1,'audit':15,'burst':15}[name])
     def test_bounds(self):
         for bad in ('', 'halt\n'*257, 'count 0', 'pin 14 high', 'in 16 msb', 'loop 1',
                     'jmp nowhere', 'wait 0 0 17', 'scale 13', 'adapt 7', 'pin 0 low @65',

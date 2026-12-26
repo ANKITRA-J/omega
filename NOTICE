@@ -18,3 +18,6 @@ Copyright 2023 IHP PDK Authors. See their Apache-2.0 file headers.
 See LICENSE for the license terms.
 
 Trailing line whitespace in these model copies was normalized.
+
+Pin assignments for the optional ULX3S fixture use the board project's
+v2.x and v3.0 reference at https://github.com/emard/ulx3s/blob/master/doc/constraints/ulx3s_v20.lpf
