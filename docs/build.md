@@ -65,3 +65,46 @@ The first diagnostic intersects the reported boxes with source Metal4 drawings. 
 Run `make fpga` for pin replay with synchronous full-word RAMs and a separate XC7 synthesis. The adapter implements the connections used by the core. It omits byte masking, BIST and physical macro delays. Run `make selftest` to exercise the standalone fixture or follow [the ULX3S build](fpga.md) for a board bitstream. Run `python tools/evidence.py --board` after a successful board build to refresh the resource and timing summary.
 
 The [Arty guide](arty.md) describes the additional board targets. `make arty-sim` uses only Icarus and Python. It checks the 100 MHz input model, buttons, external SPI loader, UART input and bidirectional SPI pad samples. The router records its clock-tree warning in each result file.
+
+## Routed metal and delay checks
+
+Use the **same post-route checkpoint** for the DEF, streamed GDS, unpowered netlist and all three SDF files. In particular, the intermediate global timing directories inherit pre-placement SDFs. Those files have no routed clock tree and cannot be paired with the repaired netlist. After extraction and KLayout stream-out, run the checks below. Set the variables to the corresponding LibreLane final directories.
+
+```sh
+design=tt_um_ankitraj_interval
+python tools/check_metal.py "$stream/gds/$design.gds" "$stream/def/$design.def"
+for corner in nom_slow_1p08V_125C nom_typ_1p20V_25C nom_fast_1p32V_m40C
+do
+  python tools/timed.py "$routed/nl/$design.nl.v" \
+    "$routed/sdf/$corner/${design}__${corner}.sdf" || exit 1
+done
+```
+
+The metal check takes one interior sample per LEF access port and each top-level pin rectangle. It transforms the points according to the placed DEF, then probes a KLayout connectivity graph built solely from GDS drawing geometry on Metal1 through Metal4 and their three via layers. Every named net must reach one distinct top-level cluster. Use `--power-only` to check just VPWR and VGND. That mode cannot detect a supply short to an unprobed signal. The full check does not extract transistors, contacts below Metal1, floating debris or design-rule spacing. It supplements DRC and LVS.
+
+The delay test runs a clean burst and an injected return error at a 16.666 ns period. It uses Icarus 13 with specify paths and the typical entry of each delay triplet **within the selected corner**. Standard-cell propagation arcs use `$sdf_annotate`. The script translates each INTERCONNECT sink and bit-indexed SRAM clock-to-data path to a rising and falling Verilog delay. It rejects unused entries and checks the decoded SPI data and both CRCs. This method is specific to this flat OpenROAD netlist and its OpenSTA SDF format. Icarus does not implement the library timing checks. Use extracted static timing analysis for setup and hold. These two bursts do not establish worst-case timing or replace the pin regression.
+
+After running the physical flow, collect the three corners with `python tools/extracted.py routed=runs/full/candidate`. It checks that the SPEF and SDF originate in the RCX and post-route STA steps of that run. Use multiple name=directory arguments to keep several checkpoints in the table. This command writes reports/extracted.csv by default. Pass `--output` for a separate file.
+
+Run `python tools/direct_lvs.py "$stream/gds/$design.gds" "$stream/odb/$design.odb" runs/device-check` to generate a powered CDL with the standard cells and full SRAM transistor descriptions and run the PDK KLayout deck in deep mode. Use a new directory each time. Source CDL bus brackets are normalized and byte-identical duplicate subcircuits are included once. The resistor models and strict port comparison are left in place. Inspect the comparison report even when the PDK's launcher exits successfully.
+
+## Wire load experiment
+
+The first route had substantially higher capacitance than the global estimate. Capture the latter with OpenROAD's `estimate_parasitics -global_routing -spef_file estimated.spef` on the corresponding global checkpoint after reading its libraries and wire settings. Use `python tools/load_ratio.py estimated_nom_slow_1p08V_125C.spef actual.spef` with the RCX file from the same netlist. The table uses matching net names, thresholds on estimated wire capacitance in pF, and sorted order statistics at index floor(q times count).
+
+For the separate experiment, use `python tools/physical.py runs/experiment --threads 4 --load-trial runs/omega/inc/01-project-incremental/state_out.json` with the actual step directory from the global run. The optimizer uses 0.000210 pF per µm on Metal2 through Metal4, compared to about 0.000092 in the original estimates. This changes the loads used to place buffers. It does not edit the PDK, alter the clock, or override the extracted timing model. The normal flow keeps its original settings.
+
+The experimental flow reroutes three rounds of load repair, then repairs setup and hold. It buffers the remaining SRAM input slew violations on their individual branches, legalizes the new cells and checks timing again. It removes only nonadjacent internal repeaters between nearby single-load buffer stages. The original driver, final buffer, clocks, delay cells and fanout branches stay intact. The last step reads the resulting database in a fresh OpenROAD process. It stops on placement, antenna, electrical, setup or hold failures. Add `--through timing --snapshots` for detailed routing and extraction with the unmodified PDK. Check the new design against RTL with `make global-gates GLOBAL_NETLIST="$(echo runs/experiment/compact/01-*/*.nl.v)"`.
+
+## Tiny Tapeout precheck
+
+Run precheck on views exported after filler insertion. Use the same final directory for all three inputs. Set `stream` to its absolute path and run from the repository root. The precheck writes its latest results to tt/precheck/reports. Archive them before running another version.
+
+```sh
+design=tt_um_ankitraj_interval
+out="$(mktemp -d)"
+cp "$stream/gds/$design.gds" "$out/$design.gds"
+cp "$stream/lef/$design.lef" "$out/$design.lef"
+cp "$stream/pnl/$design.pnl.v" "$out/$design.v"
+(cd tt/precheck && python precheck.py --gds "$out/$design.gds" --tech ihp-sg13cmos5l)
+```

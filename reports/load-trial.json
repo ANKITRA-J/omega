@@ -1,0 +1,27 @@
+{
+  "stage": "Global estimate with calibrated loads before detailed routing",
+  "clock_period_ns": 16.666,
+  "capacitance_pF_per_um": 0.00021,
+  "setup_ns": 0.177348,
+  "hold_ns": 0.145874,
+  "sram_drivers": 13,
+  "removed_buffers": 42,
+  "violations": {
+    "electrical": 0,
+    "timing": 0
+  },
+  "metrics": {
+    "design__instance__area": 845195,
+    "design__instance__count": 45301,
+    "design__instance__utilization": 0.699564,
+    "design__violations": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0
+  },
+  "sha256": {
+    "tt_um_ankitraj_interval.def": "2b95b1fce2a4aa5c7430156929deece5716778e88b079d638fd5a9f91bd50539",
+    "tt_um_ankitraj_interval.nl.v": "c265aa552c5041a14ef6dfcbc2123b02e832edb926db807456b840231c48226c",
+    "tt_um_ankitraj_interval.odb": "95ee473db4c88189d99b5208f85a6fbe97ff20ffe94a786e03c432c55977eb4f",
+    "tt_um_ankitraj_interval.sdc": "28249ff2666f3e07cf6ce56cb0e906f60c83d3fbff9c4ad617a13e4e5619792e"
+  }
+}

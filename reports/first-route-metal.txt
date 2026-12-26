@@ -1,0 +1,5 @@
+42799 instances, 45 external terminals
+VPWR probe points by metal layer {1: 42794, 4: 278}
+VGND probe points by metal layer {1: 42794, 4: 182}
+42467 DEF nets, 42467 GDS clusters, 216248 probe points
+Unresolved points 0, split nets 0, shared clusters 0

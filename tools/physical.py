@@ -22,7 +22,7 @@ def step(base,name,*,prev=None,only=None,first=None,last=None,overrides=None):
     for key,value in (overrides or {}).items():
         cmd+=['-c',f'{key}={value}']
     config='src/config_probe.json'
-    if only in ('Project.Closure','Project.Incremental'):
+    if only and only.startswith('Project.'):
         # Keep each experimental step out of the default Classic flow.
         merged=json.loads(Path(config).read_text())
         merged['meta']['substituting_steps']['+OpenROAD.RepairAntennasPostGRT']=only
@@ -53,6 +53,8 @@ def main():
     p.add_argument('output',type=Path,help='New run directory, outside any existing runs')
     p.add_argument('--through',choices=('global','timing','finish'),default='global')
     p.add_argument('--threads',type=int,default=8)
+    p.add_argument('--load-trial',type=Path,metavar='STATE',
+                   help='Start the separate load experiment at a repaired global state_out.json')
     p.add_argument('--snapshots',action='store_true',
                    help='Keep a debug ODB after each detailed-routing iteration')
     a=p.parse_args()
@@ -71,6 +73,34 @@ def main():
         sys.exit('Unexpected repair sequence in src/config.json')
     merged.update(json.loads(Path('src/user_config.json').read_text()))
     Path('src/config_probe.json').write_text(json.dumps(merged,indent=2))
+    if a.load_trial:
+        # Run in a separate process so the experimental RC model never
+        # reaches extraction, STA, or the default Classic build.
+        state=a.load_trial.resolve(strict=True)
+        overrides={'MAX_FANOUT_CONSTRAINT':8,'OPENROAD_THREADS':a.threads}
+        for phase,ident in [('loads','LoadTrial'),('drivers','SRAMDrivers'),
+                            ('adjust','Adjust'),('compact','Compact')]:
+            state=step(base,phase,prev=state,only='Project.'+ident,overrides=overrides)
+        check=step(base,'estimate',prev=state,only='Project.CheckLoads',overrides=overrides)
+        metrics=json.loads(check.with_name('or_metrics_out.json').read_text())
+        count=sum(metrics[k] for k in ('design__violations','antenna__violating__nets',
+                                      'antenna__violating__pins'))
+        for name in ('electrical','timing'):
+            violations=(check.parent/(name+'.rpt')).read_text().count('VIOLATED')
+            print(name,'violations',violations)
+            count+=violations
+        for name in ('setup','hold'):
+            slacks=[line for line in (check.parent/(name+'.rpt')).read_text().splitlines()
+                    if 'slack (' in line]
+            if len(slacks)!=1 or '(MET)' not in slacks[0]:
+                sys.exit('Review the calibrated '+name+' path')
+            print(name,slacks[0].strip())
+        if count:
+            sys.exit('Review trial placement, timing, electrical and antenna failures')
+        print('Estimates only. Verify antenna, routing and extracted timing.')
+        if a.through!='global':
+            postroute(base,state,a)
+        return
     # Standard floorplan, placement and global route with the SRAM plugin.
     initial=step(base,'base',last='OpenROAD.RepairAntennasPostGRT')
     measure(base,'grt',initial)
@@ -95,6 +125,10 @@ def main():
     if a.through=='global':
         print('Global timing and antenna estimates passed. Detailed routing was not requested.')
         return
+    postroute(base,final,a)
+
+
+def postroute(base,final,a):
     routed=step(base,'candidate',prev=final,first='OpenROAD.DetailedRouting',
         last='OpenROAD.STAPostPNR',overrides={'OPENROAD_THREADS':a.threads,'DRT_SAVE_DRC_REPORT_ITERS':1 if a.snapshots else 5,
               'DRT_SAVE_SNAPSHOTS':'true' if a.snapshots else 'false'})

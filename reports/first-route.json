@@ -1,0 +1,32 @@
+{
+  "checkpoint": "first-route",
+  "routing_markers_by_iteration": [
+    51827,
+    33617,
+    31829,
+    4918,
+    1578,
+    755,
+    491,
+    430,
+    341,
+    313,
+    183,
+    148,
+    52,
+    20,
+    18,
+    17,
+    17,
+    17,
+    10,
+    8,
+    8,
+    0
+  ],
+  "router_final": 0,
+  "vias": 307843,
+  "wire_length_um": 2334687,
+  "antenna_nets": 79,
+  "antenna_pins": 84
+}

@@ -2,10 +2,11 @@
 
 ## Physical release blockers
 
-1. All three 60 MHz timing corners pass on the repaired global layout. The narrowest setup and hold estimates are +0.236 ns and +0.129 ns. The worst setup path runs from the P1 drive register to E3 cached instruction bit 7. No false paths were added. The 0.75 ns internal setup repair goal was more aggressive than the final margin. Only extracted timing can establish the routed result.
-2. Earlier repair steps emitted EST-0026 and RSZ-0062 warnings. The last incremental step and separate per-corner estimates were free of timing and electrical violations. The detailed router reported 96 initial off-grid pin warnings on imem1 and imem2. Check the final disconnected pin and routing reports.
-3. OpenROAD reports 49 VPWR overlaps in SRAM obstruction boxes and fails the power-grid check. A separate geometry extraction connects every declared supply port to a contacted macro rail and finds no Metal4 drawing in those 49 boxes. Full-chip electrical connectivity, IR drop and independent physical verification remain open.
-4. Detailed routing, extracted timing, SDF replay, final antenna, GDS, precheck, full DRC and transistor-level LVS need separate results. The SRAM template bypasses several checks. A successful global step is insufficient for release.
+1. The [first extracted route](reports/extracted.csv) misses slow-corner setup by 7.405 ns at 60 MHz. Its three hold checks pass. All corners have slew and capacitance failures. The global estimate had 0.236 ns of setup margin. The load experiment uses the first extracted wire capacitances to guide resizing. Only new routing and extraction can validate the resulting netlist.
+2. The detailed router reached zero markers on its first completed run. It reported 96 initial off-grid pin warnings on imem1 and imem2. The subsequent antenna check found 79 violating nets. The repair added 93 diodes. All final checks need to use the same repaired layout.
+3. OpenROAD reports 49 VPWR overlaps in SRAM obstruction boxes and fails the power-grid check. The first routed GDS independently passes a metal connectivity check on 42,467 named nets. No source SRAM Metal4 drawing intersects the 49 boxes. Device-level connectivity and voltage drop require separate verification.
+4. The direct KLayout comparison fails inside RSC_IHPSG13_CDLYX1_DUMMY in the IHP SRAM library. The source resistor is lvsres and the extracted resistor is res_metal1. A top-level match is unconfirmed. The PDK runner can exit with code zero after printing FAIL. The project wrapper checks the actual comparison result.
+5. The standard SRAM template disables several checks. Router success alone leaves full DRC, LVS, precheck, post-repair antenna, extracted timing, electrical limits and delay replay to verify.
 
 ## Functional boundaries
 

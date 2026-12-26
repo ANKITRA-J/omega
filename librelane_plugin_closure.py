@@ -58,3 +58,49 @@ class OptimizeOmega(CompositeStep):
     id = "Project.OptimizeOmega"
     name = "Repair Omega timing, guard loads and antenna violations"
     Steps = [_Margin, _Electrical, _Protect, _Timing, RepairAntennasPostGRT, _Loads, CheckAntennas]
+
+
+@Step.factory.register()
+class LoadTrial(RepairDesignPostGRT):
+    """Diagnostic resizing with wire loads calibrated to the first detailed route."""
+    id = "Project.LoadTrial"
+    name = "Omega extracted load experiment"
+
+    def get_script_path(self):
+        return str(Path(__file__).parent / "src" / "loads.tcl")
+
+
+@Step.factory.register()
+class SRAMDrivers(LoadTrial):
+    id = "Project.SRAMDrivers"
+    name = "Repair residual SRAM slew violations"
+
+    def get_script_path(self):
+        return str(Path(__file__).parent / "src" / "drivers.tcl")
+
+
+@Step.factory.register()
+class Adjust(LoadTrial):
+    id = "Project.Adjust"
+    name = "Recheck calibrated timing and protect antenna nets"
+
+    def get_script_path(self):
+        return str(Path(__file__).parent / "src" / "adjust.tcl")
+
+
+@Step.factory.register()
+class CheckLoads(LoadTrial):
+    id = "Project.CheckLoads"
+    name = "Reload trial placement and measure timing with calibrated loads"
+
+    def get_script_path(self):
+        return str(Path(__file__).parent / "src" / "check_loads.tcl")
+
+
+@Step.factory.register()
+class Compact(LoadTrial):
+    id = "Project.Compact"
+    name = "Shorten single-fanout repeater chains"
+
+    def get_script_path(self):
+        return str(Path(__file__).parent / "src" / "compact.tcl")

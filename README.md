@@ -2,7 +2,7 @@
 
 A four-engine programmable I/O processor for an 8×4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine has its own instruction SRAM. A byte can travel to another engine together with the measured duration of a bit. The receiver can then use that duration to schedule its own edges.
 
-**Development build.** At the 60 MHz ASIC constraint the staged global route passes all three timing corners. Physical sign-off remains open. Both Arty A7-35T variants and the ULX3S demo meet their respective 25 MHz FPGA constraints in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
+**Development build.** The first detailed route reached zero router markers. Extracted slow-corner timing missed the 60 MHz target by 7.405 ns. Antenna, electrical and layout verification remain open. Both Arty A7-35T variants and the ULX3S demo meet their respective 25 MHz FPGA constraints in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
 
 ## Run the two fault demonstrations
 
@@ -14,6 +14,8 @@ make selftest
 python tools/test_run.py --filter live_fault
 python tools/demo.py audit
 ```
+
+On macOS, open `Omega-Status.command` to watch the latest local logs. The viewer does not start or stop builds.
 
 The simulator needs Icarus Verilog. `make selftest` builds a host ROM from the firmware, loads the four engines and sends a UART training byte followed by eight contiguous bytes. E2 computes the CRC of the received data. E3 independently decodes the SPI pin samples and computes a second CRC. The fixture compares the replies over the host SPI link.
 
@@ -52,6 +54,7 @@ make mutations  # nine deliberately damaged copies in temporary directories
 make sweep      # flip each of the 64 return bits, plus eight clean bursts
 make parity     # also needs Verilator and a C++20 compiler
 make lint
+make status     # show local run logs and recorded extracted timing
 make arty-sim   # both Arty board wrappers without hardware
 make fpga       # verify the FPGA memory adapter and map to Xilinx 7 series
 ```

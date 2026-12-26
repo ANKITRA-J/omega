@@ -37,7 +37,27 @@ The [Arty A7 standalone](arty.json) and [Arty A7 external link](arty-link.json) 
 
 The separate [XC7 synthesis](xc7.rpt) maps the core without the fixture to five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,501 logic cells. Those numbers do not represent a routed XC7 board.
 
-## ASIC layout
+## Extracted ASIC results
+
+The [first detailed route](first-route.json) reached zero router markers after pass 21. OpenROAD then found 79 antenna nets affecting 84 pins. These measurements precede the addition of 93 repair diodes. The GDS is an engineering checkpoint. It has not passed sign-off.
+
+![KLayout rendering of the first routed Omega checkpoint with five SRAMs](first-route.png)
+
+The [timed burst replays](timed-first.txt) on this checkpoint passed both the clean and corrupted cases in all three corners. Each annotated 129,787 standard-cell paths and translated 87,735 interconnect delays and 96 SRAM output delays. Each run used the middle of the delay triplets for its corner. Icarus does not check timing constraints. This limited workload can pass even when static timing fails.
+
+At a 16.666 ns clock period, the [extracted results](extracted.csv) differ substantially from the earlier global estimates. [The slow setup path](first-route-path.rpt) starts at the E3 program counter. The extracted hold slack is positive in all three corners.
+
+| Corner | Setup slack in ns | Hold slack in ns | Setup failures | Slew failures | Capacitance failures |
+|---|---:|---:|---:|---:|---:|
+| Slow | −7.405 | +0.661 | 2,732 | 293 | 66 |
+| Typical | +1.512 | +0.320 | 0 | 34 | 66 |
+| Fast | +6.614 | +0.127 | 0 | 5 | 67 |
+
+Of the 624 matched nets with at least 0.05 pF estimated wire capacitance, the [median extracted-to-estimated ratio](loads.csv) was 2.127. The 90th percentile was 2.429. The wire on _23448_ measured 0.252364 pF versus a global estimate of 0.119013 pF. These values describe this placement and routing stack. They should not be applied to a new design without measuring again.
+
+The [metal connectivity result](first-route-metal.txt) accounts for every named net through Metal4, including the SRAM connections. A deliberately shorted power-grid copy failed the same check. An earlier unfinished route also failed with 121 shared cluster detections. The first routed layout has no split or shared metal clusters at the probed ports. OpenROAD's VPWR check and transistor-level LVS remain separate issues. The strict KLayout deck stopped at an SRAM dummy delay subcircuit. The CDL lists a generic lvsres component and the layout extracts res_metal1. This prevented top-level comparison.
+
+## Global layout estimates
 
 [Synthesis](synthesis.rpt) reports 32,613 instances including five SRAMs. Standard cells use 465,935 µm² before layout. The five macros occupy 192,228 µm². After global-route repair, [cell and macro area](area.json) is 796,331 µm² or 65.9% of the core.
 
@@ -56,3 +76,7 @@ Replaying the composite repair step from the initial antenna checkpoint reproduc
 [Supply diagnostics](sram-contacts.csv) combine the placed DEF with the source SRAM GDS. All 328 Metal4 port centers connect to their respective supply groups through Metal1 to Metal4 and Via1 to Via3. The stripes overlap 167 ports directly. Each of the 15 groups has at least one contact, and the checker found no contact outside the expected supply metal. OpenROAD reports VGND connected and [49 VPWR obstruction warnings and a failed grid check](power-warnings.log). No source SRAM Metal4 drawing intersects those 49 boxes. See the [release blockers](../BUGS.md) for the remaining top-level checks.
 
 The SRAM example settings allow PDN errors before stripe extension, disable Magic and KLayout DRC and XOR, and disable failure on illegal overlaps. The local build directory contains the machine-specific netlists and board image. Only compact evidence is tracked.
+
+## Calibrated load experiment
+
+The [experimental placement](load-trial.json) keeps the 16.666 ns target. Applying the measured load model to the original global design changed its worst setup estimate to −9.10 ns. Three wire repair passes and timing repair took that estimate to −0.39 ns with 13 SRAM input slew failures. Thirteen dedicated drivers and another timing pass brought it to −0.018 ns. Removing 42 internal repeaters on single-load chains brought it to +0.177 ns. A fresh database read reproduced the [setup](load-trial-setup.rpt) and [hold](load-trial-hold.rpt) estimates. It found zero electrical, placement and global antenna violations. Utilization rose from 65.91% to 69.96%. This candidate needs its own extracted measurements.

@@ -76,3 +76,7 @@ arty-link: arty-sim
 .PHONY: reference
 reference:
 	$(PYTHON) verification/reference.py
+
+.PHONY: status
+status:
+	$(PYTHON) tools/route_status.py
