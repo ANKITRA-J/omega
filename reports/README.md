@@ -43,6 +43,8 @@ The [first detailed route](first-route.json) reached zero router markers after p
 
 ![KLayout rendering of the first routed Omega checkpoint with five SRAMs](first-route.png)
 
+[Tiny Tapeout precheck](filled-precheck.json) passed all ten checks on this checkpoint after adding 50,671 filler cells. KLayout SG13CMOS5L DRC had reported 3,387 NW.b spacing markers without fillers. With fillers inserted the same deck passed. The [second metal check](filled-metal.txt) matched the same 42,467 named nets at 317,590 access points, including the added power contacts. The input hashes identify the exact GDS, LEF and powered Verilog files. Precheck does not validate timing, transistor-level LVS or the antenna fixes.
+
 The [timed burst replays](timed-first.txt) on this checkpoint passed both the clean and corrupted cases in all three corners. Each annotated 129,787 standard-cell paths and translated 87,735 interconnect delays and 96 SRAM output delays. Each run used the middle of the delay triplets for its corner. Icarus does not check timing constraints. This limited workload can pass even when static timing fails.
 
 At a 16.666 ns clock period, the [extracted results](extracted.csv) differ substantially from the earlier global estimates. [The slow setup path](first-route-path.rpt) starts at the E3 program counter. The extracted hold slack is positive in all three corners.

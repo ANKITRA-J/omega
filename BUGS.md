@@ -6,7 +6,7 @@
 2. The detailed router reached zero markers on its first completed run. It reported 96 initial off-grid pin warnings on imem1 and imem2. The subsequent antenna check found 79 violating nets. The repair added 93 diodes. All final checks need to use the same repaired layout.
 3. OpenROAD reports 49 VPWR overlaps in SRAM obstruction boxes and fails the power-grid check. The first routed GDS independently passes a metal connectivity check on 42,467 named nets. No source SRAM Metal4 drawing intersects the 49 boxes. Device-level connectivity and voltage drop require separate verification.
 4. The direct KLayout comparison fails inside RSC_IHPSG13_CDLYX1_DUMMY in the IHP SRAM library. The source resistor is lvsres and the extracted resistor is res_metal1. A top-level match is unconfirmed. The PDK runner can exit with code zero after printing FAIL. The project wrapper checks the actual comparison result.
-5. The standard SRAM template disables several checks. Router success alone leaves full DRC, LVS, precheck, post-repair antenna, extracted timing, electrical limits and delay replay to verify.
+5. The standard SRAM template disables several checks. The filled first route passed all ten prechecks. Repeat DRC, LVS, precheck, antenna, timing, electrical checks and delay replay on a single final candidate.
 
 ## Functional boundaries
 
