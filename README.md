@@ -1,54 +1,41 @@
-# Interval · programmable I/O for Tiny Tapeout
+# Interval Ω
 
-**One engine, thirteen programs.** Load an eight-word program to transmit a UART byte. Replace the contents of the same memory to read an I²C target, exchange a byte over SPI or measure a pulse. No hardware mode selects a protocol.
+A four-engine programmable I/O processor for an 8×4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine has its own instruction SRAM. A byte can travel to another engine together with the measured duration of a bit. The receiver can then use that duration to schedule its own edges.
 
-The defining pair of instructions is **WAIT + LATE**. WAIT records how many samples missed before a level matched. LATE lets the program branch on that measurement. In [autobaud.asm](programs/autobaud.asm), the first bit of a 0x55 training byte tells the receiver which timing loop to run. The same image receives a following byte at 57600 or 115200 baud. In I²C, WAIT instead keeps the engine from sampling data while a target holds the clock low. A timeout releases the bus and preserves the failing instruction address.
+**Development build.** The clock target is 60 MHz. Physical closure is open. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
 
-## First experiment
-
-On the configured Mac, run [Verify-Interval.command](Verify-Interval.command) to repeat the simulations, negative controls and formal checks. The launcher also runs the local packaged netlist when the IHP models are available. It installs nothing.
-
-For a fresh checkout, use Python 3.11, Icarus Verilog and make. No hardware is needed.
+## Start with the fault during a transfer
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r test/requirements.txt
-python tools/asm.py programs/uart.asm --host --data 0xa6
-make test
-make mutations
+python tools/test_run.py --filter live_fault
+python tools/demo.py audit
 ```
 
-The assembler prints one host byte per line. The simulation performs the handshakes for you. To read the program, start with [one bit through the engine](docs/architecture.md). For the physical flow, see [reproduction instructions](docs/build.md). The negative tests deliberately produce three failed assertions in temporary copies and check the reasons.
+The simulator needs Icarus Verilog. The last command prints the SPI words needed to load the same four programs. No board or external service is needed for simulation. On the development Mac the existing environment also works through `Verify-Interval.command`.
 
-![UART, SPI and I²C samples from simulation](docs/waveforms.svg)
+| Engine | Work performed during the test |
+|---|---|
+| E0 | Measures a 0x55 training byte on P4, samples the following UART byte and sends two copies with timing metadata |
+| E1 | Uses the measured period to clock out the byte on P0, P1 and P3 |
+| E2 | Accumulates an independent CRC-32/MPEG-2 over the forwarded bytes |
+| E3 | Responds to P7 by trying to drive an open-drain line high during the second SPI transaction |
 
-## Example programs
+The programs run without host intervention between start and the final status read. E3 loses its pin on the attempted high. The interrupt and a frozen trace remain available while the other three engines finish. The transmitted bytes are B6, 4A, D3 and 81. The test checks the faulting program counter, line enables, SPI bit order and spacing, and CRC against Python's zlib with bit reflection. An independent [C++ receiver](verification/peer.cpp) also decodes both buses from the pin capture.
 
-| Program | Words | Host contract at 50 MHz |
-|---|---:|---|
-| [UART TX](programs/uart.asm) | 8 | Register 0 to P0, 115200 baud 8N1 |
-| [UART pair](programs/uart_pair.asm) | 14 | Registers 0 and 1 to P0, one stop bit between frames |
-| [UART RX](programs/uart_rx.asm) | 13 | P2 to register 1, P4 flags a framing error |
-| [Two-rate UART](programs/autobaud.asm) | 40 | Send 0x55 then a byte on P2. Read register 1. P6 indicates 57600, P4 indicates rejection. |
-| [SPI 0](programs/spi0.asm) · [1](programs/spi1.asm) · [2](programs/spi2.asm) · [3](programs/spi3.asm) | 13 each | Controller, full duplex, 1.5625 MHz, MSB first. Register 0 out, register 1 in. |
-| I²C [100 read](programs/i2c_100_read.asm) · [write](programs/i2c_100_write.asm) · [400 read](programs/i2c_400_read.asm) · [write](programs/i2c_400_write.asm) | 43 each | Nominal kHz. Register 0 holds address shifted left with R/W in bit 0. Register 1 holds write data, register 2 address NACK, register 3 read data or data NACK. |
-| [Pulse classifier](programs/pulse.asm) | 9 | P5 high for fewer than 32 clocks selects P6, otherwise P7. Read measured offset through the host. |
+## Reproduce the work
 
-For an I²C read of address 0x52, use register 0 = 0xA5. Use 0xA4 for a write. Choose the corresponding program. Always check fault and address NACK before interpreting register 3. P0 and P1 are SDA and SCL and need pull-ups. For SPI, P0–P3 are MOSI, SCK, MISO and active-low select. All the pin assignments come from software.
+```sh
+make test       # assembler, pin tests and C++ capture replay
+make formal     # Yosys, yosys-smtbmc, Z3
+make mutations  # four deliberately damaged copies in temporary directories
+make parity     # also needs Verilator and a C++20 compiler
+make lint
+make fpga       # verify the FPGA memory adapter and map to Xilinx 7 series
+```
 
-## Evidence
+[Build instructions](docs/build.md) cover physical runs, the gate simulation and simulator versions. [Architecture and wire format](docs/architecture.md) describes cycle costs, configuration and trace decoding. [Firmware](firmware) includes all four SPI modes, a stretch-aware I²C write, UART, pulse measurement and programmable symbol generation. [AI use and attribution](AI_USE.md) lists the origin of the code.
 
-The footprint is the 8×4 IHP CMOS5L template. The core uses 64 writable 24-bit instructions, 16 byte registers and one execution thread. It runs one program at a time. Examples perform bounded transactions. No continuous host FIFO, arbitration, USB or Ethernet is claimed.
-
-- [Architecture, encoding and host interface](docs/architecture.md)
-- [Design alternatives and decision log](docs/plan.md)
-- [Verification results and AI disclosure](docs/verification.md)
-- [Physical measurements](reports/README.md) and [entry checklist](docs/checklist.md)
-- [Tiny Tapeout datasheet](docs/info.md)
-
-Nine pin-level tests passed on RTL, the synthesized netlist and the routed netlist. With a 20 ns clock, post-route worst slack is +6.1662 ns setup and +0.1065 ns hold across the three analyzed corners. The local TT GDS flow completed and [precheck passed 10/10](reports/precheck.md). One clock-buffer fanout marker remains detailed in the [physical report](reports/README.md). These are local EDA results. Silicon performance remains unmeasured.
-
-![KLayout render of the routed 8 by 4 layout](docs/layout.png)
-
-Apache-2.0. Based on the [Tiny Tapeout IHP template](https://github.com/TinyTapeout/ttihp-verilog-template). See [NOTICE](NOTICE) for provenance. Developed with substantial OpenAI Codex assistance.
+The short bridge example needs one training byte before each payload and time for the outgoing SPI transaction before the next training burst. Its input may change rate between bursts. It does not provide continuous clock recovery within a payload or support back-to-back asynchronous streams at arbitrary rates.

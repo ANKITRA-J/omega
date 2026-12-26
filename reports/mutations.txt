@@ -1,13 +1,5 @@
-python3 tools/regression.py --mutate
-Traceback (most recent call last):
-AssertionError: TX bit 2, cycle 0
-** TESTS=1 PASS=0 FAIL=1 SKIP=0              30560.00           0.02    1543622.77  **
-Detected baud mutation in uart
-Traceback (most recent call last):
-AssertionError: I2C bus bits [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] expected [1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0] plus STOP
-** TESTS=1 PASS=0 FAIL=1 SKIP=0             226920.00           0.22    1013283.76  **
-Detected od mutation in i2c
-Traceback (most recent call last):
-AssertionError: pulse width 32
-** TESTS=1 PASS=0 FAIL=1 SKIP=0              10800.00           0.01    1287726.36  **
-Detected threshold mutation in latency
+python3 tools/mutate.py
+engine.v bridge mutation detected
+guard.v veto mutation detected
+engine.v live_fault mutation detected
+host.v boot mutation detected

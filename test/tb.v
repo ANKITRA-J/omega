@@ -7,11 +7,14 @@
 module tb ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.
+  `ifdef DUMP
   initial begin
     $dumpfile("tb.fst");
     $dumpvars(0, tb);
     #1;
   end
+
+  `endif
 
   // Wire up the inputs and outputs:
   reg clk;
@@ -34,4 +37,19 @@ module tb ();
       .rst_n  (rst_n)     // not reset
   );
 
+  // Record every changed external output and its cycle. A run-length
+  // trace compares steady samples too, without writing a line per cycle.
+  `ifdef CAPTURE
+  integer fd;
+  integer cycle = 0;
+  reg [23:0] last;
+  wire [23:0] outs = {uo_out,uio_out,uio_oe};
+  initial fd = $fopen("ports.csv","w");
+  always @(negedge clk) begin
+    if (cycle == 1 || (cycle > 1 && outs !== last))
+      $fwrite(fd,"%0d,%06x\n",cycle,outs);
+    last <= outs;
+    cycle <= cycle+1;
+  end
+  `endif
 endmodule

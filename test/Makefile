@@ -2,11 +2,13 @@
 # See https://docs.cocotb.org/en/stable/quickstart.html for more info
 
 # defaults
+VERILOG_SOURCES += $(wildcard $(CURDIR)/sram_model/*.v)
+COMPILE_ARGS += -DSIM -DFUNCTIONAL -DDUMP
 SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(CURDIR)/../src
-PROJECT_SOURCES = project.v store.v engine.v
+PROJECT_SOURCES = sram_bb.v host.v engine.v guard.v fabric.v codec.v project.v
 
 ifneq ($(GATES),yes)
 

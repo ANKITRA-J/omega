@@ -1,56 +1,34 @@
-"""Golden encodings and loader order are independent of RTL simulation."""
+import unittest,sys
 from pathlib import Path
-import unittest
-import sys
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+import omega as om
+import demo
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
-from asm import assemble, commands
-from examples import generated
-
-
-class Assembler(unittest.TestCase):
-    def test_golden(self):
-        self.assertEqual(assemble('''HALT
-            bit: pin 7 z @4096
-            out 1 msb od
-            in 3 lsb
-            imm 0x87
-            count 8
-            loop bit
-            jmp 0
-            if 7 1 bit
-            wait 4 1 256
-            load 15
-            save 7
-            delay @2
-            bus 255
-            late 31 bit'''),
-            [0, 0x1fff17, 0x200019, 0x300003, 0x400087, 0x500008, 0x600001,
-             0x700000, 0x8003c1, 0x90ff0c, 0xa0000f, 0xb00007, 0xc00100,
-             0xd000ff, 0xe01f01])
-
-    def test_reject(self):
-        for source in ('', '#empty', 'halt\n'*65, 'a: halt\na: halt', 'jmp end\nend:',
-                       'jmp nowhere', 'loop -1', 'pin 8 z', 'pin 1 2', 'count 0', 'out 1 msb',
-                       'delay @0', 'delay @4097', 'in 0 bad', 'bus 256', 'load 16', 'wait 1 0 0',
-                       'if 0 1 0 @2', 'late 4096 0', 'halt @1', 'imm -1', 'bogus'):
-            with self.subTest(source=source), self.assertRaises(ValueError):
-                assemble(source)
-
-    def test_loader(self):
-        self.assertEqual(list(commands([0x123456], [0xab])),
-                         [0x80, 0x11, 0x92, 0x13, 0x94, 0x15, 0x96, 0x20, 0xbb, 0x4a, 0xd0])
-        for words, values in [([-1], []), ([1 << 24], []), ([0], [256]), ([0], [0]*17)]:
-            with self.assertRaises(ValueError):
-                list(commands(words, values))
-
-    def test_examples(self):
-        for name, source in generated():
-            self.assertEqual((ROOT/'programs'/(name+'.asm')).read_text(), source)
-        for path in (ROOT/'programs').glob('*.asm'):
-            self.assertLessEqual(len(assemble(path.read_text())), 64)
-
-
-if __name__ == '__main__':
+class TestAssembly(unittest.TestCase):
+    def test_binary(self):
+        for word in range(65536):
+            line=om.disassemble(word)
+            self.assertEqual(om.encode(line.split(),{},256),word,line)
+    def test_firmware(self):
+        for file in sorted((ROOT/'firmware').glob('*.asm')):
+            words=om.assemble(file.read_text())
+            self.assertEqual(om.assemble('\n'.join(map(om.disassemble,words))),words,file.name)
+        for name in ('bridge','uart','audit'):
+            stream=om.image(*demo.demo(name))
+            self.assertEqual(stream[-2],om.frame('seal',data=om.crc32(stream[:-2])))
+            self.assertEqual(stream[-1]&15,{'bridge':7,'uart':1,'audit':15}[name])
+    def test_bounds(self):
+        for bad in ('', 'halt\n'*257, 'count 0', 'pin 14 high', 'in 16 msb', 'loop 1',
+                    'jmp nowhere', 'wait 0 0 17', 'scale 13', 'adapt 7', 'pin 0 low @65',
+                    'a: nop\na: halt','after 256','word -1','delay 4097','tick 0'):
+            with self.assertRaises(ValueError,msg=bad):
+                om.assemble(bad)
+        self.assertEqual(len(om.assemble('nop\n'*255+'jmp 255')),256)
+    def test_wire(self):
+        self.assertEqual(om.frame('cfg',3,33,0x12345678),0x2c2112345678)
+        self.assertEqual(om.pin(1,'od',100,2,3),0x320645)
+        self.assertEqual(om.crc32([0xffffffffffff]),0xff48647d)
+        self.assertEqual((ROOT/'src/isa.vh').read_text(),om.definitions())
+if __name__=='__main__':
     unittest.main()

@@ -1,0 +1,5 @@
+UART 160 cycles, SPI half 80, received 182
+UART 128 cycles, SPI half 64, received 74
+UART 153 cycles, SPI half 76, received 211
+UART 122 cycles, SPI half 61, received 129
+Veto at cycle 7131, all four transfers intact

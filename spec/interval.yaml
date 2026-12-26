@@ -1,0 +1,18 @@
+{
+  "word_bits": 16,
+  "depth": 256,
+  "engines": 4,
+  "tokens": ["data","interval","start","end","anomaly","fault","cmd","sync"],
+  "fields": {"kind":[31,29],"flags":[28,24],"dt":[23,8],"payload":[7,0]},
+  "commands": {"nop":0,"code":1,"cfg":2,"seal":3,"run":4,"abort":5,"read":6,"trace":7,"debug":8},
+  "ops": {
+    "sys":0, "pin":1, "out":2, "in":3, "imm":4, "count":5, "loop":6, "jmp":7,
+    "if":8, "wait":9, "put":10, "get":11, "delay":12, "tick":13, "reg":14, "codec":15
+  },
+  "system": {
+    "halt":0, "nop":1, "anchor":2, "swap":3, "clear":4, "mark":5, "period":6,
+    "reject":7, "ret":8, "invert":9, "unpack":10, "pack":11
+  },
+  "pins": ["low","high","z","od1"],
+  "codecs": ["crc","nrzi","manchester","pwm","unstuff","stuff","sample","reset"]
+}

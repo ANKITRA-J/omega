@@ -1,462 +1,412 @@
-"""All checks use the Tiny Tapeout external pins, including image loading."""
+"""Pin-only tests. Load, configure and interrogate Omega entirely via SPI."""
 from pathlib import Path
-import sys
+import sys, os
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, Timer
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
-from asm import assemble, commands
-
-
-def program(name):
-    return assemble((ROOT / 'programs' / (name + '.asm')).read_text())
-
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from omega import program,frame,pin,image,crc32
+from demo import demo
 
 class Board:
-    def __init__(self, dut):
-        self.d = dut
-
-    @property
-    def status(self):
-        return int(self.d.uo_out.value)
-
-    @property
-    def drive(self):
-        return int(self.d.uio_out.value)
-
+    def __init__(self,d):
+        self.d=d
+        self.external=0
     @property
     def oe(self):
         return int(self.d.uio_oe.value)
-
-    async def tick(self, n=1):
+    @property
+    def drive(self):
+        return int(self.d.uio_out.value)
+    @property
+    def irq(self):
+        return int(self.d.uo_out.value)>>1&1
+    async def tick(self,n=1):
         for _ in range(n):
             await FallingEdge(self.d.clk)
+    async def send(self,word,bits=48):
+        result=0
+        for i in reversed(range(bits)):
+            m=self.external|((word>>i&1)<<2)
+            self.d.ui_in.value=m
+            await Timer(60,unit='ns')
+            result=result<<1 | (int(self.d.uo_out.value)&1)
+            self.d.ui_in.value=m|2
+            await Timer(60,unit='ns')
+        self.d.ui_in.value=self.external
+        await Timer(60,unit='ns')
+        self.d.ui_in.value=self.external|1
+        await Timer(100,unit='ns')
+        return result & 0xffffffff
+    async def read(self,index=0,lane=0,cmd='read'):
+        await self.send(frame(cmd,lane,index))
+        return await self.send(0)
+    async def load(self,programs,config):
+        for w in image(programs,config):
+            await self.send(w)
+        await self.tick()
+    async def abort(self):
+        await self.send(frame('abort'))
+        assert self.oe==0 and self.irq==0
 
-    async def reset(self):
-        self.d.rst_n.value = 0
-        self.d.ena.value = 1
-        self.d.ui_in.value = 0
-        self.d.uio_in.value = 0xff
-        await self.tick(5)
-        assert (self.status, self.oe, self.drive) == (0, 0, 0)
-        self.d.rst_n.value = 1
-        await self.tick(3)
-
-    async def cmd(self, cmd, value=0):
-        req = (self.status & 128) ^ 128
-        self.d.ui_in.value = req | cmd << 4 | value
-        for _ in range(10):
-            await self.tick()
-            if self.status & 128 == req:
-                return self.status & 15
-        raise AssertionError('host handshake timed out')
-
-    async def read(self, sel, n=2):
-        value = 0
-        for offset in range(n):
-            value |= (await self.cmd(6, sel + offset)) << (4 * offset)
-        return value
-
-    async def load(self, words, data=()):
-        for b in list(commands(words, data))[:-1]:
-            await self.cmd((b >> 4) & 7, b & 15)
-        assert not self.status & 0x70
-        assert await self.read(12) == len(words)
-
-    async def start(self):
-        await self.cmd(5)
-        assert self.status & 0x60 == 0x40
-
-    async def done(self, limit=1000, fault=0):
-        for _ in range(limit):
-            if not self.status & 64:
-                assert bool(self.status & 32) == bool(fault)
-                assert await self.read(4, 1) == fault
-                return
-            await self.tick()
-        raise AssertionError('program did not terminate')
-
-
-async def setup(dut):
-    b = Board(dut)
-    cocotb.start_soon(Clock(dut.clk, 20, unit='ns').start(start_high=False))
-    await b.reset()
+async def setup(d,pins=0):
+    b=Board(d)
+    d.ena.value=1
+    d.ui_in.value=1
+    d.uio_in.value=pins
+    d.rst_n.value=0
+    cocotb.start_soon(Clock(d.clk,20,unit='ns').start(start_high=False))
+    await b.tick(5)
+    d.rst_n.value=1
+    await b.tick(6)
     return b
 
+@cocotb.test()
+async def boot(dut):
+    b=await setup(dut)
+    assert await b.read()==0
+    words=image({0:'pin 0 high @32\nhalt'},[(0,0,pin(0,'pp'))])
+    for w in words[:-2]:
+        await b.send(w)
+    assert await b.read(6)==crc32(words[:-2])
+    await b.send(words[-2]^1)
+    await b.send(words[-1])
+    assert b.irq and not b.oe and await b.read() & 0x20
+    await b.abort()
+    await b.send(frame('code',0,1,1))
+    assert b.irq
+    await b.abort()
+    await b.send(0,47)
+    assert b.irq
+    await b.abort()
+    await b.load({0:'pin 0 high @32\nhalt'},[(0,0,pin(0,'pp'))])
+    await b.tick(8)
+    assert b.oe==b.drive==1 and not b.irq
+    await b.tick(40)
+    assert b.oe==0
+    assert await b.read()==16
 
-async def check_tx(b, byte, period, trace=None):
-    for bit, level in enumerate([0] + [(byte >> i) & 1 for i in range(8)] + [1]):
-        for cycle in range(period):
-            assert (b.oe, b.drive & 1) == (1, level), f"TX bit {bit}, cycle {cycle}"
-            if trace is not None:
-                trace.append((b.drive & 1,))
-            await b.tick()
+@cocotb.test()
+async def bridge(dut):
+    b=await setup(dut)
+    # Two lanes form an interval bridge, one runs an unrelated waveform,
+    # one drives an ordinary UART. Inputs vary without a host transaction.
+    await b.load({0:program('measure'),1:program('relay'),2:program('blink'),3:program('uart')},
+                 [(0,0,pin(3,'pp')),(0,3,pin(1,'pp')),(0,5,pin(2,'pp')),(1,32,(200<<16)|10)])
+    periods=[100,132,80,164,120,100,148,90]
+    edges=[20]
+    for t in periods: edges.append(edges[-1]+t)
+    high_at=None
+    widths=[]; blink=[]; last=0
+    trace=[]
+    for t in range(edges[-1]+150):
+        dut.uio_in.value=4 if any(e<=t<e+13 for e in edges) else 0
+        await b.tick()
+        level=b.drive & b.oe
+        assert not b.irq, f'unexpected bridge fault at {t}'
+        if (level^last)&32: blink.append(t)
+        if (level^last)&8:
+            if level&8: high_at=t
+            else: widths.append(t-high_at)
+        if level!=last or t in edges: trace.append((t,int(dut.uio_in.value),level,b.oe))
+        last=level
+    assert widths==[p//2 for p in periods], f'interval relay {widths}'
+    assert len(blink)>35 and all(y-x==24 for x,y in zip(blink,blink[1:])),blink
+    if os.getenv('OMEGA_OUT'):
+        (Path(os.environ['OMEGA_OUT'])/'bridge.csv').write_text('cycle,inputs,outputs,enables\n'+
+            ''.join(','.join(map(str,r))+'\n' for r in trace))
+    assert await b.read(3,1)==(max(periods)<<16)|min(periods)
 
+@cocotb.test()
+async def veto(dut):
+    b=await setup(dut)
+    await b.load({0:program('forbidden'),1:program('blink')},[(0,0,pin(0,'od',32)),(0,5,pin(1,'pp'))])
+    edges=[]; last=0
+    for t in range(180):
+        await b.tick()
+        assert not (b.oe&b.drive&1),'active high on open drain'
+        if b.irq: assert not (b.oe&1)
+        if (last^b.drive)&32: edges.append(t)
+        last=b.drive
+    assert len(edges)>=6 and all(y-x==24 for x,y in zip(edges,edges[1:]))
+    assert b.irq
+    status=await b.read()
+    assert status>>16==2 and status&15==2
+    ptr=await b.read(5)&511
+    record=await b.read((ptr-1)&511,cmd='trace')
+    assert record>>28==2 and (record>>18&255)==1,hex(record)
+    await b.abort()
+    await b.load({0:program('stuck')},[(0,0,pin(0,'od',12))])
+    n=0
+    for _ in range(28):
+        await b.tick()
+        n+=b.oe&1
+    assert n==12, n
+    assert (await b.read())>>16==3
 
 @cocotb.test()
 async def uart(dut):
-    b = await setup(dut)
-    await b.load(program('uart'))
-    for byte in (0x55, 0, 255, 0xa6):
-        await b.cmd(3, byte & 15)
-        await b.cmd(4, byte >> 4)
-        await b.start()
+    b=await setup(dut)
+    await b.load({0:program('uart')},[(0,0,pin(0,'pp'))])
+    for _ in range(550):
         await b.tick()
-        for _ in range(436):
-            assert b.oe == 1 and b.drive == 1
+        if b.oe==1 and b.drive==0: break
+    else: raise AssertionError('start bit missing')
+    for bit in [0]+[(0xa6>>i)&1 for i in range(8)]+[1]:
+        for i in range(521):
+            assert b.oe==1 and b.drive==bit, f'UART bit {bit} offset {i}'
             await b.tick()
-        await check_tx(b, byte, 434)
-        assert not b.status & 0x60 and b.drive == 1
-
+    assert not b.irq
 
 @cocotb.test()
-async def spi(dut):
-    """A target independently reacts to select and shifts on non-sample edges."""
-    import random
-    rng = random.Random(12309)
-    b = await setup(dut)
+async def spi_modes(dut):
+    b=await setup(dut)
     for mode in range(4):
-        idle, phase = divmod(mode, 2)
-        for tx, reply in [(0x93, 0xb6), (rng.randrange(256), rng.randrange(256))]:
-            await b.load(program(f'spi{mode}'), [tx])
-            await b.start()
-            last, selected, edges, bits, trace = idle, False, [], [], []
-            miso = 0
-            for t in range(350):
-                await b.tick()
-                cs, sck, mosi = (b.drive >> 3) & 1, (b.drive >> 1) & 1, b.drive & 1
-                assert not b.oe & 4
-                if not cs:
-                    assert b.oe & 10 == 10
-                    if not selected:
-                        assert sck == idle
-                        selected = True
-                        if phase == 0:
-                            miso = reply >> 7
-                    if sck != last:
-                        edges.append(t)
-                        if (sck != idle) != bool(phase):
-                            assert b.oe & 1
-                            assert mosi == (tx >> (7-len(bits))) & 1
-                            bits.append(mosi)
-                        elif len(bits) < 8:
-                            miso = reply >> (7-len(bits)) & 1
-                        last = sck
-                elif selected:
-                    assert sck == idle
-                    trace.append((cs, sck, mosi, miso))
-                    break
-                dut.uio_in.value = miso << 2
-                trace.append((cs, sck, mosi, miso))
-            assert len(edges) == 16 and len(bits) == 8
-            assert all(y-x == 16 for x, y in zip(edges, edges[1:]))
-            await b.done()
-            await b.cmd(2, 1)
-            assert await b.read(0) == reply
-            if mode == 0 and tx == 0x93:
-                export('spi', 'CS_n SCK MOSI MISO', trace)
+        idle,phase=divmod(mode,2)
+        await b.load({0:program(f'spi{mode}')},[(0,p,pin(0,'pp')) for p in [0,1,3]])
+        payload=0x95
+        select=False
+        edges=[]; bits=[]
+        for t in range(330):
+            await b.tick()
+            cs,sck=(b.drive>>3)&1,(b.drive>>1)&1
+            if b.oe&8 and not cs:
+                if not select:
+                    select=True
+                    last=idle
+                    dut.uio_in.value=(payload>>7)<<2
+                assert b.oe&0xb==0xb and not b.oe&4
+                if last!=sck:
+                    edges.append(t)
+                    if (sck!=idle)!=bool(phase):
+                        bits.append(b.drive&1)
+                    elif len(bits)<8:
+                        dut.uio_in.value=((payload>>(7-len(bits)))&1)<<2
+                    last=sck
+            elif select:
+                assert cs
+                break
+        assert len(edges)==16 and all(y-x==15 for x,y in zip(edges,edges[1:])), edges
+        assert bits==[int(x) for x in f'{0xa6:08b}'],bits
+        assert await b.read(1)&255==payload and not b.irq
+        await b.abort()
 
-
-def export(name, labels, rows):
-    """Save actual port samples once per 20 ns. No simulator internals."""
-    path = ROOT / 'test' / 'output'
-    path.mkdir(exist_ok=True)
-    (path / (name + '.csv')).write_text(labels.replace(' ', ',') + '\n' +
-        ''.join(','.join(map(str, row)) + '\n' for row in rows))
-
-
-async def i2c_transfer(b, rate, read, nack=-1, stretch=0):
-    """Resolve two open-drain drivers. Clock and data are observed on the bus."""
-    addr = 0x52 << 1 | int(read)
-    payload = 0x6d if read else 0x9b
-    await b.load(program(f'i2c_{rate}_{"read" if read else "write"}'), [addr, 0x9b])
-    b.d.uio_in.value = 255
-    await b.start()
-    prev_scl = prev_sda = 1
-    low = high = None
-    started = stopped = False
-    rises, bits, trace = [], [], []
-    remaining = 0
-    sda_slave = 1
-    for t in range(12000):
+@cocotb.test()
+async def adaptive_spi(dut):
+    b=await setup(dut,16)
+    await b.load(*demo('bridge'))
+    await b.tick(16)
+    frames=[(521,0xa6),(480,0),(625,0x7b),(105,0x81),(1042,0x5d),(6250,0x33),(64,0xe1)]
+    history=[]
+    for period,value in frames:
+        for byte in (0x55,value):
+            for bit in [0]+[(byte>>i)&1 for i in range(8)]+[1]:
+                dut.uio_in.value=bit<<4
+                await Timer(period*20,unit='ns')
+        bits=[]; edges=[]
+        old=0
+        for t in range(period*9):
+            await b.tick()
+            assert not b.irq and not (b.drive&64),f'fault at period {period}, t={t}'
+            sck=b.drive&2
+            if not (b.drive&8) and sck!=old:
+                edges.append(t)
+                if sck: bits.append(b.drive&1)
+            if b.drive&8 and bits: break
+            old=sck
+        assert bits==list(map(int,f'{value:08b}')), (period,bits,edges)
+        assert len(edges)==16 and all(y-x==period//2 for x,y in zip(edges,edges[1:])),edges
+        history.append((period,value,edges[1]-edges[0]))
+    if os.getenv('OMEGA_OUT'):
+        (Path(os.environ['OMEGA_OUT'])/'adaptive.csv').write_text('uart_cycles,byte,spi_half_cycles\n'+
+            ''.join(','.join(map(str,r))+'\n' for r in history))
+    # A training pulse below the configured envelope must never select SPI.
+    dut.uio_in.value=0
+    for t in range(100):
+        if t==15: dut.uio_in.value=16
         await b.tick()
-        assert b.drive & b.oe == 0, 'open-drain pin driven actively high'
-        assert not b.oe & ~3
-        scl, sda = int(not (b.oe & 2)), int(not (b.oe & 1))
-        if remaining and scl:
-            scl = 0
-            remaining -= 1
-        if prev_scl and not scl:
-            assert started and not stopped
-            if high is not None:
-                assert t-high >= {100: 200, 400: 30}[rate]
-            low = t
-            bit = len(bits)
-            sda_slave = 1
-            if bit == 3:
-                remaining = stretch
-            if bit == 8 or (bit == 17 and not read):
-                sda_slave = int(nack == bit)
-            if read and 9 <= bit <= 16:
-                sda_slave = (payload >> (16-bit)) & 1
-        if not prev_scl and scl:
-            assert t-low >= {100: 235, 400: 65}[rate]
-            high = t
-            rises.append(t)
-            if len(bits) == 8 or len(bits) == 17 or (read and 9 <= len(bits) < 17):
-                assert sda, 'controller failed to release SDA'
-            bits.append(sda & sda_slave)
-        sda &= sda_slave
-        if scl and prev_scl and sda != prev_sda:
-            if not sda:
-                assert not started
-                started = True
-            else:
-                assert started and not stopped
-                stopped = True
-        trace.append((scl, sda, int(bool(b.oe & 1)), 1-sda_slave))
-        b.d.uio_in.value = 252 | scl << 1 | sda
-        prev_scl, prev_sda = scl, sda
-        if not b.status & 64:
-            break
-    await b.done()
-    assert started and stopped and b.oe == 0
-    expected = [int(x) for x in f'{addr:08b}'] + [int(nack == 8)]
-    if nack != 8:
-        expected += [int(x) for x in f'{payload:08b}'] + [int(read or nack == 17)]
-    assert bits == expected + [0], f"I2C bus bits {bits} expected {expected} plus STOP"  # final SCL rise sets up STOP
-    period = 50000 // rate
-    assert all(y-x >= period for x, y in zip(rises, rises[1:]))
-    assert rises[3]-rises[2] == period + stretch
-    await b.cmd(2, 2)
-    assert await b.read(0) == int(nack == 8)
-    if nack != 8:
-        await b.cmd(2, 3)
-        assert await b.read(0) == (payload if read else int(nack == 17))
-    if stretch and read:
-        export('i2c', 'SCL SDA Controller_low Target_low', trace)
-
+        assert b.drive&8
+    assert b.irq and ((await b.read())>>16&15)==13
 
 @cocotb.test()
 async def i2c(dut):
-    b = await setup(dut)
-    for rate in (100, 400):
-        for read in (False, True):
-            await i2c_transfer(b, rate, read, stretch=37 if rate == 400 else 0)
-    await i2c_transfer(b, 400, False, nack=8)
-    await i2c_transfer(b, 100, False, nack=17)
-    await b.load(program('i2c_400_write'), [0xa4, 0x11])
-    dut.uio_in.value = 0xfd  # SCL stuck low
-    await b.start()
-    await b.done(4200, 4)
-    assert b.oe == 0 and await b.read(2) == 2 and await b.read(5, 3) == 4095
-
-
-@cocotb.test()
-async def serial_edges(dut):
-    b = await setup(dut)
-    await b.load(program('uart_pair'), [0xa5, 0x3c])
-    await b.start()
-    await b.tick(437)
-    trace = []
-    for byte in (0xa5, 0x3c):
-        await check_tx(b, byte, 434, trace)
-    export('uart', 'TX', trace)
-    await b.done()
-    for byte, period, stop in [(0x81, 429, 1), (0x37, 439, 1), (0x54, 434, 0)]:
-        dut.uio_in.value = 255
-        await b.load(program('uart_rx'))
-        await b.start()
-        await b.tick(11)
-        for bit in [0] + [(byte >> i) & 1 for i in range(8)] + [stop]:
-            await Timer(3, unit='ns')  # transition away from clock edges
-            dut.uio_in.value = 251 | bit << 2
-            await b.tick(period)
-        await b.done()
-        assert b.oe == 16 and b.drive == 16 * (1-stop)
-        await b.cmd(2, 1)
-        assert await b.read(0) == (byte if stop else 0)
-
-
-@cocotb.test()
-async def latency(dut):
-    b = await setup(dut)
-    dut.uio_in.value = 0
-    await b.load(program('pulse'))
-    for width in (1, 2, 17, 30, 31, 32, 33, 257, 4096):
-        await b.start()
-        await b.tick(6)
-        await Timer(4, unit='ns')
-        dut.uio_in.value = 32
-        await b.tick(width)
-        await Timer(4, unit='ns')
-        dut.uio_in.value = 0
-        await b.done()
-        assert await b.read(5, 3) == width - 1
-        assert b.oe == 192 and b.drive == (128 if width >= 32 else 64), f"pulse width {width}"
-    await b.start()
-    await b.tick(6)
-    dut.uio_in.value = 32
-    await b.done(4150, 4)
-    assert b.oe == 0 and await b.read(2) == 3
-
-
-@cocotb.test()
-async def controls(dut):
-    b = await setup(dut)
-    for image in ([], [0xf00000], [0x100018], [0x600000], [0x500000],
-                  [0x70003f], [0xc00000], [0xc00000] * 64):
-        await b.load(image)
-        await b.cmd(5)
-        await b.done(90, 1 if not image else (2 if image[-1] in (0x70003f, 0xc00000) else 3))
-        assert b.oe == 0
-        if len(image) == 64:
-            assert await b.read(2) == 64
-    await b.load([0] * 64)
-    await b.cmd(1, 0)
-    await b.done(fault=1)
-    await b.load([0])
-    await b.cmd(1, 10)
-    assert b.status & 16
-    await b.cmd(5)
-    await b.done(fault=1)
-    await b.load(assemble('pin 0 1 @4096\njmp 0'))
-    await b.start()
-    await b.tick(10)
-    await b.cmd(1, 1)
-    await b.cmd(3, 10)
-    await b.cmd(5)
-    assert await b.read(12) == 2 and not b.status & 16
-    assert await b.read(0) == 0 and b.oe == 1
-    await b.cmd(0)
-    assert b.oe == 0 and not b.status & 0x70
-    assert await b.read(12) == 0
-    await b.load(assemble('pin 7 1\njmp 0'))
-    await b.start()
-    await b.tick(5)
-    assert b.oe == 128
-    dut.ena.value = 0
-    await b.tick(2)
-    assert b.oe == b.status == 0
-    await b.reset()
-    await b.load(assemble('pin 2 1\njmp 0'))
-    await b.start()
-    await b.tick(5)
-    await b.reset()
-    assert await b.read(12) == 0
-
-
-@cocotb.test()
-async def datapath(dut):
-    b = await setup(dut)
-    image = assemble('''imm 0xa6
-        out 5 msb pp
-        out 6 msb pp
-        bus 0x40 @3
-        jmp end
-        pin 7 1
-        end: halt''')
-    await b.load(image)
-    await b.start()
-    await b.tick(3)
-    assert (b.oe, b.drive) == (96, 32)
-    await b.tick()
-    assert (b.oe, b.drive) == (96, 64)
-    await b.done()
-    assert (b.oe, b.drive) == (96, 64)
-    # Raw CLI stream from reset, then read back every byte.
-    await b.reset()
-    data = [(index * 29 + 7) % 256 for index in range(16)]
-    for raw in commands([0], data):
-        dut.ui_in.value = raw
-        await b.tick(3)
-        assert (b.status ^ raw) & 128
-        await b.tick()
-        assert not (b.status ^ raw) & 128
-    await b.done()
-    for index, expected in enumerate(data):
-        await b.cmd(2, index)
-        assert await b.read(0) == expected
-
-
-@cocotb.test()
-async def random_edges(dut):
-    """Generate legal instruction sequences and a separate pin-level timeline."""
-    from random import Random
-    rng = Random(0x5a13)
-    b = await setup(dut)
-    for trial in range(24):
-        lines, timeline = [], []
-        enables = [False] * 8
-        values = [0] * 8
-        tx = '00000000'
-        for _ in range(28):
-            action = rng.choice(['pin', 'pin', 'imm', 'out', 'bus', 'delay'])
-            pin = rng.randrange(8)
-            duration = rng.randint(1, 9)
-            if action == 'pin':
-                level = rng.choice('01z')
-                enables[pin] = level != 'z'
-                values[pin] = int(level == '1')
-                line = f'pin {pin} {level}'
-            elif action == 'imm':
-                byte = rng.randrange(256)
-                tx = f'{byte:08b}'
-                line = f'imm {byte}'
-            elif action == 'out':
-                order = rng.choice(['lsb', 'msb'])
-                style = rng.choice(['pp', 'od'])
-                if order == 'lsb':
-                    bit, tx = int(tx[-1]), '0' + tx[:-1]
-                else:
-                    bit, tx = int(tx[0]), tx[1:] + '0'
-                enables[pin] = style == 'pp' or not bit
-                values[pin] = bit if style == 'pp' else 0
-                line = f'out {pin} {order} {style}'
-            elif action == 'bus':
-                byte = rng.randrange(256)
-                values = list(map(int, reversed(f'{byte:08b}')))
-                line = f'bus {byte}'
-            else:
-                line = 'delay'
-            lines.append(f'{line} @{duration}')
-            enable = sum(on << p for p, on in enumerate(enables))
-            drive = sum(v << p for p, v in enumerate(values))
-            timeline.extend([(enable, drive)] * duration)
-        await b.load(assemble('\n'.join(lines + ['halt'])))
-        await b.start()
-        for cycle, expected in enumerate(timeline):
+    b=await setup(dut,3)
+    for nack in (False,True):
+        dut.uio_in.value=3
+        await b.load({0:program('i2c')},[(0,0,pin(0,'od')),(0,1,pin(0,'od'))])
+        sda=scl=1
+        bits=[]; edges=[]
+        started=False; stretched=False; stopped=False; left=0
+        for t in range(3400):
             await b.tick()
-            assert b.status & 0x60 == 0x40
-            assert (b.oe, b.drive) == expected, (trial, cycle, lines)
-        await b.tick()
-        assert not b.status & 0x60
-
+            assert not b.irq and not (b.drive & b.oe & 3)
+            if len(bits)==4 and not stretched and not scl and not b.oe&2:
+                left=37
+                stretched=True
+            new_scl=int(not(b.oe&2 or left))
+            if left: left-=1
+            if scl and not new_scl:
+                ack=len(bits) in (8,17) and not nack
+            elif not started: ack=False
+            new_sda=int(not(b.oe&1 or ack))
+            if scl and new_scl and sda!=new_sda:
+                if new_sda:
+                    stopped=True;break
+                assert not started
+                started=True
+            if started and new_scl and not scl:
+                bits.append(new_sda);edges.append(t)
+            scl,sda=new_scl,new_sda
+            dut.uio_in.value=(scl<<1)|sda
+        expected=list(map(int,'10100100'))+[int(nack)]
+        if not nack: expected+=list(map(int,'01101101'))+[0]
+        assert started and stopped and bits==expected+[0],bits
+        assert stretched and edges[4]-edges[3]==edges[2]-edges[1]+37
+        assert min(y-x for x,y in zip(edges,edges[1:]))>=150
+        await b.abort()
 
 @cocotb.test()
-async def autobaud(dut):
-    """Change the source's bit time without reprogramming or selecting a mode."""
-    b = await setup(dut)
-    await b.load(program('autobaud'))
-    for period, data in [(434, 0xb3), (868, 0x5c), (428, 0x7e), (880, 0x81)]:
-        await b.start()
-        await b.tick(15)
-        for byte in (0x55, data):
-            for bit in [0] + [(byte >> i) & 1 for i in range(8)] + [1]:
-                await Timer(6, unit='ns')
-                dut.uio_in.value = 251 | bit << 2
-                await b.tick(period)
-        await b.done()
-        assert b.oe == 80 and b.drive == (64 if period > 600 else 0)
-        await b.cmd(2, 1)
-        assert await b.read(0) == data
-    # Deliberately unsupported rate in the gap between the two ranges.
-    await b.start()
+async def protections(dut):
+    b=await setup(dut)
+    cases=[
+        ('pin 0 high',pin(1,'pp'),1,[]),
+        ('pin 0 high',pin(0,'in'),1,[]),
+        ('pin 0 low\npin 0 high',pin(0,'pp',minimum=5),4,[]),
+        ('pin 0 low\npin 0 z\npin 0 high',pin(0,'pp',turn=3),5,[]),
+        ('pin 0 high @20',pin(0,'pp'),6,[(0,16,0x81000101)]),
+        ('jmp 0',pin(0,'pp'),0,[]),
+        ('word 0xffff',pin(0,'pp'),8,[]),
+        ('wait 0 1 4',pin(0,'pp'),9,[]),
+        ('anchor\ndelay 20\ntick 8',pin(0,'pp'),10,[]),
+        ('nop',pin(0,'pp'),7,[])]
+    for src,rule,cause,extra in cases:
+        await b.load({0:src},[(0,0,rule)]+extra)
+        await b.tick(32)
+        assert b.oe==0
+        status=await b.read()
+        assert status>>16==cause,(src,hex(status))
+        await b.abort()
+    await b.load({0:'pin 0 high\nloop1: jmp loop1'},[(0,0,pin(0,'pp'))])
     await b.tick(8)
-    dut.uio_in.value = 251
-    await b.tick(625)
-    dut.uio_in.value = 255
-    await b.done()
-    assert b.drive == 16 and await b.read(5, 3) == 624
+    assert b.oe==1
+    await b.send(frame('cfg',0,0,0))
+    assert b.irq and b.oe==1
+    dut.ui_in.value=9
+    await b.tick(4)
+    assert b.oe==0
+
+@cocotb.test()
+async def codec(dut):
+    b=await setup(dut)
+    await b.load({0:program('crc'),1:program('led')},
+        [(0,0,pin(1,'pp')),(0,40,4),(1,40,5),(1,43,0x23263514)])
+    high=[]; widths=[]; prev=0
+    for t in range(1850):
+        await b.tick()
+        assert not b.irq
+        v=b.oe&b.drive&1
+        if v>prev: high.append(t)
+        if v<prev: widths.append(t-high[-1])
+        prev=v
+    expected=[38 if int(x) else 20 for x in f'{0x96e105:024b}']
+    assert widths==expected, widths
+    assert all(y-x==75 for x,y in zip(high,high[1:])),high
+    assert await b.read(7,0)==0x0376e6e7
+
+@cocotb.test()
+async def presence(dut):
+    b=await setup(dut,1)
+    await b.load({0:program('onewire')},[(0,0,pin(0,'od'))])
+    await b.tick(8)
+    assert b.oe==1 and not b.drive
+    await Timer(28780*20,unit='ns')
+    assert b.oe==1
+    for t in range(70):
+        await b.tick()
+        if not b.oe: break
+    assert not b.oe and t<69
+    await Timer(1800*20,unit='ns')
+    dut.uio_in.value=0
+    await Timer(6300*20,unit='ns')
+    dut.uio_in.value=1
+    await Timer(22000*20,unit='ns')
+    assert not b.irq and not b.oe and await b.read(1)&255==0
+
+@cocotb.test()
+async def live_fault(dut):
+    """Inject a hostile fourth lane half way through a three-lane transfer."""
+    import zlib
+    b=await setup(dut,16)
+    await b.load(*demo('audit'))
+    records=[]
+    clk=0
+    async def pulse(level,trigger=False):
+        nonlocal clk
+        v=(level<<4)|(int(trigger)<<7)
+        dut.uio_in.value=v
+        await b.tick()
+        records.append((clk,v,b.drive,b.oe,b.irq))
+        clk+=1
+    messages=[(160,0xb6),(128,0x4a),(153,0xd3),(122,0x81)]
+    for _ in range(18): await pulse(1)
+    for index,(period,value) in enumerate(messages):
+        for byte in (0x55,value):
+            for bit in [0]+[(byte>>k)&1 for k in range(8)]+[1]:
+                for _ in range(period): await pulse(bit)
+        bits=[]; edges=[]; last=0
+        for t in range(9*period):
+            await pulse(1,index==1 and period<=t<period+12)
+            if not b.drive&8:
+                if (b.drive&2)!=last:
+                    edges.append(t)
+                    if b.drive&2: bits.append(b.drive&1)
+                last=b.drive&2
+            elif bits: break
+        assert len(edges)==16 and all(y-x==period//2 for x,y in zip(edges,edges[1:])),(edges,index)
+        assert bits==list(map(int,f'{value:08b}')),bits
+        assert b.irq==(index>=1)
+    assert not any(o&e&4 for _,_,o,e,_ in records)
+    assert sum(bool(e&4) for _,_,_,e,_ in records)==6
+    fault=next(t for t,_,_,_,irq in records if irq)
+    assert records[fault-1][3]&4 and not records[fault][3]&4
+    assert not records[fault][2]&8
+    status=await b.read()
+    assert status>>16==0x2000 and status&0x4f==0x47,hex(status)
+    ptr=await b.read(5)&511
+    rec=await b.read((ptr-1)&511,cmd='trace')
+    assert (rec>>28,rec>>26&3,rec>>18&255)==(2,3,2),hex(rec)
+    def reflect(x,n): return int(f'{x:0{n}b}'[::-1],2)
+    stream=bytes(reflect(v,8) for _,v in messages)
+    expected=reflect(zlib.crc32(stream)^0xffffffff,32)
+    assert await b.read(7,2)==expected
+    if os.getenv('OMEGA_OUT'):
+        path=Path(os.environ['OMEGA_OUT'])/'audit.csv'
+        path.write_text('t,input,drive,oe,irq\n'+''.join(','.join(map(str,r))+'\n' for r in records))
+
+@cocotb.test()
+async def boundaries(dut):
+    b=await setup(dut)
+    # Four simultaneous producers compete for queue three. Verify data order
+    # through four reads with no internal access. E3 produces as well.
+    send=lambda k:f'imm {k+1}\nput 3 data tx\n'
+    await b.load({0:send(0)+'halt',1:send(1)+'halt',2:send(2)+'halt',
+                  3:send(3)+'count 4\na: get\n'+('out 6 lsb pp @4\n'*3)+'loop a\nhalt'},
+                 [(0,6,pin(3,'pp'))])
+    seen=[]
+    for _ in range(100):
+        await b.tick()
+        if b.oe&64: seen.append(b.drive>>6&1)
+    # Three four-cycle bits. A taken LOOP and the next GET add four cycles.
+    result=[sum(seen[pos+4*i]<<i for i in range(3)) for pos in range(0,64,16)]
+    assert result==[1,2,3,4],result
+    assert not b.irq and await b.read(4,3)>>16==0
+    await b.abort()
+    # 256 words allowed, executed once each. Fallthrough must fault, never wrap.
+    await b.load({0:'jmp 255\n'+'nop\n'*254+'imm 0xbc'},[])
+    await b.tick(16)
+    assert await b.read()>>16==7 and (await b.read(1)>>8&255)==0xbc
+    await b.abort()
+    await b.load({0:'call 0'},[])
+    await b.tick(40)
+    assert await b.read()>>16==8

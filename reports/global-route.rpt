@@ -1,0 +1,13 @@
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+Metal1               0             0            0.00%             0 /  0 /  0
+Metal2          213604        121841           57.04%             0 /  0 /  0
+Metal3          277181        180068           64.96%             0 /  0 /  0
+Metal4          191790         14629            7.63%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total           682575        316538           46.37%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 3004380 um
+[INFO GRT-0014] Routed nets: 42504
+[INFO GRT-0303] Global routing runtime = 00:00:13

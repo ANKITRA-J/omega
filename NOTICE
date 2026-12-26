@@ -1,8 +1,20 @@
-Interval programmable I/O
+Interval Omega programmable I/O
 
 Based on TinyTapeout/ttihp-verilog-template, revision
 3b87b05b738e62103995470f655c4d218d6407fb, under Apache-2.0.
-The template supplies the interface, configuration, CI and test scaffold.
-The project metadata, test setup, documentation and top-level logic are
-adapted for Interval. The sequencer, loader, assembler, firmware examples
-and verification logic were written for this project. See LICENSE.
+The template supplies the interface, workflow and test scaffold.
+
+Power distribution plugin, stripe extension, PDN configuration, SRAM
+declaration and flow settings adapted from the Apache-2.0 example at
+https://github.com/TinyTapeout/ttihp-cmos5l-sram-example
+Copyright (c) 2026 Tiny Tapeout B.V.
+The stripe extension and plugin credit Ken Pettit's Apache-2.0 work at
+https://github.com/kdp1965/ihp-um-janestreet-prism
+Omega adds a 512x32 declaration, a five-macro plan and new timing settings.
+
+The behavioural SRAM models under test/sram_model are from the IHP PDK
+revision e73adb4045731ddec21634146d536380057f6a26.
+Copyright 2023 IHP PDK Authors. See their Apache-2.0 file headers.
+See LICENSE for the license terms.
+
+Trailing line whitespace in these model copies was normalized.

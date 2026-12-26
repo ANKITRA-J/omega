@@ -1,45 +1,48 @@
-# Physical measurements
+# Evidence for Interval Omega
 
-The silicon target is the 8×4 IHP SG13CMOS5L Tiny Tapeout slot. The nominal 32-tile estimate in the competition brief is about 1 mm². The actual DEF supplied by TT for this run has a boundary of 1724.16 × 710.64 µm. The tool reports about 1.225 mm² of die area and 1.208 mm² of core area. The template defines the boundary. The RTL cannot use the entire rectangle for cells.
+The source manifest covers the design, host tooling, examples, testbenches and flow inputs. All data here is from local runs on the Omega branch. It excludes the old single-engine chip's reports.
 
-| Metric | Measured result | Where to check |
-|---|---:|---|
-| Yosys mapped cells | 8,995 including tie cells | [Synthesis report](synthesis.rpt) |
-| Mapped area | 180,288.612 µm² | Same report |
-| Sequential area | 89,796.470 µm², 49.81% | Same report |
-| Routed standard cells excluding fill | 225,633 µm² | [OpenROAD metrics](postroute.json) |
-| Utilization excluding fill | 18.68% | Same metrics |
-| Clock | 20 ns / 50 MHz | Template src/config.json |
-| Worst setup slack | +6.1662 ns | [Extracted timing](timing.rpt) |
-| Worst hold slack | +0.1065 ns | Same report |
-| Setup/hold violations | 0 / 0 | Same report |
-| Max capacitance/slew violations | 0 / 0 | Same report |
-| VPWR and VGND | All shapes connected | [Power grid](power-grid.rpt) |
+## Functional results
 
-| Nominal RC corner | Voltage | Temperature | Setup margin | Hold margin |
-|---|---:|---:|---:|---:|
-| Slow | 1.08 V | 125 °C | +6.1662 ns | +0.6250 ns |
-| Typical | 1.20 V | 25 °C | +11.2009 ns | +0.2959 ns |
-| Fast | 1.32 V | −40 °C | +13.6961 ns | +0.1065 ns |
+| Check | Result |
+|---|---|
+| Icarus with IHP SRAM models | 12 of 12 passed |
+| Verilator with IHP SRAM models | 12 of 12 passed |
+| Icarus with the unpowered CMOS5L synthesized netlist | 12 of 12 passed |
+| Icarus with the FPGA memory adapter | 12 of 12 passed |
+| Icarus and Verilator lint | Both completed |
+| Assembler unit checks | Four passed, including all 65,536 possible raw instruction encodings |
+| Yosys SMT checks | Guard and queue each passed base, induction and cover runs at depth 7 |
+| Negative controls | Four deliberate faults detected |
+| Tiny Tapeout | Documentation check and user configuration generation succeeded in a path without spaces |
 
-**What changed after synthesis?** The [pre-layout report](prelayout.rpt) flagged 1,743 hold violations in the fast corner. A very short data path can change too soon for the receiving register. The flow inserted delay cells and built the clock tree. After routing and parasitic extraction the fast corner had positive hold slack. The extra cells and wiring help explain why the final standard-cell area is larger. A clock period increase alone would not repair a hold violation.
+See [test names](simulation.csv), [trace digests](parity.csv), [formal transcript](formal.txt) and [negative controls](mutations.txt). The binary round trip permits literal words for reserved encodings. It does not prove all encodings execute correctly.
 
-The standard SDC uses 4 ns input and output delays, 0.25 ns clock uncertainty, 0.15 ns clock transition and 5% derating. STA does not model the full shuttle, external device, metastability or board load. The power-grid report uses estimated switching and generic source positions. Its connectivity check is useful, but its absolute power and voltage drop are estimates.
+[Adaptive transfer samples](adaptive.csv) cover seven bit intervals from 64 to 6,250 clocks. [Four-engine capture](audit.csv) contains all 15,556 samples from the live fault test. [Independent replay](peer.txt) checks both streams and the pin release at cycle 7,131 relative to the capture. The SPI monitor observed the correct byte before, during and after the veto. The [interval relay](bridge.csv) records changes during the separate four-engine timing test.
 
-Warnings to retain in context include the template's fallback SDC, large clock fanout before buffering, router support for some LEF58 enclosure syntax, absent long-wire threshold and generic source positions for IR analysis. Independent precheck matters even when the router reports zero violations. The relevant source commit for the physical build is 820bf51b06540924599ae51bccfc97620020715b. Further firmware, tests and documentation use identical RTL, pin metadata and constraints.
+The functional test clock is 20 ns for simulation convenience. The protocol tests use integer cycles. A 521-cycle UART bit corresponds to about 115,163 baud when clocked at the intended 60 MHz. None of the functional tests measures the physical maximum frequency. The external output trace starts after the first reset clock and records the cycle of each change in UO, UIO data or UIO enable. All four runs have the same 20,659 change records. The gate run has no SDF delays.
 
-## Layout versus schematic
+## FPGA estimate
 
-A separate LibreLane extraction and Netgen comparison on the routed DEF returned a unique match with 11,885 devices and 11,883 nets in each circuit. The default IHP flow uses abstract standard-cell views. This checks the connectivity between instances. The comparison treats library cells as black boxes and does not reverify their internal transistor designs. The [Netgen report](lvs.rpt) lists the exact cells and comparison result.
+[Yosys XC7 mapping](xc7.rpt) reports five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,510 logic cells. These are synthesis estimates. The FPGA test verifies the inferred memory adapter in RTL. It does not run the technology-mapped netlist or a physical board.
 
-## Final physical checks
+## Physical experiment
 
-The local TT flow finished. The [manufacturability report](manufacturability.rpt) passed antenna, LVS and DRC. [Magic](magic.rpt) counted zero violations. The template disables its internal KLayout DRC and XOR steps. The separate [TT precheck](precheck.md) ran the actual foundry KLayout rules and passed all ten applicable checks. The template did not run EQY equivalence. Functional gate-level tests are documented separately.
+The [synthesis report](synthesis.rpt) contains 32,907 instances including five SRAMs. Its standard-cell area of 468,603 µm² excludes the SRAMs. [The latest global layout](area.json) occupies approximately 795,892 µm² including macros, buffers and other added cells, about 65.9% of the core.
 
-Precheck operated on the KLayout GDS, matching LEF and unpowered netlist while Magic was running. All three files were compared byte for byte with the final local TT package. Use `shasum -a 256 -c reports/design.sha256` from the project root with that package present. The manifest covers RTL, configuration, pin metadata, GDS, OAS, LEF, Verilog and parasitics. Generated package files stay outside source control.
+See [all timing runs](timing.csv) for setup and hold in ns and violation counts. Each stage was measured independently at each PDK corner. The same underlying synthesis was used throughout.
 
-The [routing summary](routing.md) reads 16.067% utilization from global placement, before later clock and timing repair. [Final OpenROAD metrics](metrics.csv) give 18.6756% after those additions. Total routed wire length was 668,189 µm.
+| Checkpoint | Minimum setup | Minimum hold | Interpretation |
+|---|---:|---:|---|
+| Initial post-CTS | −0.002 | 0.100 | Placement estimate, fast hold 0.09953 before rounding |
+| Second post-CTS repair | +0.313 | 0.120 | Placement estimate |
+| First strict global route | −0.476 | 0.111 | Global wire estimate |
+| After timing repair | −0.059 | 0.106 | Ten setup misses, 107 antenna nets flagged on recheck |
+| After design and antenna repairs | −0.497 | 0.116 | Latest layout at 16.666 ns |
+| Same latest layout at 17.857 ns | +0.694 | 0.116 | 56 MHz fallback estimate only |
 
-### One remaining fanout marker
+[Global route](global-route.rpt) reports no overflow with a 12% routing reserve. [Design repair routing](repair-route.rpt) also reports no overflow before the final antenna pass. [The latest antenna recheck](antenna.json) reports zero violating nets under the global estimate. The default 30% reserve experiment had unresolved congestion. The additional resizer and strict routing parameters are in [the staged script](../tools/physical.py).
 
-All three extracted corners report the same [clock root](fanout.rpt), clkbuf_0_clk/X, driving 16 loads against a fanout limit of 8. This is one physical output with a large number of receivers. It is distinct from the pre-clock-tree fanout warning. The final STA checks found no setup, hold, capacitance or slew failures. The template's acceptance checks do not reject this fanout marker. It remains an engineering review item. A future revision could adjust clock-tree branching, then repeat the full physical flow. The measured build keeps the original constraints.
+The SRAM reference flow allows initial PDN errors before stripe extension and disables some checks, including Magic DRC, the KLayout DRC and XOR steps and illegal-overlap failure. The standard flow reported 12,541 pre-extension power-grid violations. A separate check of the extended network found VGND connected and [49 VPWR warnings](power-warnings.log). The geometry diagnostic found zero intersections in the SRAM Metal4 drawing layer at those locations. See [open issues](../BUGS.md) before using any layout result.
+
+The local ignored build directory retains the synthesis netlist, FPGA mapping, simulation outputs and selected physical checkpoints. The Git history carries the compact evidence and reproduction instructions.

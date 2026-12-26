@@ -1,0 +1,5 @@
+read_verilog -Isrc fpga/sram.v src/host.v src/engine.v src/guard.v src/fabric.v src/codec.v src/project.v
+synth_xilinx -family xc7 -top tt_um_ankitraj_interval -flatten
+check -assert
+tee -o build/xc7.rpt stat -tech xilinx
+write_json build/xc7.json
