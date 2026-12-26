@@ -23,5 +23,42 @@
     "tt_um_ankitraj_interval.nl.v": "c265aa552c5041a14ef6dfcbc2123b02e832edb926db807456b840231c48226c",
     "tt_um_ankitraj_interval.odb": "95ee473db4c88189d99b5208f85a6fbe97ff20ffe94a786e03c432c55977eb4f",
     "tt_um_ankitraj_interval.sdc": "28249ff2666f3e07cf6ce56cb0e906f60c83d3fbff9c4ad617a13e4e5619792e"
+  },
+  "gate_tests_passed": [
+    "boot",
+    "bridge",
+    "veto",
+    "uart",
+    "spi_modes",
+    "adaptive_spi",
+    "i2c",
+    "protections",
+    "codec",
+    "presence",
+    "live_fault",
+    "boundaries",
+    "burst"
+  ],
+  "matching_rtl_and_gate_traces": {
+    "ports": {
+      "lines": 23606,
+      "sha256": "0d5f92758ab663454aea8b6c66d518e15bdb8555a7adaddd3ddf4a5eb9cd21eb"
+    },
+    "audit": {
+      "lines": 15557,
+      "sha256": "93c17d20a01ec73b94e67168e35725c5a064d3841006023f3ace070e32d97197"
+    },
+    "bridge": {
+      "lines": 73,
+      "sha256": "06049a33fea1597be4d203ac9fb15834e1d9ccc901e76c032bb3e58ec3b550df"
+    },
+    "adaptive": {
+      "lines": 8,
+      "sha256": "a6a1de4f8ad87b3ed4ea1f5ab632619b004e568c9a69d0b3a3bcfa1ed41849d9"
+    },
+    "burst": {
+      "lines": 3,
+      "sha256": "b18054b23a7ab049a2ae59fbf94df6f3e6639d069dea7e866e7b4cd516b8387d"
+    }
   }
 }

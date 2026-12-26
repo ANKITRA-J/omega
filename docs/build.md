@@ -108,3 +108,9 @@ cp "$stream/lef/$design.lef" "$out/$design.lef"
 cp "$stream/pnl/$design.pnl.v" "$out/$design.v"
 (cd tt/precheck && python precheck.py --gds "$out/$design.gds" --tech ihp-sg13cmos5l)
 ```
+
+## Separate a memory-library mismatch from a wiring error
+
+Use `python tools/direct_lvs.py --sram-controls runs/library-controls` to test both original IHP SRAM GDS and CDL pairs using the same strict comparison. Each memory runs in its own directory. The command returns a failure if either memory fails. No design cells are present in these two controls.
+
+After a strict full-chip run, use `python tools/boundary_lvs.py runs/device-check/compare/tt_um_ankitraj_interval.lvsdb --negative-control` for a separate comparison. The script reads both sides of the saved KLayout LVS database. It empties the interiors of the two memory masters in memory on both sides, keeps their named pins, and removes newly unreferenced memory internals. It preserves the standard-cell device models and forces the top-level ports to match by name. It accepts SPICE case folding and normalizes bus brackets. It then swaps two address pins on a single in-memory reference instance and requires a failed comparison. It never writes the modified reference back. This diagnostic can establish connectivity at the memory boundaries even when a full comparison stops inside a macro. It cannot clear a device-level LVS failure.

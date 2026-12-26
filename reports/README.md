@@ -82,3 +82,11 @@ The SRAM example settings allow PDN errors before stripe extension, disable Magi
 ## Calibrated load experiment
 
 The [experimental placement](load-trial.json) keeps the 16.666 ns target. Applying the measured load model to the original global design changed its worst setup estimate to −9.10 ns. Three wire repair passes and timing repair took that estimate to −0.39 ns with 13 SRAM input slew failures. Thirteen dedicated drivers and another timing pass brought it to −0.018 ns. Removing 42 internal repeaters on single-load chains brought it to +0.177 ns. A fresh database read reproduced the [setup](load-trial-setup.rpt) and [hold](load-trial-hold.rpt) estimates. It found zero electrical, placement and global antenna violations. Utilization rose from 65.91% to 69.96%. This candidate needs its own extracted measurements.
+
+The calibrated candidate also passed 13 gate tests without delays. The five pin captures match RTL byte for byte, including 23,606 external output changes. Their hashes are recorded with the experimental placement.
+
+## SRAM controls and boundary comparison
+
+Strict LVS failed for the filled first route. Both unmodified IHP SRAM macros also [failed in isolation](sram-controls.json) in the same delay cell. The schematic calls its 0.26 µm by 0.60 µm resistor lvsres. KLayout extracts a res_metal1 device of the same dimensions. The individual controls establish that a failure occurs without any Omega wiring. Other differences may remain.
+
+The [boundary comparison](filled-boundary.txt) using the saved LVS database matched 53 circuits including the two abstract memory masters. It matched all 45 top-level terminals and the 109 and 191 named pins of the two memory types. It also matched 42,471 nets and 71,456 instances at the top of the simplified device netlists. These counts are specific to KLayout's LVS representation. The separate metal check counts named DEF nets. Swapping address bits 0 and 1 of IMEM0 in a copy of the reference made the comparison fail. The memory internals are excluded only in this diagnostic.

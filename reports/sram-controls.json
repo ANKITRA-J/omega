@@ -1,0 +1,18 @@
+{
+  "RM_IHPSG13_1P_256x16_c2_bm_bist": {
+    "status": "FAIL",
+    "failed_child": "RSC_IHPSG13_CDLYX1_DUMMY",
+    "source_sha256": {
+      "cdl": "f7918bfd22caa5b317bd2222adbdf700588e93c9c55a131a753fa6227abb2c53",
+      "gds": "763ddd53d812e0400c2cb89af192a0000d7b3f27e049de93aef41a2be9b547c6"
+    }
+  },
+  "RM_IHPSG13_1P_512x32_c2_bm_bist": {
+    "status": "FAIL",
+    "failed_child": "RSC_IHPSG13_CDLYX1_DUMMY",
+    "source_sha256": {
+      "cdl": "8c12371fc9839e797753ac9c228fca30ae03d3c0c7252b33dd4bc882f341f204",
+      "gds": "c0da50c3e63190f49776e0f5127ae241500605f2f6c9cf6000b625a0772560d1"
+    }
+  }
+}
