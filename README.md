@@ -15,7 +15,7 @@ python tools/test_run.py --filter live_fault
 python tools/demo.py audit
 ```
 
-On macOS, open `Omega-Status.command` to watch the latest local logs. The viewer does not start or stop builds.
+On macOS, open `Omega-Status.command` to watch the latest local logs. It shows the last routing pass, provisional marker count and time since the latest message. When available, it also shows the PID holding the active log open. Closing the viewer leaves the build alone.
 
 The simulator needs Icarus Verilog. `make selftest` builds a host ROM from the firmware, loads the four engines and sends a UART training byte followed by eight contiguous bytes. E2 computes the CRC of the received data. E3 independently decodes the SPI pin samples and computes a second CRC. The fixture compares the replies over the host SPI link.
 

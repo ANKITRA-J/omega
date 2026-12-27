@@ -5,15 +5,49 @@ import json
 from datetime import datetime
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def log_writers(path):
+    """Best-effort live indicator. Only look at processes holding this log open."""
+    try:
+        probe = subprocess.run(['lsof', '-Fpa', '--', str(path.resolve())],
+                               capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    pid = None
+    writers = set()
+    for field in probe.stdout.splitlines():
+        if field.startswith('p'):
+            pid = field[1:]
+        if pid and field in ('aw', 'au'):
+            writers.add(pid)
+    return sorted(writers)
+
+
+def routing_progress(data):
+    matches = list(re.finditer(r'\[INFO DRT-0195\] Start (\d+)(?:st|nd|rd|th) (.+?) iteration', data))
+    if not matches:
+        return None
+    event = matches[-1]
+    section = data[event.end():]
+    if 'DRT-0199' in section or 'Flow complete.' in section:
+        return None
+    updates = re.findall(r'Completing (\d+)% with (\d+) violations', section)
+    step = f'Routing pass {event[1]} ({event[2]})'
+    if not updates:
+        return step+' started'
+    percent, count = updates[-1]
+    return f'{step}    {percent}% of this pass    {int(count):,} provisional markers'
+
+
 def status(folder, limit=None):
     print('Interval Omega    '+datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
-    print('Last recorded log lines. File times alone cannot confirm a running job.')
+    print('An open log shows a connected process. Routing progress updates in batches.')
     logs = sorted((p for p in folder.glob('*.log') if p.is_file()),
                   key=lambda p: p.stat().st_mtime, reverse=True)
     for path in logs[:limit]:
@@ -21,6 +55,14 @@ def status(folder, limit=None):
         data = path.read_text(errors='replace')
         lines = [x.strip() for x in data.splitlines() if x.strip()]
         print('\n'+path.name+'    '+datetime.fromtimestamp(stat.st_mtime).strftime('%m-%d %H:%M:%S'))
+        if path == logs[0] or (path.is_symlink() and routing_progress(data)):
+            writers = log_writers(path)
+            age = max(0, int(time.time() - stat.st_mtime))
+            detail = 'Log open for writing by PID '+', '.join(writers) if writers else 'No live writer confirmed'
+            print(f'  {detail}    Latest message {age // 60}m {age % 60}s ago')
+            progress = routing_progress(data)
+            if progress:
+                print('  '+progress)
         passes = re.findall(r'\[INFO DRT-0199\]\s+Number of violations = (\d+)', data)
         if passes:
             print('  Last completed routing passes   '+' → '.join(passes[-6:]))
@@ -41,7 +83,7 @@ def status(folder, limit=None):
     trial = ROOT/'reports/load-trial.json'
     if trial.is_file():
         data = json.loads(trial.read_text())
-        print('\nCalibrated global estimate before detailed routing')
+        print('\nHistorical load trial estimate before detailed routing')
         print(f"  Setup {data['setup_ns']:+.3f} ns    Hold {data['hold_ns']:+.3f} ns")
     print('\nFull logs in', folder)
 
