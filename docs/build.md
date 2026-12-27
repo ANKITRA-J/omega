@@ -38,6 +38,37 @@ python tools/physical.py runs/d4 --strategy 'DELAY 4' --snapshots
 python tools/physical.py runs/full --through finish --snapshots
 ```
 
+### Replaying the two antenna changes
+
+The recorded run resumed detailed routing from the saved iteration 13 database after an interruption. It finished with zero markers. At that point the default diode repair added two pins to `engines[1].cpu.period[0]` and one to `uio_out[1]`. Each net already had eight sinks including external ports. The [jumper script](../tools/antenna_jumpers.py) starts from the completed route **before** those diodes. It verifies the input database and both output hashes. A fresh run may have a different route. In that case inspect its antenna and fanout reports before making any changes.
+
+Use the original detailed-routing directory with its `state_out.json` and accessible input views. Set `route` to that directory. Use the merged configuration generated above, a path without spaces and new output directories.
+
+```sh
+python tools/antenna_jumpers.py "$route/tt_um_ankitraj_interval.odb" runs/seed
+mkdir runs/repaired
+python -m librelane --pdk "$PDK" --pdk-root "$PDK_ROOT" \
+  --run-tag repaired --force-run-dir "$PWD/runs/repaired" \
+  -i "$PWD/runs/seed/restart.json" -c OPENROAD_THREADS=8 \
+  -c "GRT_LAYER_ADJUSTMENTS=0.25 0.25 0.125 0.25 0.0" \
+  -c DRT_SAVE_DRC_REPORT_ITERS=1 -c DRT_SAVE_SNAPSHOTS=true \
+  --from OpenROAD.DetailedRouting --to OpenROAD.STAPostPNR src/config_merged.json
+python tools/extracted.py filled=runs/repaired --output runs/filled.csv --require-clean
+```
+
+The intermediate database is a routing input with an undersized Metal2 gap. Rerouting is essential. OpenROAD replaced the short engine jump with a Metal4 segment and retained the output jump. The completed route before diode insertion had the same unpowered netlist hash as the [sized design](../reports/guides.json). No buffers, clocks, constraints or RTL were edited for this recovery.
+
+Continue only after the extracted check passes. Export directly from the saved timing state.
+
+```sh
+mkdir runs/export
+python -m librelane --pdk "$PDK" --pdk-root "$PDK_ROOT" \
+  --run-tag export --force-run-dir "$PWD/runs/export" \
+  -i "$PWD"/runs/repaired/*-openroad-stapostpnr/state_out.json \
+  -c OPENROAD_THREADS=6 --from Magic.StreamOut --to Magic.WriteLEF src/config_merged.json
+python tools/signoff.py runs/repaired runs/checks --streams runs/export
+```
+
 ## Gate-level replay
 
 ```sh
