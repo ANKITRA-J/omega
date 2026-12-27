@@ -37,7 +37,11 @@ The [Arty A7 standalone](arty.json) and [Arty A7 external link](arty-link.json) 
 
 The separate [XC7 synthesis](xc7.rpt) maps the core without the fixture to five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,501 logic cells. Those numbers do not represent a routed XC7 board.
 
-## Extracted ASIC results
+## Current 60 MHz build
+
+The active Classic flow applies the calibrated RC model before placement repair, CTS and timing repair. The previous late optimization steps were retired. The required timing result is nonnegative extracted setup and hold slack in all three corners, with zero setup, hold, slew, capacitance, fanout, routing and antenna violations at 16.666 ns. The first-route and load-trial results below are historical. They do not establish that the current configuration meets this target.
+
+## First-route ASIC results
 
 The [first detailed route](first-route.json) reached zero router markers after pass 21. OpenROAD then found 79 antenna nets affecting 84 pins. These measurements precede the addition of 93 repair diodes. The GDS is an engineering checkpoint. It has not passed sign-off.
 

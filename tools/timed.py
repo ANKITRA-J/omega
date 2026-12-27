@@ -130,6 +130,10 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('netlist', type=Path)
     p.add_argument('sdf', type=Path)
+    p.add_argument('--output', type=Path, help='New per-corner replay directory')
     a = p.parse_args()
+    if a.output:
+        a.output = a.output.resolve()
+        a.output.mkdir(parents=True, exist_ok=False)
     subprocess.run([sys.executable, ROOT/'tools/selftest.py'], check=True)
-    replay(a.sdf, a.netlist, ROOT/'build/timing'/a.sdf.stem)
+    replay(a.sdf, a.netlist, a.output or ROOT/'build/timing'/a.sdf.stem)
