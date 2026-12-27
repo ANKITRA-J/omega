@@ -1,0 +1,115 @@
+{
+  "stage": "Global routing estimates only, after timing repair and guide regeneration",
+  "clock_period_ns": 16.666,
+  "wire_limit_um": 360,
+  "repair_margin_pct": {
+    "slew": 35,
+    "capacitance": 30,
+    "antenna": 20
+  },
+  "metal3_reserve": {
+    "placement": 0.25,
+    "sizing": 0.16,
+    "final_guides": 0.125
+  },
+  "guide_replay_identical": [
+    "guide",
+    "odb",
+    "def"
+  ],
+  "input_sha256": {
+    "odb": "a1292d89b6f4d9419da9a0955c9cc89f637c4e2887059952110e57f0531fc45c",
+    "def": "0c3b03912ac1972b5050e4b899722fe552d56f1dc5c48679e75740831abbd022",
+    "nl": "bcdbea85620934faec2c805bd037b4bf1aff599578930b07c5e4b100befb58fe",
+    "pnl": "526291d23cb99c6bc638725995748179d2faa57b722339c01bac2c63d34a0f61",
+    "guide": "99f9e7412e330635412c3434f9d866eea39782510dd78db27b937f5d1ac09bfd"
+  },
+  "utilization": 0.71155,
+  "wirelength_um": 3359656,
+  "estimates": {
+    "0.16": {
+      "nom_slow_1p08V_125C": {
+        "setup_ns": -0.293525,
+        "hold_ns": 0.431591,
+        "setup_violations": 186,
+        "hold_violations": 0,
+        "slew": 8,
+        "cap": 0,
+        "fanout": 0
+      },
+      "nom_fast_1p32V_m40C": {
+        "setup_ns": 8.16035,
+        "hold_ns": 0.00240452,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "fanout": 0
+      }
+    },
+    "0.14": {
+      "nom_slow_1p08V_125C": {
+        "setup_ns": -2.53455,
+        "hold_ns": 0.427607,
+        "setup_violations": 134,
+        "hold_violations": 0,
+        "slew": 10,
+        "cap": 0,
+        "fanout": 0
+      }
+    },
+    "0.115": {
+      "nom_slow_1p08V_125C": {
+        "setup_ns": 0.449848,
+        "hold_ns": 0.421525,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 2,
+        "cap": 0,
+        "fanout": 0
+      },
+      "nom_fast_1p32V_m40C": {
+        "setup_ns": 8.16815,
+        "hold_ns": 0.0516409,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "fanout": 0
+      }
+    },
+    "0.125": {
+      "nom_slow_1p08V_125C": {
+        "setup_ns": 0.440993,
+        "hold_ns": 0.435388,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "fanout": 0
+      },
+      "nom_typ_1p20V_25C": {
+        "setup_ns": 5.4688,
+        "hold_ns": 0.221218,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "fanout": 0
+      },
+      "nom_fast_1p32V_m40C": {
+        "setup_ns": 8.18329,
+        "hold_ns": 0.0600642,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "fanout": 0
+      }
+    }
+  },
+  "antenna_after_guide_change": {
+    "antenna__violating__nets": 26,
+    "antenna__violating__pins": 27
+  }
+}

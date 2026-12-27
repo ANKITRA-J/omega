@@ -48,7 +48,7 @@ def main():
            '-c', f'OPENROAD_THREADS={a.threads}']
     if a.through != 'finish':
         cmd += ['--to', 'OpenROAD.STAPostPNR' if a.through == 'timing' else
-                'OpenROAD.ResizerTimingPostGRT']
+                'Project.FinalGuides']
     if a.snapshots:
         cmd += ['-c', 'DRT_SAVE_DRC_REPORT_ITERS=1', '-c', 'DRT_SAVE_SNAPSHOTS=true']
     print(cfg['SYNTH_STRATEGY'], cfg['CLOCK_PERIOD'], 'ns. Log in', out/'run.log', flush=True)

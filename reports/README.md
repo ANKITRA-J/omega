@@ -51,6 +51,19 @@ The DELAY 2 route before **post-route** antenna repair reached zero router marke
 
 All 21 overloaded nets would have at most eight sinks before counting the physical diode pins. These loads are included in the failure counts. The pre-repair route lacks final fill and fails electrical checks. The first-route and load-trial figures below describe the older build.
 
+### Wire-length and routing study
+
+The [guide comparison](guides.json) uses the same sized netlist for each Metal3 adjustment. Applying a 360 µm limit at global design repair added 1,886 buffers, reduced the global antenna diode count from 187 to 30 and preserved zero overflow. The final global pass adjusts only routing guides. Replaying it from the sized database reproduced the guide file, DEF and ODB byte for byte.
+
+| Metal3 reserve after sizing | Estimated slow setup (ns) | Slow slew failures | Slow capacitance / fanout failures |
+|---|---:|---:|---:|
+| 16% | −0.294 | 8 | 0 / 0 |
+| 14% | −2.535 | 10 | 0 / 0 |
+| 12.5% | +0.441 | 0 | 0 / 0 |
+| 11.5% | +0.450 | 2 | 0 / 0 |
+
+The 12.5% guides passed all three estimated timing and electrical checks. A separate global antenna check after the new guides flagged 26 nets and 27 pins. Only checks after detailed routing, repair, fill and extraction count toward release.
+
 ## First-route ASIC results
 
 The [first detailed route](first-route.json) reached zero router markers after pass 21. OpenROAD then found 79 antenna nets affecting 84 pins. These measurements precede the addition of 93 repair diodes. The GDS is an engineering checkpoint. It has not passed sign-off.
