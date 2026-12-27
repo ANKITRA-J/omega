@@ -111,5 +111,44 @@
   "antenna_after_guide_change": {
     "antenna__violating__nets": 26,
     "antenna__violating__pins": 27
+  },
+  "zero_delay_verification": {
+    "rtl_and_gates_passed": [
+      "boot",
+      "bridge",
+      "veto",
+      "uart",
+      "spi_modes",
+      "adaptive_spi",
+      "i2c",
+      "protections",
+      "codec",
+      "presence",
+      "live_fault",
+      "boundaries",
+      "burst"
+    ],
+    "identical_traces": {
+      "ports": {
+        "lines": 23606,
+        "sha256": "0d5f92758ab663454aea8b6c66d518e15bdb8555a7adaddd3ddf4a5eb9cd21eb"
+      },
+      "audit": {
+        "lines": 15557,
+        "sha256": "93c17d20a01ec73b94e67168e35725c5a064d3841006023f3ace070e32d97197"
+      },
+      "bridge": {
+        "lines": 73,
+        "sha256": "06049a33fea1597be4d203ac9fb15834e1d9ccc901e76c032bb3e58ec3b550df"
+      },
+      "adaptive": {
+        "lines": 8,
+        "sha256": "a6a1de4f8ad87b3ed4ea1f5ab632619b004e568c9a69d0b3a3bcfa1ed41849d9"
+      },
+      "burst": {
+        "lines": 3,
+        "sha256": "b18054b23a7ab049a2ae59fbf94df6f3e6639d069dea7e866e7b4cd516b8387d"
+      }
+    }
   }
 }

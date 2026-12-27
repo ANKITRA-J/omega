@@ -62,7 +62,7 @@ The [guide comparison](guides.json) uses the same sized netlist for each Metal3 
 | 12.5% | +0.441 | 0 | 0 / 0 |
 | 11.5% | +0.450 | 2 | 0 / 0 |
 
-The 12.5% guides passed all three estimated timing and electrical checks. A separate global antenna check after the new guides flagged 26 nets and 27 pins. Only checks after detailed routing, repair, fill and extraction count toward release.
+The 12.5% guides passed all three estimated timing and electrical checks. RTL and the new zero-delay gate netlist each passed all 13 tests. The five captures matched byte for byte, including the 23,606 output records. A separate global antenna check after the new guides flagged 26 nets and 27 pins. Only checks after detailed routing, repair, fill and extraction count toward release.
 
 ## First-route ASIC results
 
