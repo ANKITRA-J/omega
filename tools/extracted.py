@@ -1,6 +1,7 @@
 """Collect clock, delay and electrical results from actual RCX / STA runs."""
 import argparse
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -47,6 +48,21 @@ def step(run, pattern):
     return matches[0]
 
 
+def require_same_view(run, key, reference, *states):
+    """Accept byte-identical copies written by the ODB reporting steps."""
+    base = Path(reference[key]).resolve(strict=True)
+    files = {Path(s[key]).resolve(strict=True) for s in states} | {base}
+    if any(run.resolve() not in f.parents or not f.stat().st_size for f in files):
+        raise ValueError('Missing or out-of-run '+key)
+    if len(files) > 1:
+        hashes = set()
+        for f in files:
+            with f.open('rb') as stream:
+                hashes.add(hashlib.file_digest(stream, 'sha256').digest())
+        if len(hashes) != 1:
+            raise ValueError('Different checkpoints for '+key)
+
+
 def require_clean(run, rows):
     """Reject incomplete, stale, or violating runs before starting layout sign-off."""
     sta = step(run, 'stapostpnr')
@@ -56,6 +72,7 @@ def require_clean(run, rows):
     checks = [p for p in run.glob('*-openroad-checkantennas*') if repair.name < p.name < fill.name]
     if len(checks) != 1:
         raise ValueError('No unique post-route antenna check in '+str(run))
+
     def views(directory, which='out'):
         return json.loads((directory/f'state_{which}.json').read_text())
 
@@ -66,19 +83,16 @@ def require_clean(run, rows):
     if not origin.parent.name.endswith('-openroad-detailedrouting') or (
             Path(views(origin.parent)['odb']).resolve(strict=True) != origin):
         raise ValueError('Antenna repair lacks a completed detailed route')
-    repaired = Path(views(repair)['odb']).resolve(strict=True)
-    if any(Path(views(p, 'in')['odb']).resolve(strict=True) != repaired for p in (checks[0], fill)):
-        raise ValueError('Antenna check and fill must use the same repaired route')
+    require_same_view(run, 'odb', views(repair), views(checks[0], 'in'), views(fill, 'in'))
     antenna = json.loads((checks[0]/'or_metrics_out.json').read_text())
     state, filled = views(sta), views(fill)
     rcx_input, sta_input = views(rcx, 'in'), views(sta, 'in')
     if views(rcx)['spef'] != sta_input['spef'] or sta_input['spef'] != state['spef']:
         raise ValueError('Timing and extraction use different SPEF files')
     for key in ('odb', 'nl', 'pnl', 'def'):
-        view = Path(state[key]).resolve(strict=True)
-        if view.parent != fill.resolve() or any(view != Path(s[key]).resolve(strict=True)
-                                               for s in (filled, rcx_input, sta_input)):
-            raise ValueError('Post-route timing is not based on the filled '+key)
+        if Path(filled[key]).resolve(strict=True).parent != fill.resolve():
+            raise ValueError('Filler step did not generate a new '+key)
+        require_same_view(run, key, filled, rcx_input, sta_input, state)
     if not state['metrics']['design__instance__count__class:fill_cell']:
         raise ValueError('No filler cells')
     if [r[2] for r in rows] != [name[4:] for name in CORNERS]:

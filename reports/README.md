@@ -49,7 +49,7 @@ The DELAY 2 route before **post-route** antenna repair reached zero router marke
 | Typical | +5.682001 | +0.174531 | 0 / 0 | 1 | 21 | 3 |
 | Fast | +8.320909 | +0.012780 | 0 / 0 | 1 | 21 | 4 |
 
-All 21 overloaded nets would have at most eight sinks before counting the physical diode pins. These loads are included in the failure counts. The pre-repair route lacks final fill and fails electrical checks. The first-route and load-trial figures below describe the older build.
+All 21 overloaded nets would have at most eight sinks before counting the physical diode pins. These loads are included in the failure counts. The pre-repair route lacks final fill and fails electrical checks. A diagnostic copy of antenna reroute iteration 19 had one Metal2 short. Adding 47,537 filler cells to the copy and extracting again gave slow setup of +0.771808 ns and fast hold of +0.011980 ns. The 291 diodes left 30 fanout failures and one slew failure per corner. Capacitance failed on three nets at slow and typical and four at fast. This candidate was retired. The first-route and load-trial figures below describe the older build.
 
 ### Wire-length and routing study
 
