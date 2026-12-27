@@ -118,6 +118,10 @@ After running the physical flow, collect the three corners with `python tools/ex
 
 Run `python tools/direct_lvs.py "$stream/gds/$design.gds" "$stream/odb/$design.odb" runs/device-check` to generate a powered CDL with the standard cells and full SRAM transistor descriptions and run the PDK KLayout deck in deep mode. Use a new directory each time. Source CDL bus brackets are normalized and byte-identical duplicate subcircuits are included once. The resistor models and strict port comparison are left in place. Inspect the comparison report even when the PDK's launcher exits successfully.
 
+### Reading the propagated clock report
+
+The LibreLane 3.1.0 copy used here assigns `is_virtual` inside the `is_propagated` branch of `scripts/openroad/sta/corner.tcl`. This leaves the text header in `clock.rpt` reporting a virtual, unpropagated clock. The separate `unpropagated.rpt` queries the actual OpenSTA property and must be empty. Check the clock source and `set_propagated_clock` in the resolved SDC, then verify both clock trees in the expanded timing paths. The [fast hold report](../reports/final-min.rpt) shows the leaf buffers, extracted wire delays, uncertainty and reconvergence adjustment. The local flow leaves the clock property and timing model unchanged.
+
 ## Wire load experiment
 
 The first route had substantially higher capacitance than the global estimate. Capture the latter with OpenROAD's `estimate_parasitics -global_routing -spef_file estimated.spef` on the corresponding global checkpoint after reading its libraries and wire settings. Use `python tools/load_ratio.py estimated_nom_slow_1p08V_125C.spef actual.spef` with the RCX file from the same netlist. The table uses matching net names, thresholds on estimated wire capacitance in pF, and sorted order statistics at index floor(q times count).
@@ -131,6 +135,7 @@ Run precheck on views exported after filler insertion. Use the same final direct
 ```sh
 design=tt_um_ankitraj_interval
 out="$(mktemp -d)"
+cp info.yaml "$out/info.yaml"
 cp "$stream/gds/$design.gds" "$out/$design.gds"
 cp "$stream/lef/$design.lef" "$out/$design.lef"
 cp "$stream/pnl/$design.pnl.v" "$out/$design.v"

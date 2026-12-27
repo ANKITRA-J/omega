@@ -37,7 +37,25 @@ The [Arty A7 standalone](arty.json) and [Arty A7 external link](arty-link.json) 
 
 The separate [XC7 synthesis](xc7.rpt) maps the core without the fixture to five RAMB18E1 blocks, 3,450 FDRE/FDSE flip-flops, one DSP48E1 and an estimated 6,501 logic cells. Those numbers do not represent a routed XC7 board.
 
-## Current 60 MHz build
+## Filled DELAY 2 route at 60 MHz
+
+The four-engine design meets the 16.666 ns target with a propagated clock, 0.25 ns uncertainty and 0.95 early / 1.05 late derates. The [extracted data](extracted.csv) rows marked `final` use the filled database with 44,552 filler and decoupling cells, 63 antenna diodes and 45,076 extracted nets. Slow setup improved by 8.612062 ns from the first route without an RTL change. The smallest margin is **16.895 ps of fast hold slack**.
+
+| Extracted corner | Setup slack (ns) | Hold slack (ns) | Setup / hold failures | Slew | Capacitance | Fanout |
+|---|---:|---:|---:|---:|---:|---:|
+| nom_slow_1p08V_125C | +1.206608 | +0.420016 | 0 / 0 | 0 | 0 | 0 |
+| nom_typ_1p20V_25C | +5.986198 | +0.172049 | 0 / 0 | 0 | 0 | 0 |
+| nom_fast_1p32V_m40C | +8.527636 | +0.016895 | 0 / 0 | 0 | 0 | 0 |
+
+The [slow setup path](final-max.rpt) and [fast hold path](final-min.rpt) include the routed clock paths. The fast corner uses the PDK's −40 °C standard cells and the specified −55 °C fast SRAM models. Each STA run listed 73 outputs without parasitics. All 73 are unconnected outputs of clock-load cells. The count of unannotated connected nets after filtering was zero in every corner, with zero partially annotated drivers.
+
+### Routing and antenna repair
+
+The [sized netlist](guides.json) reached zero detailed-route markers after a restart from pass 13. The default antenna repair added pins to two nets already at eight loads. [Two local layer changes](../tools/antenna_jumpers.py) seeded another detailed route. OpenROAD retained the output jump on `uio_out[1]` and resolved the spacing on `engines[1].cpu.period[0]` by routing a span on Metal4. The netlist before diode insertion still matched the tested global netlist byte for byte.
+
+The router added 33 diodes to the 30 already present. The subsequent DRC counts fell from 951 to 357, 253, 11, 3, 3 and zero. Both remaining repair iterations found zero antenna violations and finished with zero router markers. A separate antenna check after fill found zero violating nets and pins. Removing just the added 33 diode and 44,552 filler and decoupling instance lines from a comparison copy of the unpowered netlist reproduced the 13-test global netlist exactly. All physical cells remain in the sign-off files.
+
+## Earlier 60 MHz experiments
 
 The active Classic flow applies the calibrated RC model before placement repair, CTS and timing repair. The previous late optimization steps were retired. The required timing result is nonnegative extracted setup and hold slack in all three corners, with zero setup, hold, slew, capacitance, fanout, routing and antenna violations at 16.666 ns. The [placement comparison](placement.json) records two synthesis strategies on the unchanged four-engine RTL. DELAY 4 needed 617,878 µm² of standard cells. It had 3,075 units of overflow even with the horizontal Metal3 reserve reduced to 10%. DELAY 2 used 489,229 µm². A uniform 25% reserve left 1,206 units of overflow. Keeping the placement at that reserve and allowing 16% reserve on Metal3 during routing cleared the overflow. Both hold margins are 0.06 ns.
 
@@ -86,7 +104,7 @@ Of the 624 matched nets with at least 0.05 pF estimated wire capacitance, the [m
 
 The [metal connectivity result](first-route-metal.txt) accounts for every named net through Metal4, including the SRAM connections. A deliberately shorted power-grid copy failed the same check. An earlier unfinished route also failed with 121 shared cluster detections. The first routed layout has no split or shared metal clusters at the probed ports. OpenROAD's VPWR check and transistor-level LVS remain separate issues. The strict KLayout deck stopped at an SRAM dummy delay subcircuit. The CDL lists a generic lvsres component and the layout extracts res_metal1. This prevented top-level comparison.
 
-## Global layout estimates
+## Historical global layout estimates
 
 [Synthesis](synthesis.rpt) reports 32,613 instances including five SRAMs. Standard cells use 465,935 µm² before layout. The five macros occupy 192,228 µm². After global-route repair, [cell and macro area](area.json) is 796,331 µm² or 65.9% of the core.
 
@@ -104,16 +122,16 @@ Replaying the composite repair step from the initial antenna checkpoint reproduc
 
 [Supply diagnostics](sram-contacts.csv) combine the placed DEF with the source SRAM GDS. All 328 Metal4 port centers connect to their respective supply groups through Metal1 to Metal4 and Via1 to Via3. The stripes overlap 167 ports directly. Each of the 15 groups has at least one contact, and the checker found no contact outside the expected supply metal. OpenROAD reports VGND connected and [49 VPWR obstruction warnings and a failed grid check](power-warnings.log). No source SRAM Metal4 drawing intersects those 49 boxes. See the [release blockers](../BUGS.md) for the remaining top-level checks.
 
-The SRAM example settings allow PDN errors before stripe extension, disable Magic and KLayout DRC and XOR, and disable failure on illegal overlaps. The local build directory contains the machine-specific netlists and board image. Only compact evidence is tracked.
+The SRAM example settings allow PDN errors before stripe extension, disable the inline Magic and KLayout DRC and XOR steps, and disable failure on illegal overlaps. Tiny Tapeout precheck runs the SG13CMOS5L KLayout DRC separately. The local build directory contains the machine-specific netlists and board image. Only compact evidence is tracked.
 
 ## Calibrated load experiment
 
-The [experimental placement](load-trial.json) keeps the 16.666 ns target. Applying the measured load model to the original global design changed its worst setup estimate to −9.10 ns. Three wire repair passes and timing repair took that estimate to −0.39 ns with 13 SRAM input slew failures. Thirteen dedicated drivers and another timing pass brought it to −0.018 ns. Removing 42 internal repeaters on single-load chains brought it to +0.177 ns. A fresh database read reproduced the [setup](load-trial-setup.rpt) and [hold](load-trial-hold.rpt) estimates. It found zero electrical, placement and global antenna violations. Utilization rose from 65.91% to 69.96%. This candidate needs its own extracted measurements.
+The [experimental placement](load-trial.json) keeps the 16.666 ns target. Applying the measured load model to the original global design changed its worst setup estimate to −9.10 ns. Three wire repair passes and timing repair took that estimate to −0.39 ns with 13 SRAM input slew failures. Thirteen dedicated drivers and another timing pass brought it to −0.018 ns. Removing 42 internal repeaters on single-load chains brought it to +0.177 ns. A fresh database read reproduced the [setup](load-trial-setup.rpt) and [hold](load-trial-hold.rpt) estimates. It found zero electrical, placement and global antenna violations. Utilization rose from 65.91% to 69.96%. This experiment was retired before extracted sign-off.
 
 The calibrated candidate also passed 13 gate tests without delays. The five pin captures match RTL byte for byte, including 23,606 external output changes. Their hashes are recorded with the experimental placement.
 
 ## SRAM controls and boundary comparison
 
-Strict LVS failed for the filled first route. Both unmodified IHP SRAM macros also [failed in isolation](sram-controls.json) in the same delay cell. The schematic calls its 0.26 µm by 0.60 µm resistor lvsres. KLayout extracts a res_metal1 device of the same dimensions. The individual controls establish that a failure occurs without any Omega wiring. Other differences may remain.
+Strict LVS failed for the filled first route. Both unmodified IHP SRAM macros also [failed in isolation](sram-controls.json) in the same delay cell. The schematic calls its 0.26 µm by 0.60 µm resistor lvsres. KLayout extracts a res_metal1 device of the same dimensions. Both controls also report four reference-only circuits (CINVX2, CINVX8, FILLCAP4 and FILLCAP8) and skip the parent memory comparison. The controls establish that a failure occurs without any Omega wiring. Other differences may remain.
 
 The [boundary comparison](filled-boundary.txt) using the saved LVS database matched 53 circuits including the two abstract memory masters. It matched all 45 top-level terminals and the 109 and 191 named pins of the two memory types. It also matched 42,471 nets and 71,456 instances at the top of the simplified device netlists. These counts are specific to KLayout's LVS representation. The separate metal check counts named DEF nets. Swapping address bits 0 and 1 of IMEM0 in a copy of the reference made the comparison fail. The memory internals are excluded only in this diagnostic.

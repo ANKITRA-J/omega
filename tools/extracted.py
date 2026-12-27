@@ -97,6 +97,13 @@ def require_clean(run, rows):
         raise ValueError('No filler cells')
     if [r[2] for r in rows] != [name[4:] for name in CORNERS]:
         raise ValueError('Unexpected timing corners')
+    for corner in CORNERS:
+        # LibreLane 3.1.0's clock.rpt header assigns the propagated flag to
+        # is_virtual. The separate report queries OpenSTA directly.
+        if (sta/corner/'unpropagated.rpt').read_text().strip():
+            raise ValueError('Unpropagated clock in '+corner)
+        if state['metrics']['timing__unannotated_net_filtered__count__corner:'+corner] != 0:
+            raise ValueError('Missing routed parasitics in '+corner)
     if state['metrics']['route__drc_errors'] != 0 or any(
             antenna['antenna__violating__'+k] != 0 for k in ('nets', 'pins')):
         raise ValueError('Router or antenna violations')

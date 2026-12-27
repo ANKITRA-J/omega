@@ -38,6 +38,7 @@ def provenance(run, streams):
     if Path(state(render, 'in')['gds']).resolve(strict=True) != paths['gds']:
         raise ValueError('Render uses another GDS')
     paths['png'], = render.glob('*.png')
+    paths['info'] = (ROOT/'info.yaml').resolve(strict=True)
     paths.update({c: Path(timing['sdf'][c]).resolve(strict=True) for c in CORNERS})
     paths.update({'spef_'+c: Path(v).resolve(strict=True) for c, v in timing['spef'].items()})
     return paths, rows
@@ -79,9 +80,14 @@ def main():
     shutil.copytree(ROOT/'tt/precheck', tt/'precheck', ignore=shutil.ignore_patterns('reports'))
     (tt/'tech').symlink_to((ROOT/'tt/tech').resolve(strict=True), target_is_directory=True)
     (tt/'precheck/reports').mkdir()
-    for key, ext in [('gds', 'gds'), ('lef', 'lef'), ('pnl', 'v')]:
-        shutil.copyfile(paths[key], tt/(TOP+'.'+ext))
+    # Precheck searches for info.yaml starting in the layout directory.
+    inputs = {'info': tt/'info.yaml', 'gds': tt/(TOP+'.gds'),
+              'lef': tt/(TOP+'.lef'), 'pnl': tt/(TOP+'.v')}
+    for key, target in inputs.items():
+        shutil.copyfile(paths[key], target)
     execute('precheck', 'precheck.py', '--gds', tt/(TOP+'.gds'), '--tech', PDK, cwd=tt/'precheck')
+    if hashes(inputs) != {k: results['inputs_sha256'][k] for k in inputs}:
+        sys.exit('Staged precheck inputs differ from the signed checkpoint')
     report = tt/'precheck/reports/results.xml'
     cases = list(ET.parse(report).iter('testcase')) if report.exists() else []
     results['precheck_passed'] = [c.get('name') for c in cases if not any(
