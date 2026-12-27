@@ -1,0 +1,45 @@
+{
+  "period_ns": 16.666,
+  "phase": "Upstream configuration study before detailed routing",
+  "global_adjustment": 0.25,
+  "placement_density_target": 0.58,
+  "strategies": {
+    "DELAY 2": {
+      "synthesized_instances": 32974,
+      "synthesized_cell_area_um2": 489228.5412,
+      "post_cts_utilization": 0.674739,
+      "uniform_reserve_overflow": {
+        "Metal2": 17,
+        "Metal3": 1183,
+        "Metal4": 6
+      },
+      "all_three_corners_calibrated_at": [
+        "RepairDesignPostGPL",
+        "CTS",
+        "ResizerTimingPostCTS"
+      ]
+    },
+    "DELAY 4": {
+      "synthesized_instances": 46958,
+      "synthesized_cell_area_um2": 617877.7794,
+      "post_cts_utilization": 0.746923,
+      "uniform_reserve_overflow": {
+        "Metal2": 1066,
+        "Metal3": 17588,
+        "Metal4": 304
+      },
+      "all_three_corners_calibrated_at": [
+        "RepairDesignPostGPL",
+        "CTS",
+        "ResizerTimingPostCTS"
+      ]
+    }
+  },
+  "placement_replay_def_sha256": "9ad7330c753e3f981424bdac293cde123fc15f9216a5abd4f4dd3f8c3eb6c46f",
+  "routing_metal3_adjustment": 0.16,
+  "DELAY_2_post_grt_overflow": {
+    "Metal2": 0,
+    "Metal3": 0,
+    "Metal4": 0
+  }
+}
