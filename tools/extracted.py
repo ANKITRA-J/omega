@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 import re
 
@@ -31,7 +32,11 @@ def read_run(name, run):
         if not clock or float(clock[1]) != period or 'set_propagated_clock' not in sdc:
             raise ValueError('Check clock in '+str(folder))
         row = [metrics[k+'__corner:'+corner] for k in keys]
-        rows.append([name,period,corner[4:],round(row[0],6),round(row[1],6),*row[2:]])
+        if not all(math.isfinite(x) for x in row):
+            raise ValueError(f'Non-finite metric for {corner}: {row}')
+        # Never round a marginal failure into a passing zero.
+        slacks = [round(x, 6) or x for x in row[:2]]
+        rows.append([name, period, corner[4:], *slacks, *row[2:]])
     return rows
 
 
@@ -46,16 +51,33 @@ def require_clean(run, rows):
     """Reject incomplete, stale, or violating runs before starting layout sign-off."""
     sta = step(run, 'stapostpnr')
     fill = step(run, 'fillinsertion')
-    route = step(run, 'detailedrouting')
-    checks = [p for p in run.glob('*-openroad-checkantennas*') if route.name < p.name < fill.name]
+    rcx = step(run, 'rcx')
+    repair = step(run, 'repairantennaspostdrt')
+    checks = [p for p in run.glob('*-openroad-checkantennas*') if repair.name < p.name < fill.name]
     if len(checks) != 1:
         raise ValueError('No unique post-route antenna check in '+str(run))
+    def views(directory, which='out'):
+        return json.loads((directory/f'state_{which}.json').read_text())
+
+    # A resumed flow may have finished DetailedRouting in another run.
+    # Follow its recorded database instead of looking for a sibling step.
+    before = views(repair, 'in')
+    origin = Path(before['odb']).resolve(strict=True)
+    if not origin.parent.name.endswith('-openroad-detailedrouting') or (
+            Path(views(origin.parent)['odb']).resolve(strict=True) != origin):
+        raise ValueError('Antenna repair lacks a completed detailed route')
+    repaired = Path(views(repair)['odb']).resolve(strict=True)
+    if any(Path(views(p, 'in')['odb']).resolve(strict=True) != repaired for p in (checks[0], fill)):
+        raise ValueError('Antenna check and fill must use the same repaired route')
     antenna = json.loads((checks[0]/'or_metrics_out.json').read_text())
-    state = json.loads((sta/'state_out.json').read_text())
-    filled = json.loads((fill/'state_out.json').read_text())
+    state, filled = views(sta), views(fill)
+    rcx_input, sta_input = views(rcx, 'in'), views(sta, 'in')
+    if views(rcx)['spef'] != sta_input['spef'] or sta_input['spef'] != state['spef']:
+        raise ValueError('Timing and extraction use different SPEF files')
     for key in ('odb', 'nl', 'pnl', 'def'):
         view = Path(state[key]).resolve(strict=True)
-        if view.parent != fill.resolve() or view != Path(filled[key]).resolve(strict=True):
+        if view.parent != fill.resolve() or any(view != Path(s[key]).resolve(strict=True)
+                                               for s in (filled, rcx_input, sta_input)):
             raise ValueError('Post-route timing is not based on the filled '+key)
     if not state['metrics']['design__instance__count__class:fill_cell']:
         raise ValueError('No filler cells')
@@ -64,7 +86,7 @@ def require_clean(run, rows):
     if state['metrics']['route__drc_errors'] != 0 or any(
             antenna['antenna__violating__'+k] != 0 for k in ('nets', 'pins')):
         raise ValueError('Router or antenna violations')
-    if len(rows) != 3 or any(r[1] > 16.666 or r[3] < 0 or r[4] < 0 or any(r[5:]) for r in rows):
+    if len(rows) != 3 or any(not 0 < r[1] <= 16.666 or r[3] < 0 or r[4] < 0 or any(r[5:]) for r in rows):
         raise ValueError('Clock, timing, or electrical requirements failed in '+str(run))
 
 

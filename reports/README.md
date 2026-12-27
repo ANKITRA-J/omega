@@ -39,7 +39,17 @@ The separate [XC7 synthesis](xc7.rpt) maps the core without the fixture to five 
 
 ## Current 60 MHz build
 
-The active Classic flow applies the calibrated RC model before placement repair, CTS and timing repair. The previous late optimization steps were retired. The required timing result is nonnegative extracted setup and hold slack in all three corners, with zero setup, hold, slew, capacitance, fanout, routing and antenna violations at 16.666 ns. The first-route and load-trial results below are historical. They do not establish that the current configuration meets this target.
+The active Classic flow applies the calibrated RC model before placement repair, CTS and timing repair. The previous late optimization steps were retired. The required timing result is nonnegative extracted setup and hold slack in all three corners, with zero setup, hold, slew, capacitance, fanout, routing and antenna violations at 16.666 ns. The [placement comparison](placement.json) records two synthesis strategies on the unchanged four-engine RTL. DELAY 4 needed 617,878 µm² of standard cells. It had 3,075 units of overflow even with the horizontal Metal3 reserve reduced to 10%. DELAY 2 used 489,229 µm². A uniform 25% reserve left 1,206 units of overflow. Keeping the placement at that reserve and allowing 16% reserve on Metal3 during routing cleared the overflow. Both hold margins are 0.06 ns.
+
+The DELAY 2 route before **post-route** antenna repair reached zero router markers at iteration 14. Its gate netlist has the same SHA-256 as the 13-test global gate replay. All five traces agree with RTL. The [extracted table](extracted.csv) records this stage as `delay2-before-diodes`. Its 187 global-route diodes already contribute load. The subsequent repair identified another 82 antenna violations requiring 104 diodes on its first pass.
+
+| Pre-repair corner | Setup slack (ns) | Hold slack (ns) | Setup / hold failures | Slew | Fanout | Capacitance |
+|---|---:|---:|---:|---:|---:|---:|
+| Slow | +0.774209 | +0.436048 | 0 / 0 | 3 | 21 | 3 |
+| Typical | +5.682001 | +0.174531 | 0 / 0 | 1 | 21 | 3 |
+| Fast | +8.320909 | +0.012780 | 0 / 0 | 1 | 21 | 4 |
+
+All 21 overloaded nets would have at most eight sinks before counting the physical diode pins. These loads are included in the failure counts. The pre-repair route lacks final fill and fails electrical checks. The first-route and load-trial figures below describe the older build.
 
 ## First-route ASIC results
 

@@ -2,3 +2,6 @@ stage,period_ns,corner,setup_ns,hold_ns,bad_setup,bad_hold,slew,fanout,cap
 first-route,16.666,slow_1p08V_125C,-7.405454,0.661282,2732,0,293,0,66
 first-route,16.666,typ_1p20V_25C,1.512364,0.319623,0,0,34,0,66
 first-route,16.666,fast_1p32V_m40C,6.613783,0.12748,0,0,5,0,67
+delay2-before-diodes,16.666,slow_1p08V_125C,0.774209,0.436048,0,0,3,21,3
+delay2-before-diodes,16.666,typ_1p20V_25C,5.682001,0.174531,0,0,1,21,3
+delay2-before-diodes,16.666,fast_1p32V_m40C,8.320909,0.01278,0,0,1,21,4

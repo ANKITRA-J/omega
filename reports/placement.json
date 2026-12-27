@@ -1,6 +1,6 @@
 {
   "period_ns": 16.666,
-  "phase": "Upstream configuration study before detailed routing",
+  "phase": "Placement, global and detailed routing before post-DRT diode insertion",
   "global_adjustment": 0.25,
   "placement_density_target": 0.58,
   "strategies": {
@@ -16,7 +16,8 @@
       "all_three_corners_calibrated_at": [
         "RepairDesignPostGPL",
         "CTS",
-        "ResizerTimingPostCTS"
+        "ResizerTimingPostCTS",
+        "ResizerTimingPostGRT"
       ]
     },
     "DELAY 4": {
@@ -32,7 +33,12 @@
         "RepairDesignPostGPL",
         "CTS",
         "ResizerTimingPostCTS"
-      ]
+      ],
+      "metal3_reserve_10pct_overflow": {
+        "Metal2": 113,
+        "Metal3": 2938,
+        "Metal4": 24
+      }
     }
   },
   "placement_replay_def_sha256": "9ad7330c753e3f981424bdac293cde123fc15f9216a5abd4f4dd3f8c3eb6c46f",
@@ -41,5 +47,79 @@
     "Metal2": 0,
     "Metal3": 0,
     "Metal4": 0
+  },
+  "DELAY_2_post_grt_functional": {
+    "netlist_sha256": "15f33b2c5c8666e1122390d677a68873718f34ab85158f437ec04a3791cf1d95",
+    "tests_passed": [
+      "boot",
+      "bridge",
+      "veto",
+      "uart",
+      "spi_modes",
+      "adaptive_spi",
+      "i2c",
+      "protections",
+      "codec",
+      "presence",
+      "live_fault",
+      "boundaries",
+      "burst"
+    ],
+    "identical_rtl_and_gate_traces": {
+      "ports": {
+        "lines": 23606,
+        "sha256": "0d5f92758ab663454aea8b6c66d518e15bdb8555a7adaddd3ddf4a5eb9cd21eb"
+      },
+      "audit": {
+        "lines": 15557,
+        "sha256": "93c17d20a01ec73b94e67168e35725c5a064d3841006023f3ace070e32d97197"
+      },
+      "bridge": {
+        "lines": 73,
+        "sha256": "06049a33fea1597be4d203ac9fb15834e1d9ccc901e76c032bb3e58ec3b550df"
+      },
+      "adaptive": {
+        "lines": 8,
+        "sha256": "a6a1de4f8ad87b3ed4ea1f5ab632619b004e568c9a69d0b3a3bcfa1ed41849d9"
+      },
+      "burst": {
+        "lines": 3,
+        "sha256": "b18054b23a7ab049a2ae59fbf94df6f3e6639d069dea7e866e7b4cd516b8387d"
+      }
+    }
+  },
+  "DELAY_2_before_post_drt_antenna_repair": {
+    "extracted_csv_stage": "delay2-before-diodes",
+    "routing_markers_by_iteration": [
+      43904,
+      27274,
+      25685,
+      3669,
+      841,
+      320,
+      171,
+      134,
+      111,
+      106,
+      58,
+      49,
+      47,
+      8,
+      0
+    ],
+    "router_final": 0,
+    "wire_length_um": 2619731,
+    "vias": 328066,
+    "inputs_sha256": {
+      "odb": "5d3f8453506f10e41bfa8f209cd4d1882827181d1882cbf90cbc0792ee8bc208",
+      "def": "2102c41df80523a7fb34b06e55cebe3ea81552a4c35fb479736338af575a9af1",
+      "nl": "15f33b2c5c8666e1122390d677a68873718f34ab85158f437ec04a3791cf1d95",
+      "pnl": "9b5990f09af55d7bfe6ed5e533907bbba7a47a7455efc9e0949cc4b74421a941",
+      "sdc": "a94b315d8f87e673f0694d03aa2d7382b59145b237a753ad678841903aee522a",
+      "spef": "7e5b685bbf7ad9f848a630334b04d93e3ecf67aee81ce6389dbf958e24223df5",
+      "nom_fast_1p32V_m40C": "477420186c43f5246d21f2aa842a4e8f8c830a3597b34a277509d961b8c4ef5b",
+      "nom_slow_1p08V_125C": "79ec73cddbc3e180f6372b9e7b3ba2b4cc5bd72066285ad8c51c61cec8c66b9f",
+      "nom_typ_1p20V_25C": "256a0f2b6e2baae05655dcff9d0cc72ee3634c6466310738028e699ad2291429"
+    }
   }
 }
