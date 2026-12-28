@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480">
+  <title>UART to SPI  /  Observed rate boundary</title>
+  <desc>Requested rate in Mbaud    ·    17 sweep cases    ·    FT2232H UART    ·    60 MHz</desc>
+  <rect x="0" y="0" width="1080" height="480" fill="#ffffff" />
+  <rect x="0" y="0" width="8" height="480" fill="#006f62" />
+  <text x="32" y="43" fill="#142d45" font-size="31" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">UART to SPI  /  Observed rate boundary</text>
+  <text x="32" y="78" fill="#435e72" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Requested rate in Mbaud    ·    17 sweep cases    ·    FT2232H UART    ·    60 MHz</text>
+  <line x1="32" y1="98" x2="1048" y2="98" stroke="#c8d6df" stroke-width="1.5" />
+  <line x1="32" y1="423" x2="1048" y2="423" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="32" y="171" fill="#142d45" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Full sweep</text>
+  <line x1="199" y1="163" x2="1019" y2="163" stroke="#c8d6df" stroke-width="1.5" />
+  <line x1="199.0" y1="173" x2="199.0" y2="181" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="199.0" y="204" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">0</text>
+  <line x1="404.0" y1="173" x2="404.0" y2="181" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="404.0" y="204" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">0.5</text>
+  <line x1="609.0" y1="173" x2="609.0" y2="181" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="609.0" y="204" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1</text>
+  <line x1="814.0" y1="173" x2="814.0" y2="181" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="814.0" y="204" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1.5</text>
+  <line x1="1019.0" y1="173" x2="1019.0" y2="181" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="1019.0" y="204" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">2</text>
+  <line x1="711.5" y1="132" x2="711.5" y2="175" stroke="#235ab0" stroke-width="2" />
+  <text x="711.5" y="124" fill="#235ab0" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1.25 bound</text>
+  <circle cx="222.616" cy="163" r="5" fill="#006f62" />
+  <circle cx="246.232" cy="163" r="5" fill="#006f62" />
+  <circle cx="293.464" cy="163" r="5" fill="#006f62" />
+  <circle cx="387.928" cy="163" r="5" fill="#006f62" />
+  <circle cx="576.856" cy="163" r="5" fill="#006f62" />
+  <circle cx="609.0" cy="163" r="5" fill="#006f62" />
+  <circle cx="650.0" cy="163" r="5" fill="#006f62" />
+  <circle cx="671.32" cy="163" r="5" fill="#006f62" />
+  <circle cx="691.0" cy="163" r="5" fill="#006f62" />
+  <circle cx="701.25" cy="163" r="5" fill="#006f62" />
+  <circle cx="707.4" cy="163" r="5" fill="#006f62" />
+  <circle cx="711.5" cy="163" r="5" fill="#006f62" />
+  <circle cx="715.6" cy="163" r="5" fill="#006f62" />
+  <line x1="715.75" y1="157" x2="727.75" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="727.75" y1="157" x2="715.75" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="726.0" y1="157" x2="738.0" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="738.0" y1="157" x2="726.0" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="808.0" y1="157" x2="820.0" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="820.0" y1="157" x2="808.0" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="1013.0" y1="157" x2="1025.0" y2="169" stroke="#ae412a" stroke-width="3" />
+  <line x1="1025.0" y1="157" x2="1013.0" y2="169" stroke="#ae412a" stroke-width="3" />
+  <text x="32" y="316" fill="#142d45" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Near limit</text>
+  <line x1="199" y1="308" x2="1019" y2="308" stroke="#c8d6df" stroke-width="1.5" />
+  <line x1="267.333" y1="318" x2="267.333" y2="326" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="267.333" y="349" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1.2</text>
+  <line x1="438.167" y1="318" x2="438.167" y2="326" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="438.167" y="349" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1.225</text>
+  <line x1="609.0" y1="318" x2="609.0" y2="326" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="609.0" y="349" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1.25</text>
+  <line x1="779.833" y1="318" x2="779.833" y2="326" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="779.833" y="349" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1.275</text>
+  <line x1="950.667" y1="318" x2="950.667" y2="326" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="950.667" y="349" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">1.3</text>
+  <line x1="609.0" y1="277" x2="609.0" y2="320" stroke="#235ab0" stroke-width="2" />
+  <text x="609.0" y="269" fill="#235ab0" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1.25 bound</text>
+  <circle cx="267.333" cy="308" r="8" fill="#006f62" />
+  <circle cx="438.167" cy="308" r="8" fill="#006f62" />
+  <circle cx="540.667" cy="308" r="8" fill="#006f62" />
+  <circle cx="609.0" cy="308" r="8" fill="#006f62" />
+  <circle cx="677.333" cy="308" r="8" fill="#006f62" />
+  <line x1="773.833" y1="302" x2="785.833" y2="314" stroke="#ae412a" stroke-width="3" />
+  <line x1="785.833" y1="302" x2="773.833" y2="314" stroke="#ae412a" stroke-width="3" />
+  <line x1="944.667" y1="302" x2="956.667" y2="314" stroke="#ae412a" stroke-width="3" />
+  <line x1="956.667" y1="302" x2="944.667" y2="314" stroke="#ae412a" stroke-width="3" />
+  <text x="32" y="397" fill="#006f62" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Circles   /   accepted through 1.260</text>
+  <text x="1032" y="397" fill="#ae412a" font-size="21" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Crosses   /   rejected from 1.275</text>
+  <text x="32" y="458" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">60 MHz / 48 clocks = 1.25 Mbaud. Divisor rounding may shift the wire rate. No scope trace was recorded.</text>
+</svg>

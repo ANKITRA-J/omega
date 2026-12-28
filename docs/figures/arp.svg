@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480">
+  <title>Ethernet  /  Request and response byte map</title>
+  <desc>10 Mb/s    ·    72 bytes with preamble and FCS    ·    FPGA wire peer    ·    netA_valid_0</desc>
+  <rect x="0" y="0" width="1080" height="480" fill="#ffffff" />
+  <rect x="0" y="0" width="8" height="480" fill="#006f62" />
+  <text x="32" y="43" fill="#142d45" font-size="31" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Ethernet  /  Request and response byte map</text>
+  <text x="32" y="78" fill="#435e72" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">10 Mb/s    ·    72 bytes with preamble and FCS    ·    FPGA wire peer    ·    netA_valid_0</text>
+  <line x1="32" y1="98" x2="1048" y2="98" stroke="#c8d6df" stroke-width="1.5" />
+  <line x1="32" y1="423" x2="1048" y2="423" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="32" y="133" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Byte range</text>
+  <text x="200" y="133" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Field</text>
+  <text x="490" y="133" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Request</text>
+  <text x="774" y="133" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Reply</text>
+  <text x="32" y="161.0" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">00–07</text>
+  <text x="200" y="161.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Preamble + SFD</text>
+  <text x="490" y="161.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">55555555555555d5</text>
+  <text x="774" y="161.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">55555555555555d5</text>
+  <rect x="28" y="167.5" width="1014" height="24" fill="#dff3ed" />
+  <text x="32" y="185.5" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">08–13</text>
+  <text x="200" y="185.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Destination MAC</text>
+  <text x="490" y="185.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">ffffffffffff</text>
+  <text x="774" y="185.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">021122334455</text>
+  <text x="32" y="210.0" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">14–19</text>
+  <text x="200" y="210.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Source MAC</text>
+  <text x="490" y="210.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">021122334455</text>
+  <text x="774" y="210.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">020000000001</text>
+  <text x="32" y="234.5" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">20–27</text>
+  <text x="200" y="234.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Type and format</text>
+  <text x="490" y="234.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">0806000108000604</text>
+  <text x="774" y="234.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">0806000108000604</text>
+  <text x="32" y="259.0" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">28–29</text>
+  <text x="200" y="259.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">ARP opcode</text>
+  <text x="490" y="259.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">0001</text>
+  <text x="774" y="259.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">0002</text>
+  <rect x="28" y="265.5" width="1014" height="24" fill="#dff3ed" />
+  <text x="32" y="283.5" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">30–35</text>
+  <text x="200" y="283.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Sender MAC</text>
+  <text x="490" y="283.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">021122334455</text>
+  <text x="774" y="283.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">020000000001</text>
+  <rect x="28" y="290.0" width="1014" height="24" fill="#dff3ed" />
+  <text x="32" y="308.0" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">36–39</text>
+  <text x="200" y="308.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Sender IPv4</text>
+  <text x="490" y="308.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">192.0.2.165</text>
+  <text x="774" y="308.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">192.0.2.1</text>
+  <rect x="28" y="314.5" width="1014" height="24" fill="#dff3ed" />
+  <text x="32" y="332.5" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">40–45</text>
+  <text x="200" y="332.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Target MAC</text>
+  <text x="490" y="332.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">000000000000</text>
+  <text x="774" y="332.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">021122334455</text>
+  <rect x="28" y="339.0" width="1014" height="24" fill="#dff3ed" />
+  <text x="32" y="357.0" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">46–49</text>
+  <text x="200" y="357.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Target IPv4</text>
+  <text x="490" y="357.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">192.0.2.1</text>
+  <text x="774" y="357.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">192.0.2.165</text>
+  <text x="32" y="381.5" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">50–67</text>
+  <text x="200" y="381.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Padding</text>
+  <text x="490" y="381.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">18 bytes</text>
+  <text x="774" y="381.5" fill="#142d45" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">18 zero bytes</text>
+  <rect x="28" y="388.0" width="1014" height="24" fill="#e5eefb" />
+  <text x="32" y="406.0" fill="#435e72" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">68–71</text>
+  <text x="200" y="406.0" fill="#142d45" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">CRC-32 / FCS</text>
+  <text x="490" y="406.0" fill="#235ab0" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">62dcb4a9</text>
+  <text x="774" y="406.0" fill="#235ab0" font-size="19" text-anchor="start" font-family="Courier, monospace" font-weight="normal">2add0d0a</text>
+  <text x="32" y="458" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Offsets start at the first preamble byte. FCS covers bytes 8–67 and is shown in transmitted octet order.</text>
+</svg>

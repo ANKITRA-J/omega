@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480">
+  <title>Concurrent veto  /  Six rates, one interrupt count</title>
+  <desc>Clean, veto and recovery at each rate    ·    I2C-active counter    ·    60 MHz</desc>
+  <rect x="0" y="0" width="1080" height="480" fill="#ffffff" />
+  <rect x="0" y="0" width="8" height="480" fill="#006f62" />
+  <text x="32" y="43" fill="#142d45" font-size="31" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Concurrent veto  /  Six rates, one interrupt count</text>
+  <text x="32" y="78" fill="#435e72" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Clean, veto and recovery at each rate    ·    I2C-active counter    ·    60 MHz</text>
+  <line x1="32" y1="98" x2="1048" y2="98" stroke="#c8d6df" stroke-width="1.5" />
+  <line x1="32" y1="423" x2="1048" y2="423" stroke="#c8d6df" stroke-width="1.5" />
+  <text x="32" y="138" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">UART baud</text>
+  <text x="249" y="138" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">START</text>
+  <text x="611" y="138" fill="#ae412a" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">IRQ</text>
+  <text x="702" y="138" fill="#435e72" font-size="18" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">At IRQ</text>
+  <text x="940" y="138" fill="#435e72" font-size="18" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">P7 violation</text>
+  <text x="32" y="176" fill="#142d45" font-size="21" text-anchor="start" font-family="Courier, monospace" font-weight="normal">57,600</text>
+  <line x1="249" y1="170" x2="611.0" y2="170" stroke="#006f62" stroke-width="3" />
+  <circle cx="249" cy="170" r="5" fill="#006f62" />
+  <line x1="611.0" y1="158" x2="611.0" y2="182" stroke="#ae412a" stroke-width="4" />
+  <text x="625.0" y="176" fill="#ae412a" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">82</text>
+  <text x="702" y="176" fill="#142d45" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">I2C + SPI</text>
+  <text x="940" y="176" fill="#006f62" font-size="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">blocked</text>
+  <text x="32" y="212" fill="#142d45" font-size="21" text-anchor="start" font-family="Courier, monospace" font-weight="normal">115,200</text>
+  <line x1="249" y1="206" x2="611.0" y2="206" stroke="#006f62" stroke-width="3" />
+  <circle cx="249" cy="206" r="5" fill="#006f62" />
+  <line x1="611.0" y1="194" x2="611.0" y2="218" stroke="#ae412a" stroke-width="4" />
+  <text x="625.0" y="212" fill="#ae412a" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">82</text>
+  <text x="702" y="212" fill="#142d45" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">I2C + SPI</text>
+  <text x="940" y="212" fill="#006f62" font-size="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">blocked</text>
+  <text x="32" y="248" fill="#142d45" font-size="21" text-anchor="start" font-family="Courier, monospace" font-weight="normal">230,400</text>
+  <line x1="249" y1="242" x2="611.0" y2="242" stroke="#006f62" stroke-width="3" />
+  <circle cx="249" cy="242" r="5" fill="#006f62" />
+  <line x1="611.0" y1="230" x2="611.0" y2="254" stroke="#ae412a" stroke-width="4" />
+  <text x="625.0" y="248" fill="#ae412a" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">82</text>
+  <text x="702" y="248" fill="#142d45" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">I2C + SPI</text>
+  <text x="940" y="248" fill="#006f62" font-size="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">blocked</text>
+  <text x="32" y="284" fill="#142d45" font-size="21" text-anchor="start" font-family="Courier, monospace" font-weight="normal">460,800</text>
+  <line x1="249" y1="278" x2="611.0" y2="278" stroke="#006f62" stroke-width="3" />
+  <circle cx="249" cy="278" r="5" fill="#006f62" />
+  <line x1="611.0" y1="266" x2="611.0" y2="290" stroke="#ae412a" stroke-width="4" />
+  <text x="625.0" y="284" fill="#ae412a" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">82</text>
+  <text x="702" y="284" fill="#142d45" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">I2C + SPI</text>
+  <text x="940" y="284" fill="#006f62" font-size="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">blocked</text>
+  <text x="32" y="320" fill="#142d45" font-size="21" text-anchor="start" font-family="Courier, monospace" font-weight="normal">921,600</text>
+  <line x1="249" y1="314" x2="611.0" y2="314" stroke="#006f62" stroke-width="3" />
+  <circle cx="249" cy="314" r="5" fill="#006f62" />
+  <line x1="611.0" y1="302" x2="611.0" y2="326" stroke="#ae412a" stroke-width="4" />
+  <text x="625.0" y="320" fill="#ae412a" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">82</text>
+  <text x="702" y="320" fill="#142d45" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">I2C + SPI</text>
+  <text x="940" y="320" fill="#006f62" font-size="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">blocked</text>
+  <text x="32" y="356" fill="#142d45" font-size="21" text-anchor="start" font-family="Courier, monospace" font-weight="normal">1,000,000</text>
+  <line x1="249" y1="350" x2="611.0" y2="350" stroke="#006f62" stroke-width="3" />
+  <circle cx="249" cy="350" r="5" fill="#006f62" />
+  <line x1="611.0" y1="338" x2="611.0" y2="362" stroke="#ae412a" stroke-width="4" />
+  <text x="625.0" y="356" fill="#ae412a" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">82</text>
+  <text x="702" y="356" fill="#142d45" font-size="20" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">I2C + SPI</text>
+  <text x="940" y="356" fill="#006f62" font-size="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">blocked</text>
+  <text x="32" y="401" fill="#142d45" font-size="21" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">E3  /  PC 6     ·     Cause 2     ·     Trace 0x2c180613     ·     Maximum SCL gap 303 clocks</text>
+  <text x="32" y="458" fill="#435e72" font-size="19" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Each line spans the recorded count to IRQ. SPI overlap is a flag. The fault request time was not logged.</text>
+</svg>

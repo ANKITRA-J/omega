@@ -34,6 +34,8 @@ The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapp
 
 ### 60 MHz on pi3
 
+[Five figures from the recorded transactions](docs/figures/) include the CAN copper return, USB line states, ARP fields, UART rate sweep and interrupt counts.
+
 The [60 MHz archive](reports/board_60mhz/) records five experiments using the same frozen core with different test wrappers. Each row counts test cases. The sixth build, `arty_bus`, has timing evidence only because JD was unconnected.
 
 | Workload | Expected outcomes | What crossed the board boundary |
