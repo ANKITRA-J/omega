@@ -4,7 +4,7 @@ Omega is a programmable I/O processor for peripherals whose timing is learned fr
 
 The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On an Arty A7-35T, the archived experiments recorded **182/182 expected outcomes at 60 MHz**, [137/137 at 36 MHz](reports/board_links/) and [1,309 valid bursts plus 27 expected rejections at 25 MHz](reports/board/). These totals include tests of deliberate faults. [Physical paths and simulated peers](#hardware-experiments) differ by experiment. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
 
-[Technical paper (19 pages)](paper/Omega.pdf) · [Rebuild](paper/) · [Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
+[Technical paper (19 pages)](paper/Omega.pdf) · [Rebuild](paper/) · [Four-minute demo script](docs/video_script.md) · [Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
 
 ![Simulated UART, I²C, SPI and P7 output enable around the guard interrupt](reports/competition/concurrent.svg)
 
@@ -148,12 +148,17 @@ shasum -a 256 -c reports/blind30/evidence.sha256
 python3 verification/bench/audit_results.py
 python3 verification/priority3/results.py
 python3 verification/board_audit.py
+python3 docs/figures/pi3.py --check
+shasum -a 256 -c reports/extensions/evidence.sha256
 ```
 
 To test the new links, replay the two Blind-30 checks and audit the checkers, use Icarus Verilog with vvp, Verilator 5.054 or newer, a C++20 compiler and KLayout 0.30.14 in the active Python environment. Run with assertions enabled. The simulator build writes to the ignored build directory.
 
 ```sh
+python3 verification/board_links_audit.py
 sh verification/bench/build.sh
+python3 verification/bench/extra_links_check.py
+python3 verification/bench/extra_concurrent.py
 python3 verification/bench/links.py
 python3 verification/bench/bus.py
 python3 verification/blind30/replay_raw.py
@@ -161,4 +166,4 @@ python3 verification/blind30/spec_audit.py
 python3 verification/meta_check.py
 ```
 
-The [reproduction guide](docs/competition.md) covers the demonstration, negative controls and extended verification commands. See the [board guide](docs/arty.md), [physical build](docs/build.md), [firmware interface](docs/info.md) and [development disclosure](AI_USE.md). Large physical databases and FPGA bitstreams remain local.
+The [clean checkout results](reports/release-check.md) separate the original measurement logs from the simulations run here. The [reproduction guide](docs/competition.md) covers the demonstration, negative controls and extended verification commands. See the [board guide](docs/arty.md), [physical build](docs/build.md), [firmware interface](docs/info.md) and [development disclosure](AI_USE.md). Large physical databases and FPGA bitstreams remain local.
