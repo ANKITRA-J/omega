@@ -1,6 +1,6 @@
 ## How it works
 
-Interval Omega runs four independent 16-bit instruction streams. Each engine has 256 words of SRAM. The four queues carry bytes, timing intervals and flags. A 512-word circular trace buffer can freeze on a fault. Pin checks enforce ownership, open-drain drive restrictions and optional timing limits. Only the eight bidirectional pads can release an external wire.
+Omega runs four independent 16-bit instruction streams. Each engine has 256 words of SRAM. The four queues carry bytes, timing intervals and flags. A 512-word circular trace buffer can freeze on a fault. Pin checks enforce ownership, open-drain drive restrictions and optional timing limits. Only the eight bidirectional pads can release an external wire.
 
 ## How to test
 
@@ -19,3 +19,9 @@ For an eight-byte transfer, run `python3 tools/demo.py burst` and load the print
 ## External hardware
 
 Use a clock source and SPI host for the loader. A digital logic analyzer can observe the protocol pins. Open-drain experiments need external pull-ups. Disconnect devices that could drive a pin before changing ownership. The simulation tests run without external hardware.
+
+## Validation scope
+
+The 60 MHz result is extracted ASIC timing. The [Arty experiments](arty.md) used a 25 MHz FPGA core. The Pi supplied physical host SPI and UART traffic. A separate wrapper ran the concurrent I²C and SPI peers inside the FPGA. The board link prepends a wake byte to the training byte described above. See the [hardware records](../reports/board/README.md) for 1,309 valid bursts, 27 expected rejections and 12 concurrent cases.
+
+The separate [Blind-30 simulation](../reports/blind30/README.md) used synthetic tasks. The original sealed score was 15/30. The post-disclosure public-contract audit passed 30/30 on unchanged firmware and rejected 39 broken controls.

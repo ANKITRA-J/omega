@@ -42,18 +42,6 @@ Yosys wrapper synthesis reported `7,337` est. LCs (vs `6,501` est. LCs core-only
 
 ## Important warnings & non-claims
 
-- **Do not upload `build/arty_a7/hardware.bit` to `ps1.fpgas.online` yet.** Arty A7's physical `E3` oscillator is **100 MHz**, whereas this apples-to-apples probe constrained `E3` directly at `25 MHz` with no clock divider or MMCM.
+- **Do not program `build/arty_a7/hardware.bit`.** The board oscillator at E3 runs at 100 MHz. This probe assumed 25 MHz without a clock divider.
 - `nextpnr-xilinx` printed: `clock-tree: no clock delays measured for xc7a50t, global clocks keep their routed delay`.
-- This image is still an **internal digital loopback** fixture; no physical Arty A7 run has occurred.
-
-## Historical follow-up steps
-
-1. **Real `fpga/arty_a7` hardware target (`ps1.fpgas.online`):**
-   - Add a `100 MHz -> 25 MHz` clock generator (`MMCME2_BASE` or `/4` divider; `xc7pll` is available in `openxc7`) with proper `create_clock -period 10.000` on `E3`.
-   - Expose real protocol/host pins on Pmod `JA`/`JB`/`JC` (the `ps1.fpgas.online` Arty A7 boards attach to a Raspberry Pi 3B via a Digilent Pmod HAT: `JA->JA`, `JB->JB`, `JC->JC`; documented examples map `JA-1` -> Pi GPIO 24 / `SPI0_CE0`, `JA-2` -> Pi GPIO 19 / `SPI0_MOSI`, and serial console `/dev/ttyUSB1` — confirm against the assigned board wiki before driving outputs).
-   - Build locally with `apio build` (using `board = arty-a7-35t`), then upload over SSH/SCP (`scp -P <port> top.bit pi@ps1.fpgas.online:Uploads` and `openFPGALoader -b arty Uploads/top.bit` on the Pi) to run real wire-level Pi <-> FPGA tests plus fault injection.
-2. **Close the remaining ASIC release items (see `BUGS.md`):**
-   - Detailed route -> extracted RC @ 60 MHz -> GDS -> `layout.png` -> Magic/KLayout DRC -> Netgen/direct-GDS LVS -> final antenna -> TT precheck (resolve the 96 `imem1`/`imem2` initial off-grid pin warnings and 49 `PSM-0043` VPWR overlap warnings / failed OpenROAD grid check).
-   - 3-corner SDF gate-level simulation against the routed netlist.
-   - Expand `formal/` (temporal `guard` rules, loader-to-pad safety, 4-engine isolation), grow mutations beyond 5, and add an independent ISA golden model (`verification/peer.cpp` is capture-only).
-   - Push to a public GitHub repo with green Actions CI, then add post-freeze protocol firmware without editing RTL.
+- This historical image was confined to an internal loopback build. The [later pi3 runs](../reports/board/README.md) used the PLL-based targets.

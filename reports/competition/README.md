@@ -1,6 +1,6 @@
 # Omega results on frozen silicon inputs
 
-[Reproduce the runs](../../docs/competition.md) · [Next work](../../HANDOFF.md) · [Physical evidence](../README.md) · [Log hashes](evidence.sha256)
+[Reproduce the runs](../../docs/competition.md) · [Board runs](../board/README.md) · [Open issues](../../BUGS.md) · [Physical evidence](../README.md) · [Log hashes](evidence.sha256)
 
 The tested RTL, ISA, configuration and archived sign-off report match `554737d`. The [freeze check](freeze.log) also read the filled layout and matched its full digest. The 60 MHz results come from the archived extraction. No new route, precheck or static timing run was needed for this firmware experiment. Device LVS and VPWR remain open.
 
@@ -14,19 +14,21 @@ E0 measures the UART training byte and receives C7. E1 addresses 0x52 and sends 
 
 [Eight matched pairs](concurrency.log) cover four UART periods and both address ACK and NACK. Every cycle of P0–P6 levels, drive and enables matched the corresponding benign run. The [CSV](concurrent.csv) stores changes and endpoints for the 97-clock ACK example. The [test](../../verification/bench/concurrency.py) compares the uncompressed samples. The image uses 24, 42, 12 and 6 words across the four 256-word memories. The boot image contains 91 frames before the optional initial abort.
 
+The [Arty wrapper](../board/veto_wrapper/arty_veto.v) recorded clean, veto and recovery at four requested rates. Its peer counter reads 82 on veto. The live firmware adds two instructions before the violation and reports `0x2c180613` at PC 6. The cycle numbers above refer to simulation.
+
 ## Evidence levels used here
 
 These local labels describe what was observed. They are per workload. A routed chip or an FPGA bitstream alone does not qualify a workload for a higher level.
 
 | Level | Required evidence | Current scope |
 |---|---|---|
-| E0 | Proposed behavior or untested role | Additional roles in the [plan](../../COMPETITION.md) |
+| E0 | Proposed behavior or untested role | Unverified extensions listed in [open issues](../../BUGS.md) |
 | E1 | A program assembles within the device limits | All burst lengths 1–256 |
 | E2 | Digital RTL output decoded externally | Finite schedules and symbol replay |
 | E3 | RTL reacts to varying inputs with a checked result | Adaptive bridges, interactive peers, input-driven monitors |
 | E4 | Checked propagation-delay gate replay on all three extracted corners | SPI mode 0 target below and the [original burst](../timed-final.txt) |
-| E5 | Recorded physical board loopback | No new board evidence |
-| E6 | Recorded exchange with a separate physical peer | Pending |
+| E5 | Recorded physical board loopback | [Concurrent veto](../board/pi3-concurrent-veto.jsonl) with same-FPGA I²C, SPI and P7 peers |
+| E6 | Recorded exchange with a separate physical peer | [Pi host SPI and UART link](../board/README.md). JD had no external receiver capture. |
 | E7 | Independent reproduction with retained external captures and inputs | Pending |
 
 ## What the 25 examples actually do
@@ -91,7 +93,7 @@ The proofs assume a synchronous two-state model and reset. Guard rules are stati
 | [Additional formal checks](formal.log) | Policy and codec base, induction and cover passed at depth 6 | Selected state transitions, masks, CRC updates, start and kill behavior. Covers establish reachability. |
 | [SPI delay replay](timed.log) | 8-frame pilot then 257 frames at 16.666 ns in RTL and each extracted corner. Every previous-byte value checked. | One mode 0 scenario per corner. Icarus propagates instrumented delays. Setup and hold remain [STA results](../extracted.csv). |
 | [Blind harness](challenge.log) | Five practice vectors passed. Three broken programs and a mismatched digest rejected. | Practice only. The later [Blind-30 archive](../blind30/README.md) retains the 15/30 sealed score and the separate 30/30 public-contract audit. |
-| [Hardware runner](host_check.log) | Four host-side unit tests passed | Simulated transport only. Zero physical transfers recorded here. |
+| [Hardware runner](host_check.log) | Four host-side unit tests passed | Mocked I/O in this test. The [pi3 runs](../board/README.md) have a separate manifest. |
 
 ## Log provenance
 

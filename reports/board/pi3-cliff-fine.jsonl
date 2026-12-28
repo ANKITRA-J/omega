@@ -1,0 +1,7 @@
+{"baud": 500000, "clk_per_bit_25mhz": 50.0, "ok": true, "status": "0x00000010", "src": "0x09eede06", "ret": "0x09eede06"}
+{"baud": 576000, "clk_per_bit_25mhz": 43.4, "ok": false, "status": "0x9bbd0050", "src": "0xffffffff", "ret": "0xffffffff"}
+{"baud": 600000, "clk_per_bit_25mhz": 41.67, "ok": false, "status": "0x9bbd0050", "src": "0xffffffff", "ret": "0xffffffff"}
+{"baud": 625000, "clk_per_bit_25mhz": 40.0, "ok": false, "status": "0x9bbd0050", "src": "0xffffffff", "ret": "0xffffffff"}
+{"baud": 650000, "clk_per_bit_25mhz": 38.46, "ok": false, "status": "0x9bbd0050", "src": "0xffffffff", "ret": "0xffffffff"}
+{"baud": 750000, "clk_per_bit_25mhz": 33.33, "ok": false, "status": "0x9bbd0050", "src": "0xffffffff", "ret": "0xffffffff"}
+{"baud": 921600, "clk_per_bit_25mhz": 27.13, "ok": false, "status": "0x9bbd0050", "src": "0xffffffff", "ret": "0xffffffff"}

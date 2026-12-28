@@ -1,92 +1,112 @@
-# Interval Ω
+# [Omega](https://github.com/ANKITRA-J/omega)
 
-A four-engine programmable I/O processor for an 8×4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine has its own instruction SRAM. A byte can travel to another engine together with the measured duration of a bit. The receiver can then use that duration to schedule its own edges.
+Omega is a programmable I/O processor for peripherals whose timing is learned from the wire. Four engines exchange data and timing measurements through queues. A hardware guard can block a program's illegal pin drive while other engines continue a transfer.
 
-**60 MHz extracted timing passed.** On the filled four-engine layout, all three corners have zero setup, hold, slew, capacitance and fanout violations at 16.666 ns. Slow setup has +1.207 ns margin and fast hold has +0.0169 ns. Detailed routing and antenna checks each ended at zero. The [filled layout](reports/final-layout.png) passed 10/10 Tiny Tapeout prechecks, metal connectivity, boundary LVS and [all three timed replays](reports/timed-final.txt). **Device-level LVS and the VPWR grid check still fail.**
+The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On a separate **25 MHz Arty A7-35T**, the [Pi host](reports/board/README.md) recorded **1,309/1,309 valid bursts**, **27/27 expected rejections** and **12/12 concurrent cases**. In each of four fault cases, the guard blocked a prohibited P7 drive while SPI and I²C were active. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
 
-Both Arty A7-35T variants and the ULX3S demo meet their respective 25 MHz FPGA constraints in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
+[Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
 
-## Watch a fault during concurrent traffic
+![Simulated UART, I²C, SPI and P7 output enable around the guard interrupt](reports/competition/concurrent.svg)
 
-With Python alone, run `python3 verification/bench/audit_results.py` to verify both manifests, decode the saved capture and recount the fault and mutation campaigns.
+**Figure 1.** In this [RTL capture](reports/competition/concurrent.csv), the guard releases P7 at sample 2197. The SPI clock and stretched I²C transaction continue. The [paired simulation](verification/bench/concurrency.py) compares P0–P6 levels, drive values and enables cycle by cycle against a benign run. The hardware experiment below uses a separate capture counter.
 
-Run `make competition` with [these tools](docs/competition.md). The chip learns a UART rate, forwards C7 to an I²C target that stretches the clock, and serves a separate SPI controller. At cycle **2197** the fourth program tries to drive an open-drain pin high. The guard releases P7 and records the offending instruction. The first three engines finish. Their pin levels and output enables match a benign execution cycle for cycle. The host reads the trace and issues abort to reset the workload.
+## Design
 
-![Captured SPI, I²C and guard signals at the veto](reports/competition/concurrent.svg)
+The [frozen design](docs/architecture.md) at `554737d` occupies an 8 × 4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine executes 16-bit instructions from its own 256-word SRAM. A receiver can measure a bit period and queue it with a byte. A second engine can then schedule output edges without a host interrupt. The guard enforces pin ownership, open-drain restrictions and configured timing limits. A 512-word circular trace records the engine, instruction address and cause of a fault.
 
-[Raw capture](reports/competition/concurrent.csv) · [Paired test](verification/bench/concurrency.py) · [25 applications and E0–E7 evidence](reports/competition/README.md) · [Competitor comparison](HANDOFF.md#how-to-compete-on-evidence) · [Plan](COMPETITION.md)
+The frozen Verilog top remains `tt_um_ankitraj_interval` to preserve the 60 MHz checkpoint. Simple Verilog identifiers exclude the hyphen in author `ANKITRA-J`.
 
-A separate UART to SPI test passed **10,000 paired fault trials** across five guard rules. The mode 0 SPI target passed **100,000 simulated transactions** and a [257-frame gate replay](reports/competition/timed.log) at each corner. The [burst generator](tools/stream.py) supports lengths 1–256. These results come from simulation.
+The [firmware](firmware/) includes four SPI modes, UART, an I²C write with clock stretching and pulse measurement. The [application matrix](reports/competition/README.md) distinguishes interactive responders, finite waveforms and replay. The [burst generator](tools/stream.py) selects lengths from 1 to 256 bytes at assembly time. Training measures the incoming period once per burst.
 
-**[Blind-30](reports/blind30/README.md)** tested 30 freshly authored synthetic tasks on the frozen ISA. The original sealed scorer passed **15/30 tasks (89/123 cases)**. After disclosure, a checker derived from the public briefs passed **30/30 (123/123)** on the same locked firmware and rejected **39/39** broken variants. The archive retains all original failures and explains timing assumptions, including the adaptive UART launch phase. This agent-run RTL experiment provides no external jury score or physical board evidence.
+## Hardware experiments
 
-### Filled layout at 60 MHz
+### Pi to Arty burst transfer
 
-| Extracted corner | Setup slack (ns) | Hold slack (ns) | Setup / hold / slew / cap / fanout violations |
-|---|---:|---:|---|
-| Slow | +1.206608 | +0.420016 | 0 / 0 / 0 / 0 / 0 |
-| Typical | +5.986198 | +0.172049 | 0 / 0 / 0 / 0 / 0 |
-| Fast | +8.527636 | +0.016895 | 0 / 0 / 0 / 0 / 0 |
+The host was a Raspberry Pi on `ps1.fpgas.online` node `pi3` connected to an Arty A7-35T (XC7A35T, IDCODE `0x362d093`). The [programming record](reports/board/README.md) reports 100% SRAM loading and DONE for the standalone and link images. Their [SHA-256 values](reports/competition/bitstreams.sha256) begin with `cb033346` and `fd00d3d0`. The 100 MHz oscillator drives a PLL supplying 25 MHz. The [board guide](docs/arty.md) documents the connections and build estimates.
 
-[Archived measurements and input hashes](reports/final-checks.json) · [SRAM controls](reports/sram-controls.json) · [Related IHP issue #239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) · [CMOS5L power stripe example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example)
+The host drove mode 0 SPI through JA1–4, arm and fault injection through JA7–8, and UART through A9 via `/dev/ttyUSB1`. With no `/dev/spidev*`, it generated SPI in userspace with gpiozero or lgpio. A wake byte and a training byte precede eight payload bytes. In the fault trial, the wrapper flips the sampled copy of return bit 19. A successful trial requires the corresponding CRC change. The host disarms and reloads for recovery.
 
-![Filled Omega layout](reports/final-layout.png)
+| Measurement | Observed result | Evidence |
+|---|---|---|
+| Valid transfers | 1,309/1,309 bursts, 10,472 payload bytes, zero recorded errors or retries | [Six-log inventory](reports/board/README.md) |
+| Out-of-range requests | 27/27 rejected, all with frozen status `0x9bbd0050` and E0–E3 codes 13, 11, 11, 9 | [Rate sweep](reports/board/pi3-rate-ceiling.jsonl) · [Fine sweep](reports/board/pi3-cliff-fine.jsonl) · [Extended run](reports/board/pi3-extended.jsonl) |
+| Boundary payloads and endurance | 72/72 pattern trials and 1,050/1,050 endurance bursts, included in the total | [Extended run](reports/board/pi3-extended.jsonl) |
+| Recovery | 115,200 baud passed after a 921,600 rejection and after trace wrap at 4,800 (`0x90`). Disarm, re-arm and final disarm probes passed. | [Runner](reports/board/scripts/pi3_extended.py) · [Probe records](reports/board/pi3-rate-ceiling.jsonl) |
 
-## Run the original fault demonstrations
+The [offline audit](verification/board_audit.py) recomputes 1,306 valid CRC pairs and checks 26 full rejection records. Two paired recovery entries retain status and live verdicts for three more valid transfers and one rejection. Their CRC pairs cannot be recomputed from the saved records.
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r test/requirements.txt
-make selftest
-python tools/test_run.py --filter live_fault
-python tools/demo.py audit
-```
+![Full requested baud sweep and expanded 500k to 550k transition region](reports/board/pi3-cliff.svg)
 
-On macOS, open `Omega-Status.command` to watch the latest local logs. It shows the last routing pass, provisional marker count and time since the latest message. When available, it also shows the PID holding the active log open. Closing the viewer leaves the build alone.
+**Figure 2.** Each point is a distinct requested UART rate. The fastest observed pass was **520,000** (48.08 clocks/bit). The lowest observed rejection was **525,000** (47.62 clocks/bit). The [E1 configuration](tools/demo.py) sets a minimum of 24 clocks per half-bit, giving 25 MHz / 48 = **520,833.33 baud**. The highest pass is 0.16% below that bound. The measurements bracket the transition. They do not establish a continuous pass band or measure the UART clock independently.
 
-The simulator needs Icarus Verilog. `make selftest` builds a host ROM from the firmware, loads the four engines and sends a UART training byte followed by eight contiguous bytes. E2 computes the CRC of the received data. E3 independently decodes the SPI pin samples and computes a second CRC. The fixture compares the replies over the host SPI link.
+### Concurrent operation and fault containment
 
-| Run | E2 source CRC | E3 readback CRC | Expected indication |
-|---|---|---|---|
-| Clean | D1F173D7 | D1F173D7 | Pass |
-| Flip return bit 19 | D1F173D7 | 67B0B9E0 | Mismatch |
-| Reset and replay | D1F173D7 | D1F173D7 | Pass |
+The separate [omega_arty_veto wrapper](reports/board/veto_wrapper/arty_veto.v) placed an I²C target, SPI controller and P7 monitor beside the frozen RTL on the same FPGA. The Pi supplied real host and UART traffic. The [archived run](reports/board/pi3-concurrent-veto.jsonl) identifies image `ac8539bf…`. Its [openXC7 estimate](reports/board/README.md) was 44.42 MHz for the 25 MHz target.
 
-The output stays `00 FF 55 AA 81 01 FD 73` in all three passes. The injected fault affects the copy sampled by E3. The testbench decodes all 64 outgoing bits separately. See [the FPGA demo](docs/fpga.md) for the board controls and expected LEDs.
+Clean, veto and recovery passed at each of 57,600, 115,200, 230,400 and 460,800 baud. The [host program](reports/board/veto_wrapper/pi3_veto_run.py) read a 128-bit peer capture for each case.
 
-### Run with an external host
+| Observation | All 12 cases | Four veto cases |
+|---|---|---|
+| SPI and I²C | SPI reply `0xa5c325`, I²C address byte `0xa4` and exact payload, both ACK samples low, one STOP | IRQ asserted during both transfers |
+| Stretch and pin protection | 230-clock stretch, maximum SCL gap 303 clocks, zero forbidden P7 drives observed | IRQ at count 82 of the wrapper's I²C-active counter |
+| Fault state | Clean and recovery status `0x00000094` | Status `0x20000054`, frozen trace `0x2c180613`, cause 2, engine 3, PC 6 |
 
-The [Arty A7-35T guide](docs/arty.md) covers two images with a 100 MHz input and a 25 MHz core. The standalone one uses buttons and LEDs. The external version loads the chip over SPI, receives a live payload from USB serial and sends it through four bidirectional Pmod pins. The host checks the CRCs before, during and after an injected error. The complete wire sequence has been exercised in simulation.
+The board firmware adds two timing instructions before the fault. The [RTL example](reports/competition/README.md) records PC 4. The FPGA records PC 6. The FPGA peer reports transaction fields and flags. Only the paired RTL simulation compares every cycle.
 
-### Containing an open-drain violation
+## ASIC timing and layout
 
-The second demonstration uses a different set of programs. The final command in the example prints the SPI words needed to load the same four programs. No board or external service is needed for simulation. On the development Mac the existing environment also works through `Verify-Interval.command`.
+[OpenSTA 3.1.0](reports/board/sta_derate_check/README.md) used the filled checkpoint with extracted parasitics, a 16.666 ns clock, early/late derates of 0.95/1.05 and **0.250 ns uncertainty for both setup and hold**. The comparison run changed only hold uncertainty to 0.100 ns. The baseline reproduced [the final extraction](reports/extracted.csv) to six decimal places.
 
-| Engine | Work performed during the test |
+| Corner | Setup at 0.250 ns (ns) | Hold at 0.250 ns (ns) | Hold at 0.100 ns (ns) | Max-slew warnings |
+|---|---:|---:|---:|---:|
+| Slow, 1.08 V, 125 °C | +1.206608 | +0.420016 | +0.570016 | 0 |
+| Typical, 1.20 V, 25 °C | +5.986198 | +0.172049 | +0.322049 | 0 |
+| Fast, 1.32 V, −40 °C | +8.527636 | +0.016895 | +0.166895 | 0 |
+
+The [baseline](reports/final-checks.json) has zero setup, hold, slew, capacitance and fanout violations at each corner. The smallest hold margin is **+0.016895 ns**. The **+0.167 ns** fast hold result applies only to the reduced-uncertainty comparison. The archived fast script printed both results before an unsupported trailing command failed in a separate experiment.
+
+![Filled four-engine layout with four instruction memories and one trace memory](reports/final-layout.png)
+
+**Figure 3.** [Filled GDS](reports/README.md#verification-of-the-filled-layout), SHA-256 `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`. Detailed routing finished with zero DRC markers and zero antenna violations. The [Tiny Tapeout precheck](reports/final-precheck.xml) passed 10/10. The [metal audit](reports/final-metal.txt) found 45,078 distinct clusters for 45,078 DEF nets with zero unresolved points, split nets or shared clusters. [Boundary LVS](reports/final-boundary.txt) matched with SRAM interiors excluded.
+
+## Verification
+
+| Experiment | Outcome and scope |
 |---|---|
-| E0 | Measures a 0x55 training byte on P4, samples the following UART byte and sends two copies with timing metadata |
-| E1 | Uses the measured period to clock out the byte on P0, P1 and P3 |
-| E2 | Accumulates an independent CRC-32/MPEG-2 over the forwarded bytes |
-| E3 | Responds to P7 by trying to drive an open-drain line high during the second SPI transaction |
+| [Blind-30 at `5a13741`](reports/blind30/README.md) | **15/30 sealed** (89/123 cases). After disclosure, a public-contract checker passed **30/30** (123/123) on identical firmware and rejected **39/39** broken controls. The original windows followed reference timing, including cumulative branch delays and a misclassified Manchester command. The archive preserves both grades and the adaptive launch assumptions. These were synthetic agent-authored simulation tasks with no external jury. |
+| [Functional campaigns](reports/competition/README.md) | 100,000 simulated mode 0 SPI exchanges and 10,000 paired fault trials on a separate UART-to-SPI workload. The [gate replay](reports/competition/timed.log) covers 257 SPI frames per extracted corner in one scenario. |
+| [Mutation and formal checks](reports/competition/priority3/README.md) | Of 2,873 selected mutants across five modules, simulation detected 2,725 and proofs classified the other 148 as equivalent under stated assumptions. |
+| [Checker audit](reports/meta-check.txt) | Eight isolated forced-acceptance tests detected, zero escapes. Each unmodified test passed first. The [probes](verification/meta_probes.py) use small connectivity and timing fixtures. This measures sensitivity to these faults only. |
 
-The programs run without host intervention between start and the final status read. E3 loses its pin on the attempted high. The interrupt and a frozen trace remain available while the other three engines finish. The transmitted bytes are B6, 4A, D3 and 81. The test checks the faulting program counter, line enables, SPI bit order and spacing, and CRC against Python's zlib with bit reflection. An independent [C++ receiver](verification/peer.cpp) also decodes both buses from the pin capture.
+## Limitations and open issues
 
-## Reproduce the work
+- **Strict device LVS failed.** Both [isolated SRAM controls](reports/sram-controls.json) reproduce a resistor-class mismatch in `RSC_IHPSG13_CDLYX1_DUMMY`. The [strict run](reports/final-lvs.json) skipped the parent SRAMs and top-level comparison. [IHP-Open-PDK issue 239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns a related case on SG13G2. It provides no waiver for this design.
+- **VPWR failed.** VGND passed. The [49 obstruction warnings](reports/power-warnings.log) had zero intersections with the source SRAM Metal4 drawing geometry. Connectivity checks do not resolve the grid failure. IR drop remains unverified.
+- **Hardware scope.** No HLS video, independent JD logic-analyzer capture or commercial peripheral was available. The I²C and SPI peers and the P7 monitor used the same FPGA fabric. FPGA timing estimates rely on an incomplete clock-delay model. The ASIC results are pre-silicon analyses.
+- **Protocol scope.** Training assumes a stable bit period within a burst. The host must rearm after the bounded workload. [Open engineering issues](BUGS.md) lists the model, routing and verification limits.
+
+## Reproduction
+
+Run these commands from the repository root with Git history through `554737d`, Python 3.11 and `shasum`. The design, competition and Blind-30 manifests use repository-relative paths. Only the board manifest uses paths relative to `reports/board/`.
 
 ```sh
-make test       # assembler, instruction model, pin tests and C++ replay
-make formal     # host, loader, guard and FIFO proofs with Yosys, yosys-smtbmc, Z3
-make equivalence  # compare against Git revision 7f2d7a6
-make mutations  # nine deliberately damaged copies in temporary directories
-make sweep      # flip each of the 64 return bits, plus eight clean bursts
-make parity     # also needs Verilator and a C++20 compiler
-make lint
-make status     # show local run logs and recorded extracted timing
-make arty-sim   # both Arty board wrappers without hardware
-make fpga       # verify the FPGA memory adapter and map to Xilinx 7 series
+git diff --exit-code 554737d -- src spec reports/final-checks.json
+shasum -a 256 -c reports/design.sha256
+shasum -a 256 -c reports/competition/evidence.sha256
+shasum -a 256 -c reports/blind30/evidence.sha256
+(cd reports/board && shasum -a 256 -c evidence.sha256)
+python3 verification/bench/audit_results.py
+python3 verification/priority3/results.py
+python3 verification/board_audit.py
 ```
 
-[Build instructions](docs/build.md) cover physical runs, the gate simulation and simulator versions. [Architecture and wire format](docs/architecture.md) describes cycle costs, configuration and trace decoding. [Firmware](firmware) includes all four SPI modes, a stretch-aware I²C write, UART, pulse measurement and programmable symbol generation. [AI use and attribution](AI_USE.md) lists the origin of the code.
+To replay the two Blind-30 checks and audit the checkers, use Verilator 5.054 or newer, a C++20 compiler and KLayout 0.30.14 in the active Python environment. Run with assertions enabled. The simulator build writes to the ignored build directory.
 
-The original burst firmware uses one preamble for eight bytes at a fixed rate. The generated variant chooses the burst length at assembly time. The short bridge example needs one training byte before each payload and time for the outgoing SPI transaction before the next training burst. Its input may change rate between bursts. It does not provide continuous clock recovery within a payload or support back-to-back asynchronous streams at arbitrary rates.
+```sh
+sh verification/bench/build.sh
+python3 verification/blind30/replay_raw.py
+python3 verification/blind30/spec_audit.py
+python3 verification/meta_check.py
+```
+
+The [reproduction guide](docs/competition.md) covers the demonstration, negative controls and extended verification commands. See the [board guide](docs/arty.md), [physical build](docs/build.md), [firmware interface](docs/info.md) and [development disclosure](AI_USE.md). Large physical databases and FPGA bitstreams remain local.

@@ -1,0 +1,23 @@
+{"event": "start", "utc": "2026-12-28T14:01:39.712+00:00", "groups": 7, "bauds": [9600, 19200, 38400, 57600, 115200, 230400, 460800], "seed": 1, "board": "pi3", "fpga": "xc7a35t (idcode 0x362d093)", "transport": "gpiozero bit-bang SPI mode 0 (BCM 8/9/10/11, 19/21) + /dev/ttyUSB1", "bitstream_sha256": "fd00d3d011474d60d0ba2241a882c70bc431789b51f86dfe17a31de60e14537c"}
+{"event": "pass", "utc": "2026-12-28T14:01:40.251+00:00", "group": 0, "mode": "clean", "data": "f5b165224a58b791", "baud": 9600, "status": 16, "source_crc": 715154102, "readback_crc": 715154102}
+{"event": "pass", "utc": "2026-12-28T14:01:40.787+00:00", "group": 0, "mode": "flip19", "data": "f5b165224a58b791", "baud": 9600, "status": 16, "source_crc": 715154102, "readback_crc": 2632034433}
+{"event": "pass", "utc": "2026-12-28T14:01:41.323+00:00", "group": 0, "mode": "recovery", "data": "f5b165224a58b791", "baud": 9600, "status": 16, "source_crc": 715154102, "readback_crc": 715154102}
+{"event": "pass", "utc": "2026-12-28T14:01:41.855+00:00", "group": 1, "mode": "clean", "data": "df6af1d8303e61cd", "baud": 19200, "status": 16, "source_crc": 2011218197, "readback_crc": 2011218197}
+{"event": "pass", "utc": "2026-12-28T14:01:42.383+00:00", "group": 1, "mode": "flip19", "data": "df6af1d8303e61cd", "baud": 19200, "status": 16, "source_crc": 2011218197, "readback_crc": 3248556834}
+{"event": "pass", "utc": "2026-12-28T14:01:42.907+00:00", "group": 1, "mode": "recovery", "data": "df6af1d8303e61cd", "baud": 19200, "status": 16, "source_crc": 2011218197, "readback_crc": 2011218197}
+{"event": "pass", "utc": "2026-12-28T14:01:43.435+00:00", "group": 2, "mode": "clean", "data": "c4bb86c3d1c42710", "baud": 38400, "status": 16, "source_crc": 3497586046, "readback_crc": 3497586046}
+{"event": "pass", "utc": "2026-12-28T14:01:43.963+00:00", "group": 2, "mode": "flip19", "data": "c4bb86c3d1c42710", "baud": 38400, "status": 16, "source_crc": 3497586046, "readback_crc": 1715021641}
+{"event": "pass", "utc": "2026-12-28T14:01:44.487+00:00", "group": 2, "mode": "recovery", "data": "c4bb86c3d1c42710", "baud": 38400, "status": 16, "source_crc": 3497586046, "readback_crc": 3497586046}
+{"event": "pass", "utc": "2026-12-28T14:01:45.015+00:00", "group": 3, "mode": "clean", "data": "3c344c4189eb2f1e", "baud": 57600, "status": 16, "source_crc": 3675275398, "readback_crc": 3675275398}
+{"event": "pass", "utc": "2026-12-28T14:01:45.543+00:00", "group": 3, "mode": "flip19", "data": "3c344c4189eb2f1e", "baud": 57600, "status": 16, "source_crc": 3675275398, "readback_crc": 1834060465}
+{"event": "pass", "utc": "2026-12-28T14:01:46.071+00:00", "group": 3, "mode": "recovery", "data": "3c344c4189eb2f1e", "baud": 57600, "status": 16, "source_crc": 3675275398, "readback_crc": 3675275398}
+{"event": "pass", "utc": "2026-12-28T14:01:46.603+00:00", "group": 4, "mode": "clean", "data": "7bd5d47e446fcec2", "baud": 115200, "status": 16, "source_crc": 4250688493, "readback_crc": 4250688493}
+{"event": "pass", "utc": "2026-12-28T14:01:47.131+00:00", "group": 4, "mode": "flip19", "data": "7bd5d47e446fcec2", "baud": 115200, "status": 16, "source_crc": 4250688493, "readback_crc": 1260229082}
+{"event": "pass", "utc": "2026-12-28T14:01:47.663+00:00", "group": 4, "mode": "recovery", "data": "7bd5d47e446fcec2", "baud": 115200, "status": 16, "source_crc": 4250688493, "readback_crc": 4250688493}
+{"event": "pass", "utc": "2026-12-28T14:01:48.191+00:00", "group": 5, "mode": "clean", "data": "a3d811736110e578", "baud": 230400, "status": 16, "source_crc": 930297645, "readback_crc": 930297645}
+{"event": "pass", "utc": "2026-12-28T14:01:48.719+00:00", "group": 5, "mode": "flip19", "data": "a3d811736110e578", "baud": 230400, "status": 16, "source_crc": 930297645, "readback_crc": 2167602458}
+{"event": "pass", "utc": "2026-12-28T14:01:49.247+00:00", "group": 5, "mode": "recovery", "data": "a3d811736110e578", "baud": 230400, "status": 16, "source_crc": 930297645, "readback_crc": 930297645}
+{"event": "pass", "utc": "2026-12-28T14:01:49.767+00:00", "group": 6, "mode": "clean", "data": "1bcccea696762e61", "baud": 460800, "status": 16, "source_crc": 1737335938, "readback_crc": 1737335938}
+{"event": "pass", "utc": "2026-12-28T14:01:50.288+00:00", "group": 6, "mode": "flip19", "data": "1bcccea696762e61", "baud": 460800, "status": 16, "source_crc": 1737335938, "readback_crc": 3519835829}
+{"event": "pass", "utc": "2026-12-28T14:01:50.810+00:00", "group": 6, "mode": "recovery", "data": "1bcccea696762e61", "baud": 460800, "status": 16, "source_crc": 1737335938, "readback_crc": 1737335938}
+{"event": "complete", "utc": "2026-12-28T14:01:50.811+00:00", "completed_bursts": 21, "bytes_transferred": 168, "seconds": 11.099}

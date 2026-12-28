@@ -1,14 +1,42 @@
 # Reproduce the Omega experiments
 
-Run from the four-engine repository root. Start with [what passed](../reports/competition/README.md) and [what remains](../HANDOFF.md). No network, board, PDK or physical archive is needed for the digital workload suite once its tools are installed.
+Run from the four-engine repository root. Start with [what passed](../reports/competition/README.md) and [open issues](../BUGS.md). No network, board, PDK or physical archive is needed for the digital workload suite once its tools are installed.
 
-## Check the archived results with Python alone
+## Audit from a checkout
+
+Start at the repository root. The first comparison needs the history containing `554737d`. Only the board manifest uses its own directory as the path base. These checks use Python 3.11, Git and `shasum`.
 
 ```sh
+git diff --exit-code 554737d -- src spec reports/final-checks.json
+shasum -a 256 -c reports/design.sha256
+shasum -a 256 -c reports/competition/evidence.sha256
+shasum -a 256 -c reports/blind30/evidence.sha256
+(cd reports/board && shasum -a 256 -c evidence.sha256)
 python3 verification/bench/audit_results.py
+python3 verification/priority3/results.py
+python3 verification/board_audit.py
 ```
 
-This reads the two manifests, decodes UART, SPI and I²C from the change-only CSV without importing the firmware, checks the P7 release at IRQ, and recounts the paired trials and mutation outcomes by digest. The file hashes detect changes relative to this checkout. They do not attest to who ran the tests. Run the simulation separately to regenerate traces.
+The first Python audit verifies the design and competition manifests, decodes the UART, SPI and I²C capture, checks P7 release at IRQ and recounts the original campaigns. The second reconciles [later mutation results](../reports/competition/priority3/README.md) with equivalence certificates. To rerun the selected mutation pools and proofs, follow that report and use `sh verification/priority3/run.sh`.
+
+The [board audit](../verification/board_audit.py) uses a bitwise CRC implementation and checks the [pi3 logs](../reports/board/README.md) against the expected responses. It separates 1,306 full valid CRC records and 26 full rejections from four transfers in paired status summaries. It reconstructs the 12 concurrent capture packets and verifies all four veto traces. It also rebuilds [the chart](../reports/board/pi3-cliff.svg) in memory from the three sweep logs. To export a copy use `python3 verification/board_plot.py > /tmp/omega-pi3-cliff.svg`. See [the Arty guide](arty.md) for physical connections and the three-case local wrapper simulation.
+
+## Replay the sealed run and test the checkers
+
+Use the simulator tools listed below, Python 3.11 with assertions enabled and KLayout 0.30.14 in the same Python environment. KLayout 0.29.12 has an incompatible cross-reference API for the boundary comparison.
+
+```sh
+sh verification/bench/build.sh
+python3 verification/blind30/replay_raw.py
+python3 verification/blind30/spec_audit.py
+python3 verification/meta_check.py
+```
+
+The first replay reproduces the original 15/30, including failures. The second scores the same firmware against the public briefs after disclosure, with 30/30 tasks, 123/123 cases and 39/39 broken programs rejected. These are synthetic simulation tasks. The [archive](../reports/blind30/README.md) records the assumptions.
+
+[The checker audit](../verification/meta_check.py) creates two fresh temporary trees per test. In the first, an unmodified checker must accept valid input and detect a known defect. In the second, the audit replaces one function body with a successful return or result. Only the expected outer failure counts as detection. An accepted stub is an escape. A broken baseline or unrelated error fails the audit separately. The hardware CRC probe preserves the rate classification so it tests acceptance of an incorrect CRC. No programmer or live hardware is accessed.
+
+The [eight results](../reports/meta-check.txt) include the original practice, host and Blind-30 tests plus [paired probes](../verification/meta_probes.py) for the archived CRC, a swapped SRAM address pair, a metal short, a failed proof certificate and negative fast hold slack. The KLayout and timing fixtures exercise the actual check functions on small inputs. They do not repeat whole-chip sign-off, certify external tools or establish that arbitrary checker faults will be detected. During development, the SRAM swap was initially counted as an infrastructure error because the boundary helper raises `ValueError`. The recorded run checks that specific diagnostic.
 
 ## One-command demo
 
@@ -84,19 +112,28 @@ The original regression also needs the packages in [test/requirements.txt](../te
 ```sh
 make test parity mutations lint selftest arty-sim
 make formal competition-formal
+make equivalence  # needs Git revision 7f2d7a6
+make sweep        # each of 64 sampled return-bit flips and eight clean bursts
+make fpga         # FPGA memory adapter and Xilinx mapping
+make status
+python3 tools/test_run.py --filter live_fault
+python3 tools/demo.py audit
 shasum -a 256 -c reports/design.sha256
 shasum -a 256 -c reports/competition/evidence.sha256
 ```
+
+The [self-test](../reports/selftest.txt) sends `00 FF 55 AA 81 01 FD 73`. The source and clean readback CRCs are both `D1F173D7`. Inverting return bit 19 changes only the readback CRC to `67B0B9E0`. The live-fault simulation uses separate firmware for a UART-to-SPI bridge and a deliberate open-drain violation. The demo command prints 48-bit loader frames.
 
 The following commands additionally require the original local `build/physical/final` archive, Git history including `554737d` and the PDK standard-cell simulation models. Set PDK_ROOT to the directory containing `ihp-sg13cmos5l`. The original machine has a simulation model tree in `../.local/sim-models`.
 
 ```sh
 export PDK_ROOT="$PWD/../.local/sim-models"
+python3 verification/bench/freeze.py
 make competition-timed
 python3 verification/bench/replay.py --timed --output build/competition/full-new
 ```
 
-The first target checks the protected paths and GDS, then runs the eight-frame pilot. The second needs a fresh output directory and runs 257 frames. Each run starts with RTL and verifies the netlist and SDF hashes before simulation. Pass `--corners nom_fast_1p32V_m40C` to repeat one corner. The testbench checks idle release, MISO timing samples, bit values, byte order and IRQ. Icarus uses cell propagation and instrumented wire and SRAM delays. Setup and hold come from extracted static timing. Preserve the archived inputs if a later tool produces different results.
+The freeze check verifies the protected paths and GDS. The make target runs the eight-frame pilot. The final replay needs a fresh output directory and runs 257 frames. Each run starts with RTL and verifies the netlist and SDF hashes before simulation. Pass `--corners nom_fast_1p32V_m40C` to repeat one corner. The testbench checks idle release, MISO timing samples, bit values, byte order and IRQ. Icarus uses cell propagation and instrumented wire and SRAM delays. Setup and hold come from extracted static timing. Preserve the archived inputs if a later tool produces different results.
 
 ## Blind protocol procedure
 

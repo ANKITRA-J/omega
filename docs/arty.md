@@ -4,6 +4,12 @@ The two targets below use the XC7A35T-CSG324-1, the board's 100 MHz E3 oscillato
 
 The older 25 MHz probe in build/arty_a7 applied a 40 ns constraint directly to E3. Keep that probe for comparison only. **Do not program it.** The targets here use separate build directories and a 10 ns input constraint.
 
+## Recorded hardware runs
+
+The [pi3 archive](../reports/board/README.md) records successful programming of both images and a third concurrent-veto image. The Pi exercised the Arty over real JA and USB-UART connections. The link run recorded 1,309/1,309 valid bursts and 27/27 expected rejections. The [sweep](../reports/board/pi3-cliff.svg) brackets the transition between 520,000 and 525,000 requested baud. On pi3 there was no kernel SPI device. The [archived runners](../reports/board/scripts/) used gpiozero or lgpio for userspace mode 0 transfers. The spidev examples below apply to a host that exposes SPI0.
+
+The [concurrent wrapper](../reports/board/veto_wrapper/arty_veto.v) used the same 25 MHz clock and unmodified core. Its estimated maximum frequency was 44.42 MHz. The Pi sent the UART data and read the peer capture. The I²C target, SPI controller and P7 monitor operated in the same FPGA fabric. All [12 clean, veto and recovery cases](../reports/board/pi3-concurrent-veto.jsonl) passed. IRQ was sampled at count 82 on all four vetoes. The wrapper increments the counter while I²C is active. The two ACK fields contain sampled line levels, so zero means both bytes were acknowledged. No HLS camera, JD analyzer or commercial IC supplied a separate measurement.
+
 ## Reproduce locally
 
 Run from the project root. The simulations need Icarus and Python 3. Board builds need the Apio openxc7 and oss-cad-suite packages. The tested installation used Apio 1.7.0 with both packages dated 2026.11.28. The script locates the executables directly under the Apio packages directory. It does not change the shell environment or connect to a board.
@@ -32,7 +38,7 @@ The second target runs the original ASIC RTL behind the FPGA memory adapter. It 
 | JA1, JA2, JA3, JA4 | In, in, tri-state out, in | SPI0 CE0, MOSI, MISO, SCLK on BCM 8, 10, 9, 11 |
 | JA7 | In, pulled down | BCM 19 enables operation. Low gates off external outputs and holds reset after synchronization |
 | JA8 | In, pulled down | BCM 21 enables return-bit inversion |
-| A9 | In | USB serial from host to P4, 115200 baud 8N1 |
+| A9 | In | USB serial from host to P4, 8N1 at the requested rate |
 | JD1, JD2, JD3, JD4 | Bidirectional | P0 MOSI, P1 SCLK, P2 unused in this image, P3 active-low select |
 | LD4, LD5, LD6, LD7 | Out | Stable clock, live, injection enabled, core IRQ |
 
@@ -50,7 +56,21 @@ The wire demo prefixes the burst firmware on each lane with a slow timeout for t
 
 ## Verification limits
 
-The bench models the PLL ratio and lock delay functionally. It checks the SPI signature, data, both CRCs, output releases, status and button recovery. A successful bitstream build and the [simulation transcript](../reports/arty-sim.txt) do not establish physical signal integrity, remote host scheduling or behavior on an attached board. No physical FPGA run is claimed.
+The [original simulation](../reports/arty-sim.txt) models the PLL ratio and lock delay functionally. It checks the SPI signature, data, both CRCs, output releases, status and button recovery. The distinct [board evidence](../reports/board/README.md) covers the Pi link and same-FPGA peers. Neither source measures signal integrity.
+
+### Replay the archived concurrent wrapper
+
+Run from the repository root with Icarus Verilog. The archived testbench has two absolute memory paths from the original workstation. The following commands relocate just those paths in a temporary copy. They leave the archived Verilog and both memory images unchanged.
+
+```sh
+w=reports/board/veto_wrapper
+d=$(mktemp -d)
+sed -E 's|"[^"]*/(veto_[a-z]+\.hex)"|"reports/board/veto_wrapper/\1"|g' "$w/arty_veto_tb.v" > "$d/tb.v"
+iverilog -g2012 -Isrc -DSIM -s arty_veto_tb -o "$d/test.vvp" src/*.v fpga/sram.v fpga/arty_clock.v "$w/arty_veto.v" "$d/tb.v"
+vvp "$d/test.vvp"
+```
+
+Expect CLN1, VETO and REC2 to pass. The archived simulation reports IRQ count 81 and veto status `0x20000055`. The [live runner](../reports/board/veto_wrapper/pi3_veto_run.py) extends waits for host turnaround and halts E0 after one byte. Live veto status is `0x20000054` and count 82. Use `python3 verification/board_audit.py` to check the recorded captures offline. The [Blind-30 results](../reports/blind30/README.md) are separate digital simulations.
 
 ## Record a Pi endurance test
 

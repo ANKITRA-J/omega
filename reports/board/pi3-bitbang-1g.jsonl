@@ -1,0 +1,5 @@
+{"event": "start", "utc": "2026-12-28T14:01:23.842+00:00", "groups": 1, "bauds": [115200], "seed": 1, "board": "pi3", "fpga": "xc7a35t (idcode 0x362d093)", "transport": "gpiozero bit-bang SPI mode 0 (BCM 8/9/10/11, 19/21) + /dev/ttyUSB1", "bitstream_sha256": "fd00d3d011474d60d0ba2241a882c70bc431789b51f86dfe17a31de60e14537c"}
+{"event": "pass", "utc": "2026-12-28T14:01:24.367+00:00", "group": 0, "mode": "clean", "data": "f5b165224a58b791", "baud": 115200, "status": 16, "source_crc": 715154102, "readback_crc": 715154102}
+{"event": "pass", "utc": "2026-12-28T14:01:24.891+00:00", "group": 0, "mode": "flip19", "data": "f5b165224a58b791", "baud": 115200, "status": 16, "source_crc": 715154102, "readback_crc": 2632034433}
+{"event": "pass", "utc": "2026-12-28T14:01:25.411+00:00", "group": 0, "mode": "recovery", "data": "f5b165224a58b791", "baud": 115200, "status": 16, "source_crc": 715154102, "readback_crc": 715154102}
+{"event": "complete", "utc": "2026-12-28T14:01:25.412+00:00", "completed_bursts": 3, "bytes_transferred": 24, "seconds": 1.57}

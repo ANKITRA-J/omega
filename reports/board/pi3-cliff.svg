@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="472" viewBox="0 0 1120 472" role="img" aria-labelledby="title desc">
+<title id="title">Arty A7-35T UART acceptance at 25 MHz</title>
+<desc id="desc">Requested rates passed through 520000 baud. The first rejection was 525000 baud. The calculated bound is 25000000 divided by 48.</desc>
+<rect width="1120" height="472" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="38.00" y="43" font-size="28" font-weight="700" text-anchor="start" fill="#132b42">UART burst acceptance</text>
+<text x="1072.00" y="42" font-size="18" font-weight="400" text-anchor="end" fill="#445d73">Arty A7-35T   /   pi3   /   25 MHz</text>
+<text x="38.00" y="82" font-size="19" font-weight="700" text-anchor="start" fill="#132b42">A    Full sweep</text>
+<text x="1072.00" y="82" font-size="17" font-weight="400" text-anchor="end" fill="#445d73">Requested baud, logarithmic scale</text>
+<path d="M164.00 104L164.00 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="164.00" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">4.8k</text>
+<path d="M260.47 104L260.47 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="260.47" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">9.6k</text>
+<path d="M356.94 104L356.94 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="356.94" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">19.2k</text>
+<path d="M453.41 104L453.41 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="453.41" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">38.4k</text>
+<path d="M606.32 104L606.32 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="606.32" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">115.2k</text>
+<path d="M702.79 104L702.79 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="702.79" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">230.4k</text>
+<path d="M810.62 104L810.62 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="810.62" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">500k</text>
+<path d="M907.10 104L907.10 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="907.10" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">1M</text>
+<path d="M1060.00 104L1060.00 189" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="1060.00" y="217" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">3M</text>
+<path d="M150.00 121L1074.00 121" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="126.00" y="127" font-size="18" font-weight="700" text-anchor="end" fill="#00796b">Pass</text>
+<path d="M150.00 169L1074.00 169" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="126.00" y="175" font-size="18" font-weight="700" text-anchor="end" fill="#ac391d">Rejected</text>
+<path d="M816.31 95L816.31 189" stroke="#132b42" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="164.00" cy="121" r="3" fill="#00796b"/>
+<circle cx="260.47" cy="121" r="3" fill="#00796b"/>
+<circle cx="356.94" cy="121" r="3" fill="#00796b"/>
+<circle cx="453.41" cy="121" r="3" fill="#00796b"/>
+<circle cx="509.85" cy="121" r="3" fill="#00796b"/>
+<circle cx="606.32" cy="121" r="3" fill="#00796b"/>
+<circle cx="702.79" cy="121" r="3" fill="#00796b"/>
+<circle cx="799.26" cy="121" r="3" fill="#00796b"/>
+<circle cx="804.94" cy="121" r="3" fill="#00796b"/>
+<circle cx="810.62" cy="121" r="3" fill="#00796b"/>
+<circle cx="812.01" cy="121" r="3" fill="#00796b"/>
+<circle cx="813.38" cy="121" r="3" fill="#00796b"/>
+<circle cx="814.74" cy="121" r="3" fill="#00796b"/>
+<circle cx="816.08" cy="121" r="3" fill="#00796b"/>
+<path d="M817.42 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M818.73 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M821.34 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M823.89 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M830.32 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M836.00 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M841.68 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M847.14 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M867.06 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M895.73 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M907.10 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M963.53 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M1003.57 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M1060.00 166l3 3 -3 3 -3 -3Z" fill="#ac391d"/>
+<path d="M38.00 241L1082.00 241" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="38.00" y="281" font-size="19" font-weight="700" text-anchor="start" fill="#132b42">B    Transition region</text>
+<text x="1072.00" y="281" font-size="17" font-weight="400" text-anchor="end" fill="#445d73">Requested baud, linear scale</text>
+<path d="M164.00 305L164.00 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="164.00" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">500k</text>
+<path d="M253.60 305L253.60 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="253.60" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">505k</text>
+<path d="M343.20 305L343.20 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="343.20" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">510k</text>
+<path d="M432.80 305L432.80 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="432.80" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">515k</text>
+<path d="M522.40 305L522.40 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="522.40" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">520k</text>
+<path d="M612.00 305L612.00 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="612.00" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">525k</text>
+<path d="M701.60 305L701.60 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="701.60" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">530k</text>
+<path d="M791.20 305L791.20 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="791.20" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">535k</text>
+<path d="M880.80 305L880.80 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="880.80" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">540k</text>
+<path d="M970.40 305L970.40 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="970.40" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">545k</text>
+<path d="M1060.00 305L1060.00 390" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="1060.00" y="418" font-size="17" font-weight="400" text-anchor="middle" fill="#445d73">550k</text>
+<path d="M150.00 322L1074.00 322" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="126.00" y="328" font-size="18" font-weight="700" text-anchor="end" fill="#00796b">Pass</text>
+<path d="M150.00 370L1074.00 370" stroke="#d6e0e7" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="126.00" y="376" font-size="18" font-weight="700" text-anchor="end" fill="#ac391d">Rejected</text>
+<path d="M537.33 296L537.33 390" stroke="#132b42" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="537.33" y="285" font-size="17" font-weight="700" text-anchor="middle" fill="#132b42">520,833 nominal</text>
+<circle cx="164.00" cy="322" r="7" fill="#00796b"/>
+<circle cx="253.60" cy="322" r="7" fill="#00796b"/>
+<circle cx="343.20" cy="322" r="7" fill="#00796b"/>
+<circle cx="432.80" cy="322" r="7" fill="#00796b"/>
+<circle cx="522.40" cy="322" r="7" fill="#00796b"/>
+<path d="M612.00 363l7 7 -7 7 -7 -7Z" fill="#ac391d"/>
+<path d="M701.60 363l7 7 -7 7 -7 -7Z" fill="#ac391d"/>
+<path d="M880.80 363l7 7 -7 7 -7 -7Z" fill="#ac391d"/>
+<path d="M1060.00 363l7 7 -7 7 -7 -7Z" fill="#ac391d"/>
+<text x="38.00" y="454" font-size="17" font-weight="400" text-anchor="start" fill="#445d73">Each mark represents one tested rate. The dashed line marks the 48-clock minimum bit period.</text>
+</g>
+</svg>

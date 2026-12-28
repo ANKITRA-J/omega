@@ -1,0 +1,13 @@
+Omega checker audit | isolated copies | KLayout 0.30.14
+Each unmodified control must pass before its forced-acceptance trial.
+Boundary, metal and timing use small fixtures. No chip sign-off or hardware rerun.
+The board CRC stub preserves the status classification and accepts any CRC.
+DETECTED | verification/bench/challenge.py::vector | incorrect response timing
+DETECTED | tools/arty_link.py::validate | missing flip19 inversion
+DETECTED | verification/board_audit.py::check_burst | corrupt source CRC with valid status
+DETECTED | verification/blind30/spec_audit.py::violations | surviving b01 threshold edit
+DETECTED | tools/boundary_lvs.py::compare | swapped SRAM address pins
+DETECTED | tools/check_metal.py::check | Metal1 bridge between VPWR and VGND
+DETECTED | verification/priority3/results.py::summary | failed equivalence certificate
+DETECTED | tools/extracted.py::require_clean | negative fast hold slack
+8 probes | 8 detected | 0 escaped | 0 errors

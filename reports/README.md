@@ -1,6 +1,6 @@
-# Evidence for Interval Omega
+# Evidence for Omega
 
-All results here are local runs on the four-engine design. [Source hashes](design.sha256) identify the tested RTL, firmware, tools and verification inputs. The single-engine Interval reports belong to a separate build.
+These records cover simulation, extracted ASIC timing and remote Arty A7 hardware runs on the four-engine design. [Source hashes](design.sha256) identify the tested RTL, firmware, tools and verification inputs. The single-engine Interval reports belong to a separate build.
 
 **[Final 60 MHz results](#filled-delay-2-route-at-60-mhz)** · [Layout](final-layout.png) · [Verification inputs and results](final-checks.json) · [Release blockers](../BUGS.md)
 
@@ -8,7 +8,7 @@ All results here are local runs on the four-engine design. [Source hashes](desig
 
 [Application matrix and saved logs](competition/README.md) · [Reproduction](../docs/competition.md) · [Evidence hashes](competition/evidence.sha256)
 
-The new experiments retain the silicon inputs of `554737d`. They include four-engine fault isolation, 256-byte generated bursts and [additional SPI propagation-delay coverage](competition/timed.log) on the filled layout. The original eight-byte burst and physical reports below remain the baseline. See [the handoff](../HANDOFF.md) for unfinished hardware, verification and release work.
+The new experiments retain the silicon inputs of `554737d`. They include four-engine fault isolation, 256-byte generated bursts and [additional SPI propagation-delay coverage](competition/timed.log) on the filled layout. The original eight-byte burst and physical reports below remain the baseline. The [Blind-30 archive](blind30/README.md) retains 15/30 under the original timing windows and 30/30 under the post-disclosure public-contract audit. The [checker audit](meta-check.txt) reports all eight forced-acceptance trials. See [open issues](../BUGS.md) for remaining limits.
 
 ## Functional checks
 
@@ -39,7 +39,9 @@ The new experiments retain the silicon inputs of `554737d`. They include four-en
 
 ## FPGA
 
-The [standalone ULX3S image](ulx3s.json) includes the test fixture and all four engines. With seed 1, nextpnr reports 36.05 MHz at a 25 MHz constraint for the 85F speed grade 6 target. It uses 14,658 combinational sites, 3,656 flip-flops, seven DP16KD memories and one multiplier. The [fixture replay](selftest.txt) also checks the synchronized board buttons and latched result LEDs. The [board guide](../docs/fpga.md) explains the demo and its limits. There has been no physical board run.
+The [pi3 board archive](board/README.md) records 1,309/1,309 valid eight-byte bursts and 27/27 out-of-range rejections on the physical Pi to Arty link. The [veto wrapper](board/veto_wrapper/) passed 12/12 cases with on-FPGA peers. Use the [current guide](../docs/arty.md) for scope and replay. The last planning note in the archived board README is historical and predates integration. For this archive only, run `(cd reports/board && shasum -a 256 -c evidence.sha256)` from the repository root.
+
+The [standalone ULX3S image](ulx3s.json) includes the test fixture and all four engines. With seed 1, nextpnr reports 36.05 MHz at a 25 MHz constraint for the 85F speed grade 6 target. It uses 14,658 combinational sites, 3,656 flip-flops, seven DP16KD memories and one multiplier. The [fixture replay](selftest.txt) also checks the synchronized board buttons and latched result LEDs. The [board guide](../docs/fpga.md) explains the demo and its limits. This ULX3S result covers implementation and simulation only.
 
 The [Arty A7 standalone](arty.json) and [Arty A7 external link](arty-link.json) images target the 35T. The openXC7 flow derived 100 MHz at the PLL input and 25 MHz at the fabric clock. The final estimates were 43.96 MHz and 50.05 MHz respectively. Both reports preserve the missing measured clock-tree delay warning. The [pin test](arty-sim.txt) checks the actual RTL for the two board wrappers with a functional PLL model. The external harness checks MISO release, observes 64 outgoing SPI bits per transaction and sends two distinct UART payloads. See the [board guide](../docs/arty.md) for pin directions, safeguards and tool versions.
 
@@ -58,6 +60,8 @@ The four-engine design meets the 16.666 ns target with a propagated clock, 0.25 
 The [slow setup path](final-max.rpt) and [fast hold path](final-min.rpt) include the routed clock paths. The fast corner uses the PDK's −40 °C standard cells and the specified −55 °C fast SRAM models. Each STA run listed 73 outputs without parasitics. All 73 are unconnected outputs of clock-load cells. The count of unannotated connected nets after filtering was zero in every corner, with zero partially annotated drivers.
 
 ### Verification of the filled layout
+
+The [read-only derating check](board/sta_derate_check/README.md) confirmed 0.95/1.05 early/late factors and 0.250 ns clock uncertainty. The 0.100 ns hold comparison changes fast hold slack from +0.016895 ns to +0.166895 ns. The original constraint remains in force.
 
 The [checkpoint manifest](final-checks.json) binds the two netlists, DEF, ODB, LEF, layout image, project metadata, extracted SPEF and all three SDFs to one filled GDS. The GDS has SHA-256 `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`.
 
