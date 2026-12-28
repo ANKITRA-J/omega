@@ -1,0 +1,9 @@
+sub=2 retry=0 irq=1778 trace=1c041a1b clocks=8680 pads_sha256=f3745b9c25df4c4f897f45b545fadecfaba03d4e7651d15ec2b4dd0b36d52739
+sub=2 retry=0 irq=2908 trace=1c041c00 clocks=8680 pads_sha256=f3745b9c25df4c4f897f45b545fadecfaba03d4e7651d15ec2b4dd0b36d52739
+sub=2 retry=1 irq=1778 trace=1c040b1a clocks=8680 pads_sha256=7176f040e8a35e55430ff98be7b1799d72eb20d7afd9287385dab1dbc362c3bd
+sub=2 retry=1 irq=2908 trace=1c04220a clocks=8680 pads_sha256=7176f040e8a35e55430ff98be7b1799d72eb20d7afd9287385dab1dbc362c3bd
+sub=3 retry=0 irq=1778 trace=1c041a1b clocks=8680 pads_sha256=bd105f3b901a59af804dd652791e4892bd11f57783d73f2ea1b7a80f10422679
+sub=3 retry=0 irq=2908 trace=1c041c00 clocks=8680 pads_sha256=bd105f3b901a59af804dd652791e4892bd11f57783d73f2ea1b7a80f10422679
+sub=3 retry=1 irq=1778 trace=1c040b1a clocks=8680 pads_sha256=be23e43d10b658111cab05f7c22b0920fd69c6421fc09a413a3f0a1ed475d537
+sub=3 retry=1 irq=2908 trace=1c04220a clocks=8680 pads_sha256=be23e43d10b658111cab05f7c22b0920fd69c6421fc09a413a3f0a1ed475d537
+PASS 8 matched pairs, all eight drive and enable bits identical every cycle

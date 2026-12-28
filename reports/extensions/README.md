@@ -32,3 +32,15 @@ A unicast RT at address 3 accepts a transmit command for subaddress 2 or 3 with 
 ## SWD read-only transaction
 
 The host issues DP IDCODE reads to a synthetic target already in SWD mode. The target changes data on falling edges. The test checks the 0xa5 request, direction across clock edges, single-cycle turnarounds, OK, WAIT with one bounded retry and FAULT with overrun detection disabled. Firmware computes even parity over 32 LSB-first bits and the parity bit. After SWCLK releases, the P3 high duration encodes success (16 clocks), corrupt parity (24), repeated WAIT (32), FAULT (40) or unexpected ACK (48). Success alone exposes four bytes on P3 with four clocks per bit and one LOAD cycle per byte. The peer compares this complete record, including the eight low clocks before the first LOAD. The synthetic invalid-ACK peer releases the line. Line reset, recovery from a target that continues driving, writes and real debug adapters are outside scope.
+
+## Matched three-protocol control
+
+The [four-engine test](../../verification/bench/extra_concurrent.py) runs the three programs together. During the 1553 status or data word E3 requests a high level on P7 while its owner E1 drives low. At both injection times a transition of SWCLK occurs within 140 cycles before and after the IRQ, and the HDLC input is inside its frame. The control substitutes a single NOP. Peers check an intact 1553 reply, valid HDLC event and exact 32-bit SWD result in both executions.
+
+Two subaddresses, two retry paths and two injection offsets give [eight matched pairs](concurrent.txt). The first IRQ appears at index 1778 or 2908 from the first post-load sample. These are workload offsets. For each pair the bench compares all 8,680 samples directly, then logs the SHA-256 of the two bytes per sample in drive, enable order. The dedicated interrupt differs as intended. Status and the last trace entry must identify cause 1, E3 and PC 1. The test then aborts and checks reset state. This is a finite comparison alongside the [symbolic bounds](../../formal/bounds/).
+
+```sh
+python3 verification/bench/extra_concurrent.py > build/competition/paired-extra.txt
+diff -u reports/extensions/concurrent.txt build/competition/paired-extra.txt
+shasum -a 256 -c reports/extensions/evidence.sha256
+```

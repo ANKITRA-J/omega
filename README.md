@@ -30,6 +30,10 @@ Three [firmware images](docs/links.md) respond to external inputs on the unchang
 
 The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapper simulation and timing results. The live experiments used separate, instrumented wrappers.
 
+### Additional firmware experiments
+
+[Three single-engine programs](reports/extensions/) check HDLC frames, answer two MIL-STD-1553B transmit commands and read a synthetic SWD target with parity and bounded retry. In [eight matched simulations](reports/extensions/concurrent.txt), all three ran together while E3 attempted to override a driven output. Each of the eight pad values and enables matched its control for all 8,680 samples per pair. These Verilator experiments followed the paper and are excluded from board totals.
+
 ## Hardware experiments
 
 ### 60 MHz on pi3
@@ -119,6 +123,7 @@ The [baseline](reports/final-checks.json) has zero setup, hold, slew, capacitanc
 | [Blind-30 at `5a13741`](reports/blind30/README.md) | **15/30 sealed** (89/123 cases). After disclosure, a public-contract checker passed **30/30** (123/123) on identical firmware and rejected **39/39** broken controls. The original windows followed reference timing, including cumulative branch delays and a misclassified Manchester command. The archive preserves both grades and the adaptive launch assumptions. These were synthetic agent-authored simulation tasks with no external jury. |
 | [Functional campaigns](reports/competition/README.md) | 100,000 simulated mode 0 SPI exchanges and 10,000 paired fault trials on a separate UART-to-SPI workload. The [gate replay](reports/competition/timed.log) covers 257 SPI frames per extracted corner in one scenario. |
 | [Mutation and formal checks](reports/competition/priority3/README.md) | Of 2,873 selected mutants across five modules, simulation detected 2,725 and proofs classified the other 148 as equivalent under stated assumptions. |
+| [Guard and queue proofs](formal/bounds/) | Release on the deciding edge, six reachable veto causes and four per-destination queue proofs under equal traffic to the selected queue. |
 | [Checker audit](reports/meta-check.txt) | Eight isolated forced-acceptance tests detected, zero escapes. Each unmodified test passed first. The [probes](verification/meta_probes.py) use small connectivity and timing fixtures. This measures sensitivity to these faults only. |
 
 ## Limitations and open issues
