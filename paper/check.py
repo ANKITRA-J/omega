@@ -9,10 +9,7 @@ from pypdf import PdfReader
 
 here = Path(__file__).resolve().parent
 path = here/"Omega.pdf"
-first = sha256(path.read_bytes()).digest()
-subprocess.run([sys.executable, str(here/"build.py")],check=True)
-if sha256(path.read_bytes()).digest()!=first:
-    raise ValueError("PDF changed during rebuild")
+subprocess.run([sys.executable, str(here/"render.py"), "--compare"], check=True)
 doc = PdfReader(path)
 parts = re.split("^# ",(here/"text.md").read_text(),flags=re.M)[1:]
 if len(doc.pages)!=len(doc.outline) or len(doc.pages)!=len(parts) or not 18<=len(parts)<=25:
