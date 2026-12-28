@@ -1,0 +1,6 @@
+E0 127/256 words
+E1 241/256 words
+E2 126/256 words
+HDLC PASS 84 valid, 16 FCS flips, 2 bad flags, 1 stuffing error, 1 abort
+1553 RT PASS 8 replies, 360-cycle gap, 80 half-cell flips, 5 other commands
+SWD PASS 32 readbacks (16 retried), 32 parity errors, 1 WAIT limit, 2 FAULT, 5 invalid ACK
