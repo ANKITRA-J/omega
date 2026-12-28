@@ -1,0 +1,16 @@
+Accepted codec commands {7: 66, 0: 184, 1: 201, 6: 170, 4: 174, 5: 169, 2: 49, 3: 43}
+codec: 217 variants, source SHA-256 6f443261ded0da2fe778866d9fc08fea200b4464fcb93550ff36ae0c82eb2efa
+Control passed 4481 clocks
+codec {'killed': 193, 'survived': 24}
+seed=0x44f1, routes=16 {'contended': 4188, 'accepted': 5327, 'full_stalls': 3010, 'received': 5310, 'simultaneous': 2126, 'discarded': 17}
+fabric: 93 variants, source SHA-256 443e2e4c633e5e75d571882b0a9820e02eb15ee78f7be721aece7aa7bdcb8506
+Control passed 4101 clocks
+fabric {'killed': 93}
+Host lengths 56 frames 112
+host: 467 variants, source SHA-256 756e6d489dec07dd8e5660996445e79f477d8fe64232fb4e83bb149881b44e73
+Control passed 14505 clocks
+host {'killed': 331, 'survived': 136}
+Guard cause observations by lane {2: 55, 0: 18379, 1: 1080, 6: 23, 4: 17, 5: 16, 3: 18}
+guard: 94 variants, source SHA-256 924d0abf57ab5c72ee32aeb07af008110e5260ede2f1c65ff9959bae316b1f4d
+Control passed 4933 clocks
+guard {'killed': 93, 'survived': 1}

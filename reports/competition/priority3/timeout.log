@@ -1,0 +1,43 @@
+timeout base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Checking assertions in step 6..
+##   0:00:00  Checking assertions in step 7..
+##   0:00:00  Checking assertions in step 8..
+##   0:00:00  Checking assertions in step 9..
+##   0:00:00  Checking assertions in step 10..
+##   0:00:00  Checking assertions in step 11..
+##   0:00:01  Status: PASSED
+timeout induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 12..
+##   0:00:00  Trying induction in step 11..
+##   0:00:00  Trying induction in step 10..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
+timeout cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:00  Reached cover statement in step 5 at timeout_proof: verification/priority3/timeout.sv:90.13-90.53 ($verification/priority3/timeout.sv:90$cover$2886)
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:00  Checking cover reachability in step 6..
+##   0:00:00  Reached cover statement in step 6 at timeout_proof: verification/priority3/timeout.sv:88.13-88.66 ($verification/priority3/timeout.sv:88$cover$2873)
+##   0:00:00  Checking cover reachability in step 6..
+##   0:00:00  Checking cover reachability in step 7..
+##   0:00:00  Reached cover statement in step 7 at timeout_proof: verification/priority3/timeout.sv:89.13-89.65 ($verification/priority3/timeout.sv:89$cover$2880)
+##   0:00:00  Checking cover reachability in step 7..
+##   0:00:00  Checking cover reachability in step 8..
+##   0:00:00  Checking cover reachability in step 9..
+##   0:00:00  Checking cover reachability in step 10..
+##   0:00:00  Reached cover statement in step 10 at timeout_proof: verification/priority3/timeout.sv:91.13-91.59 ($verification/priority3/timeout.sv:91$cover$2890)
+##   0:00:00  Status: PASSED

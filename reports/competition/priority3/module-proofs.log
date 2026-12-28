@@ -1,0 +1,6 @@
+Negative control rejected valid 0 fdd5d5809096a32e46e637093bc3fd4dbbc4a8377d56c6275410ce08324ea33a
+host PASS 87 inductive equivalences
+Negative control rejected emit 0 a112ae3232bd530c7a5d4fa24ce81e479a8e844d4ff0ce13254aa9a4b3ea5ecb
+codec PASS 17 inductive equivalences
+Negative control rejected drive 0 c9daf35ef465d9d6c9e879f7c571eb87052653ba7d146176dc7e56754bb0fb91
+guard PASS 1 inductive equivalences

@@ -1,0 +1,4 @@
+engine: 2002 variants, source SHA-256 f55b3fff34d6f98c4ade1cfda780b97c850739f20100faee166159202a0725ba
+Control passed 214370 clocks
+Paused TICK controls passed for 2^11..2^23: ['2051', '4099', '8195', '16387', '32771', '65539', '131075', '262147', '524291', '1048579', '2097155', '4194307', '8388611']
+engine {'killed': 1959, 'survived': 43}

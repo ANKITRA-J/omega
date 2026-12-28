@@ -1,0 +1,4 @@
+Engine miter. Satisfiable reset and arbitrary step. Relation and all outputs checked.
+Negative control rejected age 0 afe98451b6da6e3253a12ea5545e7c292e02be8a1d27a3a31d778c237b9f2cf3
+Negative control rejected margin 14 e50f581a30e0a23ad5e04c9649d29950d9fd746c1422902655d8dfe662293744
+PASS 43 inductive equivalence checks

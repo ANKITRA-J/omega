@@ -61,6 +61,23 @@ Rows count applications, including one learning exercise. They carry no complian
 | 10BASE-T waveform | E2 | [Three precompiled 72-byte Manchester replays](ethernet.log) including preamble and FCS, 3,456 clocks each. Nonrepeating test exceeded memory. No PHY or network exchange. |
 | Pulse learning | E2 | [Host learns two exact widths](pattern_check.log) from synthetic edges and compiles a held-out message. This is a public exercise. |
 
+## Priority 3 · Mutation and formal checks
+
+[Full report, proof assumptions and per-variant logs](priority3/README.md) · [Recounted results](priority3/summary.log) · [Regression log](priority3/baseline.log)
+
+All 2,002 engine variants reproduced their original outcomes and first mismatch cycles. Additional tests caught 286 of 329 survivors. The other 43 passed an inductive equivalence check. The raw detection rate rose from 83.57% to **97.85%**. Simulation survivors are retained in the raw CSVs even when a separate proof establishes equivalence.
+
+| Source | Tested | Killed | Proven equivalent | Unresolved | Invalid | Timeout |
+|---|---:|---:|---:|---:|---:|---:|
+| Engine | 2,002 | 1,959 | 43 | 0 | 0 | 0 |
+| Guard and policy | 94 | 93 | 1 | 0 | 0 | 0 |
+| Fabric | 93 | 93 | 0 | 0 | 0 | 0 |
+| Codec | 217 | 200 | 17 | 0 | 0 | 0 |
+| Host | 467 | 380 | 87 | 0 | 0 | 0 |
+| **Total** | **2,873** | **2,725** | **148** | **0** | **0** | **0** |
+
+The proofs assume a synchronous two-state model and reset. Guard rules are static. The additional [timeout proof](priority3/timeout.log) checks queue stalls, final-cycle grants, WAIT expiry and recovery on restart. Run `python3 verification/priority3/results.py` to join the saved logs by digest, or `sh verification/priority3/run.sh` to rerun the campaign. This scope covers selected mutation sites and module interfaces.
+
 ## Stress and verification
 
 | Run | Measured result | Scope |
@@ -70,7 +87,7 @@ Rows count applications, including one learning exercise. They carry no complian
 | Paired fault trials [0](containment-0.log) · [2500](containment-2500.log) · [5000](containment-5000.log) · [7500](containment-7500.log) | 10,000 pairs, 120,871,301 cycles compared. 2,000 per cause. IRQ appeared 9 or 12 cycles after the external trigger. | Separate UART to SPI audit workload. One E3 instruction differs per pair. Ownership, illegal high, low limit, minimum width and turnaround. Verified SPI bytes, edge spacing, CRC and fault attribution. [Example trace](veto.csv). |
 | [Instruction model](reference-timers.log) | 10,049 cases, 3,223,000 matched cycles, 33 operations | 10,000 seeded programs plus 49 directed cases. Single lane, fixed input and ready queues. [Before timer cases](reference.log). |
 | [Queue reference](fabric.log) | 100,005 cycles, all 16 routes, 133,758 accepted, 133,352 received, 406 discarded at reset, 72,306 full stalls | Four Python deques against fabric RTL in Icarus. Separate from the instruction comparison. |
-| [Initial mutants](mutants-first.csv) → [timer cases added](mutants-timers.csv) | Same 2,002 variants. Kills increased from 1,455 to 1,673 (83.57%). 329 survived. | [41 programs](mutations.log) then [81](mutations-timers.log). Temporary engine assignment changes only. No invalids or timeouts. Equivalence unknown. |
+| [Initial mutants](mutants-first.csv) → [timer cases added](mutants-timers.csv) | Same 2,002 variants. Kills increased from 1,455 to 1,673 (83.57%). 329 survived. | [41 programs](mutations.log) then [81](mutations-timers.log). Temporary engine assignment changes only. No invalids or timeouts. This earlier run predates the [Priority 3 follow-up](priority3/README.md). |
 | [Additional formal checks](formal.log) | Policy and codec base, induction and cover passed at depth 6 | Selected state transitions, masks, CRC updates, start and kill behavior. Covers establish reachability. |
 | [SPI delay replay](timed.log) | 8-frame pilot then 257 frames at 16.666 ns in RTL and each extracted corner. Every previous-byte value checked. | One mode 0 scenario per corner. Icarus propagates instrumented delays. Setup and hold remain [STA results](../extracted.csv). |
 | [Blind harness](challenge.log) | Five practice vectors passed. Three broken programs and a mismatched digest rejected. | Zero blind attempts scored. |

@@ -8,7 +8,10 @@ Work on `interval-omega` in `js-tp-omega`. Leave the sibling `js-tp` alone. Keep
 
 ```sh
 git status --short --branch
+# Original campaigns through the 329 timer-suite survivors
 python3 verification/bench/audit_results.py
+# New cumulative results after directed tests and equivalence proofs
+python3 verification/priority3/results.py
 git diff --exit-code 554737d -- src spec reports/final-checks.json
 shasum -a 256 -c reports/design.sha256
 shasum -a 256 -c reports/competition/evidence.sha256
@@ -22,14 +25,14 @@ make competition
 
 - Run the [four-engine example](reports/competition/concurrent.svg). Explain what happens at cycle 2197, read the trace and compare the benign and vetoed executions. [Source](verification/bench/concurrency.py) and [capture](reports/competition/concurrent.csv).
 - The [25 applications](reports/competition/README.md) include interactive responders, finite transmitters and precomputed replay. The strongest demos are concurrent UART to stretched I²C with live SPI, PS/2 to SPI, single-register I²C target, LIN response, and a trained 256-byte burst with two CRCs.
-- Keep distinct the 100,000 SPI exchanges, 10,000 paired fault trials, 10,049 instruction cases, fabric run and 257 SPI frames per extracted corner. Model-based queue checks and single-lane program checks are separate. The 329 mutation survivors still need analysis.
+- Keep distinct the 100,000 SPI exchanges, 10,000 paired fault trials, 10,049 instruction cases, fabric run and 257 SPI frames per extracted corner. Model-based queue checks and single-lane program checks are separate. All 329 original engine survivors are accounted for in [Priority 3](reports/competition/priority3/README.md).
 - Keep the saved runs immutable. Use a new named folder for additional evidence. Record revision and local changes, commands, seeds, tool versions, complete denominators and failed attempts. Update the manifests when adding evidence.
 
 ## Next work in priority order
 
 1. **Arrange an independent challenge.** Use the [commitment procedure](docs/competition.md#blind-protocol-procedure). Have a separate evaluator hold private vectors before any firmware is written. Do not use an agent as both evaluator and implementer for the same test. Score 30 unfamiliar tasks, aiming for 27 on the first attempt. Publish failures, effort and reruns. Currently zero have been scored. Practice is public.
 2. **Obtain real pin evidence.** Use the owner's assigned node only after confirming board, JA/JD/A9 wiring and the exact images in [arty.md](docs/arty.md). Record the LED sanity run, then a single clean, flipped and recovered group. Save raw Pi logs and an independent JD capture with SCLK, CS and MOSI. Sweep rates and scale after the short run passes. The link wrapper exposes the burst workload. The full concurrent demo needs a separate verified wrapper with external P5–P7 and an input for the SPI controller. No board was programmed here.
-3. **Turn failures into tests.** Start with [survivors](reports/competition/mutants-timers.csv) for age (61), rx (48), fetch (30) and divider (30). Compare results by mutant digest. Try input transitions near sample boundaries, stalled queues, pause/resume and invalid framing. Mark equivalent only with a proof. Extend mutation beyond the engine into the fabric, guard and codec. Prove timeout bounds and recovery under explicit assumptions.
+3. **Mutation and formal gaps · completed for the selected pools.** The [recheck](reports/competition/priority3/recheck.log) reproduced the original 2,002 engine variants. New directed tests caught 286 of the 329 survivors, including every age, RX, fetch and divider variant. The other 43 passed inductive equivalence. Across five files, 2,725 of 2,873 variants were detected and 148 proved equivalent under the [documented assumptions](reports/competition/priority3/README.md). No timeout, invalid or unresolved cases. The [queue and WAIT proof](reports/competition/priority3/timeout.log) passed, including a restart cover. Reproduce with `sh verification/priority3/run.sh`. Future testing can target integration across engines, queues, codecs and the loader. Do not extrapolate the selected pools to full-chip coverage.
 4. **Deepen useful roles.** Test an adaptive SPI to UART path and sustained multi-register I²C exchanges. Explore a genuine conditional reply under an external peer. Scope where the host must rearm, what happens during drift and how long recovery takes. Use independent waveform decoders. The present trials cover program violations, not all external stuck lines, glitches or contention.
 5. **Increase delay coverage.** Prioritize the simultaneous veto workload, I²C stretch, timeout and CRC recovery on all three corners. The 257-frame sweep is one scenario per corner. Do not inflate it into a 250-scenario campaign.
 6. **Release checks.** Resolve VPWR and strict device LVS with PDK maintainers before a release claim. IR drop is unverified. The [stock GDS workflow](.github/workflows/gds.yaml) rebuilds the design. Verify its actual artifact and hash before claiming it reproduces the local route. Local test and formal runs passed. Remote Actions, public release and submission have not run. No push without owner approval.
