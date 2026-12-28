@@ -1,0 +1,18 @@
+nom_slow_1p08V_125C
+97473 interconnect delays, 96 SRAM delays, 138217 standard cell paths
+Finished annotation
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 CRC=d1f173d7 readback=d1f173d7
+inject=1 cycles=55945 SPI=00ff55aa8101fd73 CRC=d1f173d7 readback=67b0b9e0
+Timed bursts passed
+nom_typ_1p20V_25C
+97473 interconnect delays, 96 SRAM delays, 138217 standard cell paths
+Finished annotation
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 CRC=d1f173d7 readback=d1f173d7
+inject=1 cycles=55945 SPI=00ff55aa8101fd73 CRC=d1f173d7 readback=67b0b9e0
+Timed bursts passed
+nom_fast_1p32V_m40C
+97473 interconnect delays, 96 SRAM delays, 138217 standard cell paths
+Finished annotation
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 CRC=d1f173d7 readback=d1f173d7
+inject=1 cycles=55945 SPI=00ff55aa8101fd73 CRC=d1f173d7 readback=67b0b9e0
+Timed bursts passed

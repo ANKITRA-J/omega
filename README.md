@@ -2,7 +2,9 @@
 
 A four-engine programmable I/O processor for an 8×4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine has its own instruction SRAM. A byte can travel to another engine together with the measured duration of a bit. The receiver can then use that duration to schedule its own edges.
 
-**60 MHz extracted timing passed.** On the filled four-engine layout, all three corners have zero setup, hold, slew, capacitance and fanout violations at 16.666 ns. Slow setup has +1.207 ns margin and fast hold has +0.0169 ns. Detailed routing and antenna checks each ended at zero. Device-level LVS and the VPWR grid check remain open. Both Arty A7-35T variants and the ULX3S demo meet their respective 25 MHz FPGA constraints in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
+**60 MHz extracted timing passed.** On the filled four-engine layout, all three corners have zero setup, hold, slew, capacitance and fanout violations at 16.666 ns. Slow setup has +1.207 ns margin and fast hold has +0.0169 ns. Detailed routing and antenna checks each ended at zero. The [filled layout](reports/final-layout.png) passed 10/10 Tiny Tapeout prechecks, metal connectivity, boundary LVS and [all three timed replays](reports/timed-final.txt). **Device-level LVS and the VPWR grid check still fail.**
+
+Both Arty A7-35T variants and the ULX3S demo meet their respective 25 MHz FPGA constraints in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
 
 ## Run the two fault demonstrations
 

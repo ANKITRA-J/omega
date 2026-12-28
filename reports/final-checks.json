@@ -1,0 +1,160 @@
+{
+  "inputs_sha256": {
+    "nl": "5c6b9d7699ef4b57799595070499f8c57eca89af55fcd1c87539b0778d37d871",
+    "pnl": "0dbe2f6c1dbf5b0696e6791e743284a9f37e3217a22713955979f1bf862997df",
+    "def": "e9cc098d4c84eb8964a5aeffa13518641ab6231cdc1d5a00d1f710df723dad21",
+    "odb": "b06875cf445fb5bfce45146f2e971cbdc760ddc2126e8880e07439e458b6bf39",
+    "gds": "70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2",
+    "lef": "aa6f8ba56a9d503c18187214d9030ae7b1bb1abf1f02b18602e98d5ddf642120",
+    "png": "286e3fffec01d62eebb9618dd778efe97d9571cd191c4df54f8bf408762ebd97",
+    "info": "f67f67ac0bd3d8f0b1c42053e9d7d0568c0359224e2364195ecdbcf172bbd69b",
+    "nom_slow_1p08V_125C": "0be170870e66c6401e61fb31568a2bf6d1c0455d76ed5d04da37ff9aa2880449",
+    "nom_typ_1p20V_25C": "2586dc4fc18455bf4687db3223b79dd0c48966dff98d7242b5368f703cac825a",
+    "nom_fast_1p32V_m40C": "46281443e2f87a1e25a17c93edde04496f30ad4d1cc0654582a363d7145b3cbf",
+    "spef_nom_*": "af7034bebf0492773f783b850e1fae9a1447c91e0363ebf34091a6d3db1ae499"
+  },
+  "extracted": [
+    [
+      "filled",
+      16.666,
+      "slow_1p08V_125C",
+      1.206608,
+      0.420016,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      "filled",
+      16.666,
+      "typ_1p20V_25C",
+      5.986198,
+      0.172049,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      "filled",
+      16.666,
+      "fast_1p32V_m40C",
+      8.527636,
+      0.016895,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "checks": {
+    "precheck": "PASS",
+    "metal": "PASS",
+    "full_lvs": "FAIL",
+    "boundary_lvs": "PASS",
+    "nom_slow_1p08V_125C": "PASS",
+    "nom_typ_1p20V_25C": "PASS",
+    "nom_fast_1p32V_m40C": "PASS"
+  },
+  "precheck_passed": [
+    "KLayout pin label overlapping drawing",
+    "KLayout SG13CMOS5L DRC",
+    "KLayout zero area",
+    "KLayout Checks",
+    "Pin check",
+    "Boundary check",
+    "Layer check",
+    "Cell name check",
+    "Analog pin check",
+    "Verilog syntax check"
+  ],
+  "sram_controls": {
+    "RM_IHPSG13_1P_256x16_c2_bm_bist": {
+      "status": "FAIL",
+      "failed_child": "RSC_IHPSG13_CDLYX1_DUMMY",
+      "source_sha256": {
+        "cdl": "f7918bfd22caa5b317bd2222adbdf700588e93c9c55a131a753fa6227abb2c53",
+        "gds": "763ddd53d812e0400c2cb89af192a0000d7b3f27e049de93aef41a2be9b547c6"
+      },
+      "failed_child_devices": {
+        "extracted": [
+          "sg13_lv_nmos",
+          "sg13_lv_pmos",
+          "res_metal1"
+        ],
+        "reference": [
+          "sg13_lv_nmos",
+          "sg13_lv_pmos",
+          "LVSRES"
+        ]
+      },
+      "reference_only_circuits": [
+        "RSC_IHPSG13_CINVX2",
+        "RSC_IHPSG13_CINVX8",
+        "RSC_IHPSG13_FILLCAP4",
+        "RSC_IHPSG13_FILLCAP8"
+      ],
+      "macro_comparison": "Skipped"
+    },
+    "RM_IHPSG13_1P_512x32_c2_bm_bist": {
+      "status": "FAIL",
+      "failed_child": "RSC_IHPSG13_CDLYX1_DUMMY",
+      "source_sha256": {
+        "cdl": "8c12371fc9839e797753ac9c228fca30ae03d3c0c7252b33dd4bc882f341f204",
+        "gds": "c0da50c3e63190f49776e0f5127ae241500605f2f6c9cf6000b625a0772560d1"
+      },
+      "failed_child_devices": {
+        "extracted": [
+          "sg13_lv_nmos",
+          "sg13_lv_pmos",
+          "res_metal1"
+        ],
+        "reference": [
+          "sg13_lv_nmos",
+          "sg13_lv_pmos",
+          "LVSRES"
+        ]
+      },
+      "reference_only_circuits": [
+        "RSC_IHPSG13_CINVX2",
+        "RSC_IHPSG13_CINVX8",
+        "RSC_IHPSG13_FILLCAP4",
+        "RSC_IHPSG13_FILLCAP8"
+      ],
+      "macro_comparison": "Skipped"
+    }
+  },
+  "physical": {
+    "route__drc_errors": 0,
+    "design__instance__count__class:fill_cell": 44552,
+    "design__instance__count__class:antenna_cell": 63,
+    "antenna_after_fill": [
+      "[INFO ANT-0002] Found 0 net violations.",
+      "[INFO ANT-0001] Found 0 pin violations."
+    ],
+    "pdk": "ihp-sg13cmos5l",
+    "instances": 89654,
+    "nets_missing_parasitics_after_filtering": {
+      "nom_slow_1p08V_125C": 0,
+      "nom_typ_1p20V_25C": 0,
+      "nom_fast_1p32V_m40C": 0
+    },
+    "final_post_repair_router_markers": [
+      0,
+      0,
+      0
+    ],
+    "post_fill_antenna_pins": 0,
+    "post_fill_antenna_nets": 0
+  },
+  "power_grid": {
+    "VGND": "PASS",
+    "VPWR": "FAIL",
+    "VPWR_obstruction_warnings": 49,
+    "source_Metal4_intersections": 0
+  }
+}

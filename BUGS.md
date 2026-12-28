@@ -8,7 +8,7 @@
 
 ## Closed on the filled 60 MHz route
 
-The [final extracted results](reports/extracted.csv) have zero setup, hold, slew, capacitance and fanout violations in every corner. Slow setup is +1.206608 ns. Fast hold is only +0.016895 ns. The [fast hold path](reports/final-min.rpt) includes clock distribution and uncertainty. Even small routing or constraint changes need a fresh extraction and timing run. The default diode repair overloaded two nets. Rerouting them with the [checkpoint-specific changes](tools/antenna_jumpers.py) cleared the overloads. The filled design has zero antenna violations and the router ended with zero markers. Earlier single-marker and electrically failing experiments are retired.
+The [final extracted results](reports/extracted.csv) have zero setup, hold, slew, capacitance and fanout violations in every corner. Slow setup is +1.206608 ns. Fast hold is only +0.016895 ns. The [fast hold path](reports/final-min.rpt) includes clock distribution and uncertainty. Even small routing or constraint changes need a fresh extraction and timing run. The default diode repair overloaded two nets. Rerouting them with the [checkpoint-specific changes](tools/antenna_jumpers.py) cleared the overloads. The filled design has zero antenna violations and the router ended with zero markers. All three [timed burst replays](reports/timed-final.txt) passed on the [same checkpoint](reports/final-checks.json). Earlier single-marker and electrically failing experiments are retired.
 
 ## Functional boundaries
 

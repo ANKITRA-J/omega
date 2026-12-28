@@ -2,6 +2,8 @@
 
 All results here are local runs on the four-engine design. [Source hashes](design.sha256) identify the tested RTL, firmware, tools and verification inputs. The single-engine Interval reports belong to a separate build.
 
+**[Final 60 MHz results](#filled-delay-2-route-at-60-mhz)** · [Layout](final-layout.png) · [Verification inputs and results](final-checks.json) · [Release blockers](../BUGS.md)
+
 ## Functional checks
 
 | Check | Result |
@@ -51,17 +53,24 @@ The [slow setup path](final-max.rpt) and [fast hold path](final-min.rpt) include
 
 ### Verification of the filled layout
 
-The following tests use the same GDS, with SHA-256 `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`.
+The [checkpoint manifest](final-checks.json) binds the two netlists, DEF, ODB, LEF, layout image, project metadata, extracted SPEF and all three SDFs to one filled GDS. The GDS has SHA-256 `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`.
 
 | Check | Result | Coverage |
 |---|---|---|
 | [Tiny Tapeout precheck](final-precheck.xml) | 10/10 passed | Includes SG13CMOS5L KLayout DRC, zero-area, labels, pins and boundary |
 | [Metal connectivity](final-metal.txt) | Passed | 45,078 named nets, 45,078 distinct clusters, 322,307 probes. Zero unresolved points, split nets or shared clusters |
 | [SRAM-boundary LVS](final-boundary.txt) | Match | 57 circuits, 45,151 top-level nets and 68,390 instances. Swapping two address pins on IMEM0 made the comparison fail |
+| [Timed burst replay](timed-final.txt) | Passed in all three corners | Clean and corrupted readback at 16.666 ns. Each replay used 97,473 interconnect delays, 96 SRAM delays and 138,217 standard-cell paths |
 | [Strict device-level LVS](final-lvs.json) | **Failed** | 80 circuit pairs matched. The dummy delay cell did not match. Four reference-only circuits were flagged. The two memories and top-level comparison were skipped |
 | [Power grid](power-warnings.log) | VGND passed, **VPWR failed** | 49 flagged SRAM obstruction boxes. No intersection with source SRAM Metal4 drawing geometry |
 
 The LVS and DEF net counts differ because KLayout simplifies device circuits while the metal check follows named DEF nets, including both supplies. The boundary comparison removes only the memory interiors. Both [standalone memory controls](sram-controls.json) reproduce the resistor mismatch in `RSC_IHPSG13_CDLYX1_DUMMY` and the four reference-only circuits. These results leave strict device LVS open. The top-level power checks on the filled layout reproduced the earlier [SRAM contact table](sram-contacts.csv) and all 49 VPWR warnings. Independent metal connectivity does not verify voltage drop.
+
+Each burst took 55,945 cycles. All corners emitted the same SPI payload `00ff55aa8101fd73`. Clean readback matched the source CRC `d1f173d7`. Flipping the return bit changed the readback CRC to `67b0b9e0`. Icarus checks propagation delays in this test. Setup and hold come from static timing analysis.
+
+![KLayout rendering of the filled four-engine Omega design and five SRAM macros](final-layout.png)
+
+The local archive under `build/physical/final` contains the verified inputs and raw reports. Its GDS is `gds/tt_um_ankitraj_interval.gds`. The large binary views and full LVS database stay outside Git. The repository tracks the rendering, hashes and compact reports.
 
 ### Routing and antenna repair
 
