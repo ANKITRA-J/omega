@@ -1,0 +1,36 @@
+{
+  "status": "FAIL",
+  "gds_sha256": "70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2",
+  "reference_cdl_sha256": "79ca660c708395efa9b992b740639fb3332c631d6695423df03a64a7251a41f2",
+  "database_sha256": "fb5017f8df6631b62c3bbac53a27e3e949b5f42cf02636f7dbc6f45f2788741a",
+  "circuit_status": {
+    "Mismatch": 4,
+    "Skipped": 3,
+    "Match": 80,
+    "NoMatch": 1
+  },
+  "reference_only_circuits": [
+    "RSC_IHPSG13_CINVX2",
+    "RSC_IHPSG13_CINVX8",
+    "RSC_IHPSG13_FILLCAP4",
+    "RSC_IHPSG13_FILLCAP8"
+  ],
+  "skipped": [
+    "RM_IHPSG13_1P_256x16_c2_bm_bist",
+    "RM_IHPSG13_1P_512x32_c2_bm_bist",
+    "tt_um_ankitraj_interval"
+  ],
+  "failed_child": "RSC_IHPSG13_CDLYX1_DUMMY",
+  "failed_child_devices": {
+    "extracted": [
+      "sg13_lv_nmos",
+      "sg13_lv_pmos",
+      "res_metal1"
+    ],
+    "reference": [
+      "sg13_lv_nmos",
+      "sg13_lv_pmos",
+      "LVSRES"
+    ]
+  }
+}

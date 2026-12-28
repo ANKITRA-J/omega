@@ -1,5 +1,6 @@
 """Run independent checks on a single filled Omega layout and its extracted timing."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -66,14 +67,20 @@ def main():
     def record():
         (out/'checks.json').write_text(json.dumps(results, indent=2)+'\n')
 
-    def execute(label, script, *arguments, cwd=ROOT):
-        print('Checking', label, flush=True)
+    def run_check(label, script, *arguments, cwd=ROOT):
         with (out/(label+'.log')).open('x') as log:
             proc = subprocess.run([sys.executable, script, *arguments], cwd=cwd,
                                   stdout=log, stderr=subprocess.STDOUT)
-        results['checks'][label] = 'PASS' if proc.returncode == 0 else 'FAIL'
-        record()
         return proc.returncode == 0
+
+    def finish(label, passed):
+        results['checks'][label] = 'PASS' if passed else 'FAIL'
+        record()
+        return passed
+
+    def execute(label, *args, **kwargs):
+        print('Checking', label, flush=True)
+        return finish(label, run_check(label, *args, **kwargs))
 
     record()
     tt = out/'tt'
@@ -85,23 +92,30 @@ def main():
               'lef': tt/(TOP+'.lef'), 'pnl': tt/(TOP+'.v')}
     for key, target in inputs.items():
         shutil.copyfile(paths[key], target)
-    execute('precheck', 'precheck.py', '--gds', tt/(TOP+'.gds'), '--tech', PDK, cwd=tt/'precheck')
-    if hashes(inputs) != {k: results['inputs_sha256'][k] for k in inputs}:
-        sys.exit('Staged precheck inputs differ from the signed checkpoint')
-    report = tt/'precheck/reports/results.xml'
-    cases = list(ET.parse(report).iter('testcase')) if report.exists() else []
-    results['precheck_passed'] = [c.get('name') for c in cases if not any(
-        child.tag in ('error', 'failure', 'skipped') for child in c)]
-    if len(cases) != 10 or len(set(results['precheck_passed'])) != 10:
-        results['checks']['precheck'] = 'FAIL'
-    execute('metal', 'tools/check_metal.py', paths['gds'], paths['def'])
-    full = execute('full_lvs', 'tools/direct_lvs.py', paths['gds'], paths['odb'], out/'lvs')
-    db = out/'lvs/compare'/(TOP+'.lvsdb')
-    if not full and controls.exists():
-        results['sram_controls'] = json.loads(controls.read_text())
-    execute('boundary_lvs', 'tools/boundary_lvs.py', db, '--negative-control')
-    for corner in CORNERS:
-        execute(corner, 'tools/timed.py', paths['nl'], paths[corner], '--output', out/corner)
+    # Each delay simulation writes only inside its own directory. Keep all
+    # updates to the verification record in the main thread.
+    with ThreadPoolExecutor(max_workers=len(CORNERS)) as pool:
+        print('Checking delays for', ', '.join(CORNERS), flush=True)
+        timed = {corner: pool.submit(run_check, corner, 'tools/timed.py', paths['nl'],
+                                     paths[corner], '--output', out/corner)
+                 for corner in CORNERS}
+        execute('precheck', 'precheck.py', '--gds', tt/(TOP+'.gds'), '--tech', PDK, cwd=tt/'precheck')
+        if hashes(inputs) != {k: results['inputs_sha256'][k] for k in inputs}:
+            sys.exit('Staged precheck inputs differ from the signed checkpoint')
+        report = tt/'precheck/reports/results.xml'
+        cases = list(ET.parse(report).iter('testcase')) if report.exists() else []
+        results['precheck_passed'] = [c.get('name') for c in cases if not any(
+            child.tag in ('error', 'failure', 'skipped') for child in c)]
+        if len(cases) != 10 or len(set(results['precheck_passed'])) != 10:
+            results['checks']['precheck'] = 'FAIL'
+        execute('metal', 'tools/check_metal.py', paths['gds'], paths['def'])
+        full = execute('full_lvs', 'tools/direct_lvs.py', paths['gds'], paths['odb'], out/'lvs')
+        db = out/'lvs/compare'/(TOP+'.lvsdb')
+        if not full and controls.exists():
+            results['sram_controls'] = json.loads(controls.read_text())
+        execute('boundary_lvs', 'tools/boundary_lvs.py', db, '--negative-control')
+        for corner, job in timed.items():
+            finish(corner, job.result())
     if hashes(paths) != results['inputs_sha256']:
         sys.exit('Checkpoint changed while checks ran')
     record()

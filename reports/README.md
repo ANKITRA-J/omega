@@ -49,6 +49,20 @@ The four-engine design meets the 16.666 ns target with a propagated clock, 0.25 
 
 The [slow setup path](final-max.rpt) and [fast hold path](final-min.rpt) include the routed clock paths. The fast corner uses the PDK's −40 °C standard cells and the specified −55 °C fast SRAM models. Each STA run listed 73 outputs without parasitics. All 73 are unconnected outputs of clock-load cells. The count of unannotated connected nets after filtering was zero in every corner, with zero partially annotated drivers.
 
+### Verification of the filled layout
+
+The following tests use the same GDS, with SHA-256 `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`.
+
+| Check | Result | Coverage |
+|---|---|---|
+| [Tiny Tapeout precheck](final-precheck.xml) | 10/10 passed | Includes SG13CMOS5L KLayout DRC, zero-area, labels, pins and boundary |
+| [Metal connectivity](final-metal.txt) | Passed | 45,078 named nets, 45,078 distinct clusters, 322,307 probes. Zero unresolved points, split nets or shared clusters |
+| [SRAM-boundary LVS](final-boundary.txt) | Match | 57 circuits, 45,151 top-level nets and 68,390 instances. Swapping two address pins on IMEM0 made the comparison fail |
+| [Strict device-level LVS](final-lvs.json) | **Failed** | 80 circuit pairs matched. The dummy delay cell did not match. Four reference-only circuits were flagged. The two memories and top-level comparison were skipped |
+| [Power grid](power-warnings.log) | VGND passed, **VPWR failed** | 49 flagged SRAM obstruction boxes. No intersection with source SRAM Metal4 drawing geometry |
+
+The LVS and DEF net counts differ because KLayout simplifies device circuits while the metal check follows named DEF nets, including both supplies. The boundary comparison removes only the memory interiors. Both [standalone memory controls](sram-controls.json) reproduce the resistor mismatch in `RSC_IHPSG13_CDLYX1_DUMMY` and the four reference-only circuits. These results leave strict device LVS open. The top-level power checks on the filled layout reproduced the earlier [SRAM contact table](sram-contacts.csv) and all 49 VPWR warnings. Independent metal connectivity does not verify voltage drop.
+
 ### Routing and antenna repair
 
 The [sized netlist](guides.json) reached zero detailed-route markers after a restart from pass 13. The default antenna repair added pins to two nets already at eight loads. [Two local layer changes](../tools/antenna_jumpers.py) seeded another detailed route. OpenROAD retained the output jump on `uio_out[1]` and resolved the spacing on `engines[1].cpu.period[0]` by routing a span on Metal4. The netlist before diode insertion still matched the tested global netlist byte for byte.

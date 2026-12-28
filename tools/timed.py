@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 import re
 import subprocess
-import sys
+from selftest import write_boot
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP = 'tt_um_ankitraj_interval'
@@ -100,7 +100,7 @@ def instrument(netlist, wires, ram):
 
 
 def replay(path, nl, out):
-    out.mkdir(parents=True, exist_ok=True)
+    write_boot(out)
     cell_sdf, wires, ram = split_sdf(path.read_text())
     (out/'cells.sdf').write_text(cell_sdf)
     (out/'timed.v').write_text(instrument(nl.read_text(), wires, ram))
@@ -113,7 +113,7 @@ def replay(path, nl, out):
         ".uio_oe(enables),.ena(1'b1),.clk(clk),.rst_n(rst_n))"))
     lib = Path(os.environ['PDK_ROOT'])/'ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog'
     cmd = ['iverilog','-g2012','-gspecify','-Ttyp','-DFUNCTIONAL','-DSIM',
-           '-I'+str(ROOT/'build'),'-s','timed_tb','-o','demo.vvp',
+           '-I'+str(out),'-s','timed_tb','-o','demo.vvp',
            *sorted((ROOT/'test/sram_model').glob('*.v')), lib/'sg13cmos5l_udp.v',
            lib/'sg13cmos5l_stdcell.v','timed.v','fixture.v',ROOT/'verification/timed_tb.v']
     with (out/'compile.log').open('w') as f:
@@ -135,5 +135,4 @@ if __name__ == '__main__':
     if a.output:
         a.output = a.output.resolve()
         a.output.mkdir(parents=True, exist_ok=False)
-    subprocess.run([sys.executable, ROOT/'tools/selftest.py'], check=True)
     replay(a.sdf, a.netlist, a.output or ROOT/'build/timing'/a.sdf.stem)

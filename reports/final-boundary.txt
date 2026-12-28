@@ -1,0 +1,5 @@
+Matched top-level nets 45151
+Matched top-level instances 68390
+Matched 57 circuits with SRAM interiors excluded. Full LVS is separate.
+Swapped two address wires on IMEM0
+Negative control detected
