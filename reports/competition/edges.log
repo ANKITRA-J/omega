@@ -1,0 +1,6 @@
+PASS Microwire x16 READ 0x15, four replies and a bad dummy
+PASS quadrature x1 four direction sequences and a missing edge
+PASS single WS2812-style 24-bit GRB, widths 20/38 and period 75
+RC6 mode 0 words 108 scheduled clocks 1546686
+RC6 mode 0 words 108 scheduled clocks 1546686
+PASS RC-6 mode 0 envelopes for both toggles

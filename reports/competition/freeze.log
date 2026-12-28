@@ -1,0 +1,8 @@
+Verified 554737d548d1ce9f98073ccb86909ce1a8aa3d44 src spec reports/final-checks.json
+GDS SHA-256 70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2
+Archived evidence (no sign-off rerun)
+filled 16.666 slow_1p08V_125C 1.206608 0.420016 0 0 0 0 0
+filled 16.666 typ_1p20V_25C 5.986198 0.172049 0 0 0 0 0
+filled 16.666 fast_1p32V_m40C 8.527636 0.016895 0 0 0 0 0
+{'precheck': 'PASS', 'metal': 'PASS', 'full_lvs': 'FAIL', 'boundary_lvs': 'PASS', 'nom_slow_1p08V_125C': 'PASS', 'nom_typ_1p20V_25C': 'PASS', 'nom_fast_1p32V_m40C': 'PASS'}
+{'VGND': 'PASS', 'VPWR': 'FAIL', 'VPWR_obstruction_warnings': 49, 'source_Metal4_intersections': 0}

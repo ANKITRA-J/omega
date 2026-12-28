@@ -1,0 +1,45 @@
+PYTHON="python3" sh verification/bench/run.sh
+Run logs in build/competition/run.MDQk4XjB
+Running build
+- Verilator: Walltime 3.139 s (elab=0.009, cvt=0.072, bld=3.042); cpu 0.102 s on 3 threads; allocated 40.078 MB
+Running assembly
+OK
+Running peers
+PASS PS/2 device input -> SPI mode 0: 24 good, 72 malformed suppressed; half cycles 1900/2400/2950, SPI half 30
+Running scan
+PASS SWD DP read: 5 exact reads, 5 bad parity (host), WAIT and FAULT signaled
+Running rom
+PASS 2 valid, 2 host CRC rejects, 1 absent device, 1 calibration
+Running concurrency
+PASS 8 matched pairs, P0..P6 every cycle, actual stretch, 3 SPI replies, host abort
+Running pattern_check
+PASS finite pin schedules and host decoder checks
+Running frames
+PASS digital TXD frame checks, 9 corrupted CAN captures rejected by decoder
+Running symbols
+PASS USB LS symbols + PID monitor, 5 damaged captures rejected, S/PDIF stereo frame pairs
+Running edges
+PASS RC-6 mode 0 envelopes for both toggles
+Running ethernet
+Expected capacity rejection for non-repeating payload
+Running lin
+PASS 9 LIN responses at 3 bit periods, 15 malformed/unmatched suppressed
+Running check_tools
+PASS SVG generated from measured pin activity
+Running host_check
+OK
+Running challenge
+PASS practice only: five examples, three broken programs and one digest mismatch rejected
+Running fabric
+$VERIFY/verification/bench/fabric_tb.v:37: $finish called at 1000060000 (1ps)
+Running spi
+PASS missing clock timeout, MISO released
+Running stream
+PASS 35 bursts
+Running containment
+PASS pairs=20 compared_cycles=238160 per_cause={1: 4, 2: 4, 3: 4, 4: 4, 5: 4} trigger_to_irq={9: 16, 12: 4}
+Running reference
+adapt=305 after=53 anchor=35 call=69 clear=228 count=32 delay=109 get=276 halt=69 if=32 imm=186 in=245 invert=273 jmp=32 late=53 load=231 loop=82 mark=46 nop=268 out=250 period=260 pin=265 put=197 readreg=262 reject=1 ret=65 save=233 scale=16 seek=36 store=238 swap=263 tick=35 wait=74
+Running replay-rtl
+
+PASS build/competition/run.MDQk4XjB

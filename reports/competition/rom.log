@@ -1,0 +1,5 @@
+READ ROM -> SPI 280102030405069e host_syndrome 0
+READ ROM -> SPI 280102030405069f host_syndrome 94
+READ ROM -> SPI 107abd004321ffea host_syndrome 0
+READ ROM -> SPI 107abd004321ffeb host_syndrome 94
+PASS 2 valid, 2 host CRC rejects, 1 absent device, 1 calibration

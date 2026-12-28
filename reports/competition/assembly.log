@@ -1,0 +1,9 @@
+test_binary (__main__.TestAssembly.test_binary) ... ok
+test_bounds (__main__.TestAssembly.test_bounds) ... ok
+test_firmware (__main__.TestAssembly.test_firmware) ... ok
+test_wire (__main__.TestAssembly.test_wire) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.140s
+
+OK

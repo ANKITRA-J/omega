@@ -1,0 +1,2 @@
+PASS JTAG reset/IDCODE scan: 5 exact reads, 5 invalid bit-0 controls (host)
+PASS SWD DP read: 5 exact reads, 5 bad parity (host), WAIT and FAULT signaled

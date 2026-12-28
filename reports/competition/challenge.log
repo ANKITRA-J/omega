@@ -1,0 +1,2 @@
+{"id": "practice-minimum-width", "words": {"0": 8}, "boot_sha256": "56d88d4367ae077610c92d88b8b2c8e10aec643d6875d0b3c063256541eb280f", "results": {"short": "pass", "below": "pass", "at": "pass", "above": "pass", "long": "pass"}, "passed": true}
+PASS practice only: five examples, three broken programs and one digest mismatch rejected

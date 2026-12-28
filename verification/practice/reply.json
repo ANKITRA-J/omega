@@ -1,0 +1,7 @@
+{
+  "id": "practice-minimum-width",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nafter 80\nlate reply\nhalt\nreply: pin 2 low @9\npin 2 z\nhalt"
+  },
+  "configuration": [[0, 2, 4]]
+}

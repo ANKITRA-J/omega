@@ -1,0 +1,12 @@
+Passed 10000
+Passed 20000
+Passed 30000
+Passed 40000
+Passed 50000
+Passed 60000
+Passed 70000
+Passed 80000
+Passed 90000
+Passed 100000
+PASS seed=0x5e1 SPI target mode 0 transactions=100000 bits_each_way=800000 cycles=30547008 half_cycles=[10, 12, 15, 20, 30]
+PASS missing clock timeout, MISO released

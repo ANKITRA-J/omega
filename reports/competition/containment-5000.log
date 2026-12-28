@@ -1,0 +1,7 @@
+Verilator paired audit seed=0xa617 + index, start=5000, count=2500
+Passed through 5499
+Passed through 5999
+Passed through 6499
+Passed through 6999
+Passed through 7499
+PASS pairs=2500 compared_cycles=30282749 per_cause={1: 500, 2: 500, 3: 500, 4: 500, 5: 500} trigger_to_irq={9: 2000, 12: 500}

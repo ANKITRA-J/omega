@@ -1,0 +1,5 @@
+PASS pin, deadline, duplicate owner, lane, burst, payload and memory bounds
+normal words [24, 42, 12, 6] host frames 91
+veto words [24, 42, 12, 6] host frames 91
+256B words [61, 55, 44, 47] host frames 217
+PASS SVG generated from measured pin activity

@@ -18,6 +18,7 @@ jobs:
           export VERILATOR_ROOT="$(python -c 'import pathlib,verilator; print(pathlib.Path(verilator.__file__).parent)')"
           export PATH="$VERILATOR_ROOT/bin:$PATH"
           make test parity mutations lint selftest arty-sim
+          make competition
       - name: Archive pin traces and test results
         if: always()
         uses: actions/upload-artifact@v7
@@ -27,3 +28,4 @@ jobs:
             build/*/results.xml
             build/*/simulation.log
             build/*/*.csv
+            build/competition/run.*/

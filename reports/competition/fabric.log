@@ -1,0 +1,3 @@
+seed=0x44f1, routes=16 {'contended': 100472, 'accepted': 133758, 'full_stalls': 72306, 'received': 133352, 'simultaneous': 54777, 'discarded': 406}
+PASS 100005 fabric cycles, grants, occupancy and every valid head
+verification/bench/fabric_tb.v:37: $finish called at 1000060000 (1ps)

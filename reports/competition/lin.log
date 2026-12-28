@@ -1,0 +1,10 @@
+PID e2 period=3125 response=1243c7 start=4691 words=78
+PID a3 period=3125 response=124374a5ec start=4691 words=82
+PID 64 period=3125 response=124374a5d6073869ac start=4691 words=90
+PID e2 period=3750 response=1243c7 start=5629 words=78
+PID a3 period=3750 response=124374a5ec start=5629 words=82
+PID 64 period=3750 response=124374a5d6073869ac start=5629 words=90
+PID e2 period=6250 response=1243c7 start=9379 words=78
+PID a3 period=6250 response=124374a5ec start=9379 words=82
+PID 64 period=6250 response=124374a5d6073869ac start=9379 words=90
+PASS 9 LIN responses at 3 bit periods, 15 malformed/unmatched suppressed

@@ -6,7 +6,31 @@ A four-engine programmable I/O processor for an 8×4 Tiny Tapeout slot on IHP SG
 
 Both Arty A7-35T variants and the ULX3S demo meet their respective 25 MHz FPGA constraints in nextpnr. See [measured results](reports/README.md) and [remaining risks](BUGS.md). This branch uses a different instruction set and host interface from the single-engine Interval design.
 
-## Run the two fault demonstrations
+## Watch a fault during concurrent traffic
+
+With Python alone, run `python3 verification/bench/audit_results.py` to verify both manifests, decode the saved capture and recount the fault and mutation campaigns.
+
+Run `make competition` with [these tools](docs/competition.md). The chip learns a UART rate, forwards C7 to an I²C target that stretches the clock, and serves a separate SPI controller. At cycle **2197** the fourth program tries to drive an open-drain pin high. The guard releases P7 and records the offending instruction. The first three engines finish. Their pin levels and output enables match a benign execution cycle for cycle. The host reads the trace and issues abort to reset the workload.
+
+![Captured SPI, I²C and guard signals at the veto](reports/competition/concurrent.svg)
+
+[Raw capture](reports/competition/concurrent.csv) · [Paired test](verification/bench/concurrency.py) · [25 applications and E0–E7 evidence](reports/competition/README.md) · [Competitor comparison](HANDOFF.md#how-to-compete-on-evidence) · [Plan](COMPETITION.md)
+
+A separate UART to SPI test passed **10,000 paired fault trials** across five guard rules. The mode 0 SPI target passed **100,000 simulated transactions** and a [257-frame gate replay](reports/competition/timed.log) at each corner. The [burst generator](tools/stream.py) supports lengths 1–256. These results come from simulation. Physical board runs and independently held-out challenges are pending.
+
+### Filled layout at 60 MHz
+
+| Extracted corner | Setup slack (ns) | Hold slack (ns) | Setup / hold / slew / cap / fanout violations |
+|---|---:|---:|---|
+| Slow | +1.206608 | +0.420016 | 0 / 0 / 0 / 0 / 0 |
+| Typical | +5.986198 | +0.172049 | 0 / 0 / 0 / 0 / 0 |
+| Fast | +8.527636 | +0.016895 | 0 / 0 / 0 / 0 / 0 |
+
+[Archived measurements and input hashes](reports/final-checks.json) · [SRAM controls](reports/sram-controls.json) · [Related IHP issue #239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) · [CMOS5L power stripe example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example)
+
+![Filled Omega layout](reports/final-layout.png)
+
+## Run the original fault demonstrations
 
 ```sh
 python3 -m venv .venv
@@ -63,4 +87,4 @@ make fpga       # verify the FPGA memory adapter and map to Xilinx 7 series
 
 [Build instructions](docs/build.md) cover physical runs, the gate simulation and simulator versions. [Architecture and wire format](docs/architecture.md) describes cycle costs, configuration and trace decoding. [Firmware](firmware) includes all four SPI modes, a stretch-aware I²C write, UART, pulse measurement and programmable symbol generation. [AI use and attribution](AI_USE.md) lists the origin of the code.
 
-The burst firmware uses one preamble for eight bytes at a fixed rate. The short bridge example needs one training byte before each payload and time for the outgoing SPI transaction before the next training burst. Its input may change rate between bursts. It does not provide continuous clock recovery within a payload or support back-to-back asynchronous streams at arbitrary rates.
+The original burst firmware uses one preamble for eight bytes at a fixed rate. The generated variant chooses the burst length at assembly time. The short bridge example needs one training byte before each payload and time for the outgoing SPI transaction before the next training burst. Its input may change rate between bursts. It does not provide continuous clock recovery within a payload or support back-to-back asynchronous streams at arbitrary rates.

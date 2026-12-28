@@ -1,0 +1,40 @@
+SPI mode 0 target, Icarus. Per-run sim.log outputs below.
+Input hashes verified by verification/bench/replay.py
+gds 70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2
+nl 5c6b9d7699ef4b57799595070499f8c57eca89af55fcd1c87539b0778d37d871
+nom_slow_1p08V_125C 0be170870e66c6401e61fb31568a2bf6d1c0455d76ed5d04da37ff9aa2880449
+nom_typ_1p20V_25C 2586dc4fc18455bf4687db3223b79dd0c48966dff98d7242b5368f703cac825a
+nom_fast_1p32V_m40C 46281443e2f87a1e25a17c93edde04496f30ad4d1cc0654582a363d7145b3cbf
+97473 interconnect delays, 96 SRAM delays, 138217 standard cell paths
+
+[pilot/rtl]
+PASS SPI target pilot 8 frames, 7 previous byte replies
+verification/bench/spi_tb.v:75: $finish called at 117061984 (1ps)
+
+[pilot/nom_slow_1p08V_125C]
+PASS SPI target pilot 8 frames, 7 previous byte replies
+verification/bench/spi_tb.v:75: $finish called at 117061984 (1ps)
+
+[pilot/nom_typ_1p20V_25C]
+PASS SPI target pilot 8 frames, 7 previous byte replies
+verification/bench/spi_tb.v:75: $finish called at 117061984 (1ps)
+
+[pilot/nom_fast_1p32V_m40C]
+PASS SPI target pilot 8 frames, 7 previous byte replies
+verification/bench/spi_tb.v:75: $finish called at 117061984 (1ps)
+
+[remaining/rtl]
+PASS SPI target 257 frames, all 256 previous byte replies, half cycles 10..30
+verification/bench/spi_tb.v:75: $finish called at 1550921294 (1ps)
+
+[replay/nom_slow_1p08V_125C]
+PASS SPI target 257 frames, all 256 previous byte replies, half cycles 10..30
+verification/bench/spi_tb.v:63: $finish called at 1550921294 (1ps)
+
+[remaining/nom_typ_1p20V_25C]
+PASS SPI target 257 frames, all 256 previous byte replies, half cycles 10..30
+verification/bench/spi_tb.v:75: $finish called at 1550921294 (1ps)
+
+[remaining/nom_fast_1p32V_m40C]
+PASS SPI target 257 frames, all 256 previous byte replies, half cycles 10..30
+verification/bench/spi_tb.v:75: $finish called at 1550921294 (1ps)

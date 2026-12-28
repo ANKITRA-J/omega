@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" role="img">
+<title>Captured digital pin activity during an E3 veto</title>
+<rect width="1160" height="660" rx="16" fill="#f7fafc"/>
+<text x="30" y="40" fill="#15273c" font-family="system-ui,sans-serif" font-size="24" font-weight="700">Interval Ω   /   Fault during concurrent traffic</text>
+<text x="30" y="69" fill="#637590" font-family="system-ui,sans-serif" font-size="15" font-weight="400">Verilator pin capture    •    Time in core clocks    •    E3 attempts an illegal high on an open-drain line</text>
+<path stroke="#dce5ed" d="M179.0 100V342"/>
+<text x="167.0" y="360" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">0</text>
+<path stroke="#dce5ed" d="M365.0 100V342"/>
+<text x="353.0" y="360" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">1151</text>
+<path stroke="#dce5ed" d="M551.0 100V342"/>
+<text x="539.0" y="360" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2302</text>
+<path stroke="#dce5ed" d="M737.0 100V342"/>
+<text x="725.0" y="360" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">3453</text>
+<path stroke="#dce5ed" d="M923.0 100V342"/>
+<text x="911.0" y="360" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">4604</text>
+<path stroke="#dce5ed" d="M1109.0 100V342"/>
+<text x="1097.0" y="360" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">5755</text>
+<text x="30" y="126" fill="#165aa8" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P4   UART RX</text>
+<path stroke="#165aa8" stroke-width="1.8" fill="none" d="M179 110H181.59V126H197.26V110H212.94V126H228.61V110H244.29V126H259.96V110H275.64V126H291.31V110H306.99V126H322.66V110H338.34V126H354.01V110H401.04V126H448.06V110H1109"/>
+<text x="30" y="155" fill="#047761" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P5   I²C SDA</text>
+<path stroke="#047761" stroke-width="1.8" fill="none" d="M179 139H504.30V155H518.03V139H545.67V155H573.30V139H600.93V155H677.21V139H704.84V155H784.99V139H842.69V155H925.59V139H1005.74V155H1032.40V139H1035.47V155H1063.27V139H1109"/>
+<text x="30" y="184" fill="#047761" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P6   I²C SCL</text>
+<path stroke="#047761" stroke-width="1.8" fill="none" d="M179 168H515.45V184H531.61V168H543.08V184H559.24V168H570.72V184H586.87V168H598.35V184H635.68V168H646.99V184H663.15V168H674.62V184H690.78V168H702.26V184H718.42V168H729.89V184H746.05V168H757.20V184H773.36V168H784.83V184H800.99V168H812.47V184H828.63V168H840.10V184H856.26V168H867.73V184H883.89V168H895.37V184H911.53V168H923.00V184H939.16V168H950.63V184H966.79V168H978.27V184H994.43V168H1005.58V184H1021.74V168H1032.24V184H1052.28V168H1109"/>
+<text x="30" y="213" fill="#165aa8" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P3   SPI select</text>
+<path stroke="#165aa8" stroke-width="1.8" fill="none" d="M179 197H532.25V213H596.89V197H611.44V213H676.08V197H690.62V213H755.26V197H1109"/>
+<text x="30" y="242" fill="#165aa8" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P1   SPI clock</text>
+<path stroke="#165aa8" stroke-width="1.8" fill="none" d="M179 242H536.13V226H540.01V242H543.89V226H547.77V242H551.65V226H555.52V242H559.40V226H563.28V242H567.16V226H571.04V242H574.92V226H578.79V242H582.67V226H586.55V242H590.43V226H594.31V242H615.32V226H619.19V242H623.07V226H626.95V242H630.83V226H634.71V242H638.59V226H642.46V242H646.34V226H650.22V242H654.10V226H657.98V242H661.86V226H665.74V242H669.61V226H673.49V242H694.50V226H698.38V242H702.26V226H706.13V242H710.01V226H713.89V242H717.77V226H721.65V242H725.53V226H729.40V242H733.28V226H737.16V242H741.04V226H744.92V242H748.80V226H752.68V242H1109"/>
+<text x="30" y="271" fill="#165aa8" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P2   SPI MISO</text>
+<path stroke="#165aa8" stroke-width="1.8" fill="none" d="M179 271H532.90V255H540.98V271H548.74V255H556.49V271H572.01V255H579.76V271H587.52V255H594.95V271H612.08V255H627.92V271H658.95V255H674.14V271H707.10V255H714.86V271H730.37V255H738.13V271H745.89V255H753.32V271H1109"/>
+<text x="30" y="300" fill="#bb351e" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P7   enable</text>
+<path stroke="#bb351e" stroke-width="1.8" fill="none" d="M179 300H532.74V284H534.03V300H1109"/>
+<text x="30" y="329" fill="#bb351e" font-family="system-ui,sans-serif" font-size="13" font-weight="550">IRQ</text>
+<path stroke="#bb351e" stroke-width="1.8" fill="none" d="M179 329H534.03V313H1109"/>
+<path stroke="#bb351e" stroke-width="1.3" stroke-dasharray="3 3" d="M534.0 95V342"/>
+<text x="541.0321459600348" y="98" fill="#bb351e" font-family="system-ui,sans-serif" font-size="12" font-weight="650">IRQ 2197</text>
+<text x="30" y="410" fill="#15273c" font-family="system-ui,sans-serif" font-size="18" font-weight="650">At the veto edge, P7 releases and the pull-up restores its high level</text>
+<path stroke="#dce5ed" d="M179.0 441V596"/>
+<text x="167.0" y="614" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2165</text>
+<path stroke="#dce5ed" d="M365.0 441V596"/>
+<text x="353.0" y="614" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2197</text>
+<path stroke="#dce5ed" d="M551.0 441V596"/>
+<text x="539.0" y="614" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2229</text>
+<path stroke="#dce5ed" d="M737.0 441V596"/>
+<text x="725.0" y="614" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2261</text>
+<path stroke="#dce5ed" d="M923.0 441V596"/>
+<text x="911.0" y="614" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2293</text>
+<path stroke="#dce5ed" d="M1109.0 441V596"/>
+<text x="1097.0" y="614" fill="#637590" font-family="system-ui,sans-serif" font-size="12" font-weight="400">2325</text>
+<text x="30" y="467" fill="#165aa8" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P1   SPI clock</text>
+<path stroke="#165aa8" stroke-width="1.8" fill="none" d="M179 467H440.56V451H580.06V467H719.56V451H859.06V467H998.56V451H1109"/>
+<text x="30" y="496" fill="#165aa8" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P2   SPI MISO</text>
+<path stroke="#165aa8" stroke-width="1.8" fill="none" d="M179 496H324.31V480H614.94V496H893.94V480H1109"/>
+<text x="30" y="525" fill="#bb351e" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P7   enable</text>
+<path stroke="#bb351e" stroke-width="1.8" fill="none" d="M179 525H318.50V509H365.00V525H1109"/>
+<text x="30" y="554" fill="#bb351e" font-family="system-ui,sans-serif" font-size="13" font-weight="550">P7   pad</text>
+<path stroke="#bb351e" stroke-width="1.8" fill="none" d="M179 538H318.50V554H365.00V538H1109"/>
+<text x="30" y="583" fill="#bb351e" font-family="system-ui,sans-serif" font-size="13" font-weight="550">IRQ</text>
+<path stroke="#bb351e" stroke-width="1.8" fill="none" d="M179 583H365.00V567H1109"/>
+<path stroke="#bb351e" stroke-width="1.3" stroke-dasharray="3 3" d="M365.0 436V596"/>
+<text x="372.0" y="439" fill="#bb351e" font-family="system-ui,sans-serif" font-size="12" font-weight="650">IRQ 2197</text>
+<text x="30" y="642" fill="#637590" font-family="system-ui,sans-serif" font-size="14" font-weight="400">The paired execution compares P0–P6 levels, drive and output enables on every cycle.</text>
+</svg>

@@ -80,3 +80,12 @@ reference:
 .PHONY: status
 status:
 	$(PYTHON) tools/route_status.py
+
+.PHONY: competition competition-formal competition-timed
+competition:
+	PYTHON="$(PYTHON)" sh verification/bench/run.sh
+competition-formal:
+	sh formal/extra.sh
+competition-timed:
+	$(PYTHON) verification/bench/freeze.py
+	$(PYTHON) verification/bench/replay.py --timed --pilot

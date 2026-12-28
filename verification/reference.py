@@ -6,6 +6,7 @@ directly and schedules visible effects without modeling fetch or pipeline state.
 from collections import Counter
 from pathlib import Path
 from random import Random
+import argparse
 import subprocess
 import sys
 
@@ -26,6 +27,7 @@ def oracle(program, pins, low, high, slew, bias, incoming, coverage):
     stack=[]
     states=[]
     anchor=mark=-1
+    stride=phase=1
     def sample(p):
         return (pins>>int(p))&1
     def row(fault=0,halt=False,write=None,send=None,get=False):
@@ -82,12 +84,20 @@ def oracle(program, pins, low, high, slew, bias, incoming, coverage):
             if sample(args[0])==int(args[1]): jump=int(args[2])
         elif op in ('wait','seek'):
             if sample(args[0])!=int(args[1]):
-                cost=1<<int(args[2])
+                # A blocked wait advances only at divider sample instants.
+                first=now+(phase-now)%stride
+                cost=first-now+1+((1<<int(args[2]))-1)*stride
                 error=9
             elif op=='wait':
-                dt=now-mark
+                # Count divider events before the matching cycle. The matched
+                # level itself contributes a final tick even off the grid.
+                dt=1+(now-1-phase)//stride-(mark-phase)//stride
                 flags=sample(args[0])
-                mark=now
+                mark=phase=now
+        elif op=='scale':
+            stride=1<<int(args[0])
+            mark=now
+            phase=now+1
         elif op=='store': regs[int(args[0])]=tx
         elif op=='save': regs[int(args[0])]=rx
         elif op=='load': tx=regs[int(args[0])]
@@ -95,7 +105,7 @@ def oracle(program, pins, low, high, slew, bias, incoming, coverage):
         elif op=='invert': tx=255-tx
         elif op=='clear': rx=flags=0
         elif op=='swap': rx,tx=tx,rx
-        elif op=='mark': mark=now
+        elif op=='mark': mark=phase=now
         elif op=='period': dt=period
         elif op=='anchor': anchor=now
         elif op=='delay': cost=int(args[0])
@@ -149,12 +159,12 @@ def oracle(program, pins, low, high, slew, bias, incoming, coverage):
     return states
 
 
-def cases():
+def cases(random_cases=128):
     rng=Random(SEED)
     for source in (['ret'],['loop 0'],['call 0'],['nop'],['anchor','delay 4','tick 2'],
                    ['wait 0 1 4'],['seek 0 1 5'],['get','reject'],['anchor','tick p','halt']):
         yield source,(0,8,100,0,-3,0xffffffff)
-    for _ in range(128):
+    for _ in range(random_cases):
         pins=rng.randrange(65536)
         cfg=(pins,rng.randint(1,32),rng.randint(150,12000),rng.choice([0,1,7,100]),
              rng.randint(-128,127),rng.getrandbits(32))
@@ -178,10 +188,35 @@ def cases():
         yield p,cfg
 
 
+def timer_cases():
+    # Exercise the full divider exponent range and sample off its tick grid.
+    cfg=(0x5a5b,1,65535,0,0,0x5affff55)
+    for exponent in range(13):
+        yield [f'scale {exponent}', 'delay 17','wait 0 1 3','delay 33',
+               'wait 0 1 3','mark','delay 63','wait 0 1 3','halt'],cfg
+    for exponent in (1,3,6):
+        yield [f'scale {exponent}', 'delay 6','seek 0 0 3'],cfg
+    yield ['anchor','delay 1023','tick 1537','halt'],cfg
+    yield ['mark','delay 1511','wait 0 1 3','adapt 0','period','halt'],cfg
+    yield ['wait 0 0 10'],cfg
+    yield ['get','after 255','late 4','halt','adapt 0','period','halt'],cfg
+    for v in (0,1,7,31,64,127,128,129,254,255):
+        yield ['get',f'after {v}','late 4','invert','halt'],(*cfg[:-1],v<<8)
+        yield ['get',f'after {v}','late 4','invert','halt'],(*cfg[:-1],max(0,v-1)<<8)
+
+
 def main():
-    build=ROOT/'build/reference'
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--random-cases', type=int, default=128)
+    parser.add_argument('--timers',action='store_true')
+    args=parser.parse_args()
+    if args.random_cases < 1:
+        parser.error('Use a positive program count')
+    build=ROOT/('build/reference' if args.random_cases==128 and not args.timers else 'build/competition/reference')
     build.mkdir(exist_ok=True,parents=True)
-    vectors=list(cases())
+    vectors=list(cases(args.random_cases))
+    if args.timers:
+        vectors.extend(timer_cases())
     coverage=Counter()
     with (build/'programs.txt').open('w') as out:
         for source,config in vectors:

@@ -1,0 +1,18 @@
+train words 16 scheduled clocks 415
+learn/replay words 30 scheduled clocks 913
+DShot600 words 35 scheduled clocks 1600
+DShot600 words 39 scheduled clocks 1600
+DShot600 words 43 scheduled clocks 1600
+DShot600 words 49 scheduled clocks 1600
+I2S words 135 scheduled clocks 1309
+I2S words 135 scheduled clocks 1309
+I2S words 135 scheduled clocks 1309
+LIN words 111 scheduled clocks 206250
+DMX512 words 68 scheduled clocks 14820
+LIN words 151 scheduled clocks 268750
+DMX512 words 108 scheduled clocks 20100
+LIN words 231 scheduled clocks 393750
+DMX512 words 188 scheduled clocks 30660
+Wiegand26 words 137 scheduled clocks 1872000
+NEC envelope words 155 scheduled clocks 4117500
+PASS finite pin schedules and host decoder checks

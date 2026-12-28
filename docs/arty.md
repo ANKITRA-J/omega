@@ -51,3 +51,24 @@ The wire demo prefixes the burst firmware on each lane with a slow timeout for t
 ## Verification limits
 
 The bench models the PLL ratio and lock delay functionally. It checks the SPI signature, data, both CRCs, output releases, status and button recovery. A successful bitstream build and the [simulation transcript](../reports/arty-sim.txt) do not establish physical signal integrity, remote host scheduling or behavior on an attached board. No physical FPGA run is claimed.
+
+## Record a Pi endurance test
+
+Run the standalone LED check first. Confirm exact board assignment, wiring, pin directions and serial device. Then load the verified external-link image. On the Pi keep the repository, the matching link bitstream and a fresh directory for logs. The following planning command opens no device.
+
+```sh
+python3 tools/endurance.py --groups 1
+```
+
+Only on the verified, programmed Pi/Arty connection, set BOARD to the assigned node and PORT to its confirmed UART path. For example, use /dev/ttyUSB1 only if it is the mapped device.
+
+```sh
+mkdir -p build/board
+python3 tools/endurance.py --board "${BOARD:?set assigned node}" --pi-uart "${PORT:?set confirmed port}" \
+  --bitstream build/arty_link/omega-arty-link.bit --groups 1 --bauds 115200 \
+  --log build/board/first.jsonl
+```
+
+The runner checks the supplied file against [the link report](../reports/arty-link.json). It cannot read back which image the FPGA actually runs. Save the programmer output separately. One group sends the same eight bytes three times, first clean, then with sampled return bit 19 inverted, then clean again. Each burst re-arms and reloads. A successful group contains three burst transactions and 24 payload bytes. A failed exchange stops the run. Preserve the log and use a new filename on retry.
+
+After the single-rate check, vary `--bauds` and `--groups` to cycle rates between groups. These are requested host settings until independently measured. Archive UTC timestamps, bitstream and boot hashes, actual completed and failed counts, the node ID and a separate waveform or camera record when available. A Pi journal records what the host sent and the status it read. Only an independent JD capture can confirm the outbound waveform. The [runner tests](../reports/competition/host_check.log) use simulated I/O.

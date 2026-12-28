@@ -4,6 +4,12 @@ All results here are local runs on the four-engine design. [Source hashes](desig
 
 **[Final 60 MHz results](#filled-delay-2-route-at-60-mhz)** · [Layout](final-layout.png) · [Verification inputs and results](final-checks.json) · [Release blockers](../BUGS.md)
 
+## Firmware and verification extension
+
+[Application matrix and saved logs](competition/README.md) · [Reproduction](../docs/competition.md) · [Evidence hashes](competition/evidence.sha256)
+
+The new experiments retain the silicon inputs of `554737d`. They include four-engine fault isolation, 256-byte generated bursts and [additional SPI propagation-delay coverage](competition/timed.log) on the filled layout. The original eight-byte burst and physical reports below remain the baseline. See [the handoff](../HANDOFF.md) for unfinished hardware, verification and release work.
+
 ## Functional checks
 
 | Check | Result |

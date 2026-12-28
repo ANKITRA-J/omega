@@ -1,0 +1,4 @@
+PASS 72 bytes including preamble/SFD, 3456 clocks, FCS, two negative controls, words 105
+PASS 72 bytes including preamble/SFD, 3456 clocks, FCS, two negative controls, words 157
+PASS 72 bytes including preamble/SFD, 3456 clocks, FCS, two negative controls, words 154
+Expected capacity rejection for non-repeating payload

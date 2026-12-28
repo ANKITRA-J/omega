@@ -1,0 +1,255 @@
+554737d make test selftest arty-sim formal mutations parity
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261210-bbb60a4 (mod)
+Python 3.11.18
+python3 tools/omega.py --check
+python3 test/test_assembler.py -v
+test_binary (__main__.TestAssembly.test_binary) ... ok
+test_bounds (__main__.TestAssembly.test_bounds) ... ok
+test_firmware (__main__.TestAssembly.test_firmware) ... ok
+test_wire (__main__.TestAssembly.test_wire) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.214s
+
+OK
+python3 verification/reference.py
+Seed 0xa6e6a. 137 programs, 41178 cycles, 32 operations matched.
+adapt=1116 after=128 anchor=130 call=261 clear=1034 count=128 delay=257 get=1052 halt=129 if=128 imm=889 in=907 invert=1158 jmp=128 late=128 load=924 loop=325 mark=128 nop=859 out=952 period=1040 pin=965 put=873 readreg=981 reject=1 ret=257 save=958 seek=129 store=920 swap=1145 tick=130 wait=129
+python3 tools/test_run.py
+icarus 13/13 passed. Failures []
+build/peer build/icarus/audit.csv
+UART 160 cycles, SPI half 80, received 182
+UART 128 cycles, SPI half 64, received 74
+UART 153 cycles, SPI half 76, received 211
+UART 122 cycles, SPI half 61, received 129
+Veto at cycle 7131, all four transfers intact
+python3 tools/selftest.py
+iverilog -g2012 -Isrc -Ibuild -DSIM -s selftest_tb -o build/selftest.vvp src/*.v fpga/sram.v fpga/selftest.v fpga/ulx3s.v fpga/selftest_tb.v
+vvp build/selftest.vvp
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 input_crc=d1f173d7 readback_crc=d1f173d7 pass=1 mismatch=0
+inject=1 cycles=55945 SPI=00ff55aa8101fd73 input_crc=d1f173d7 readback_crc=67b0b9e0 pass=0 mismatch=1
+inject=0 cycles=55945 SPI=00ff55aa8101fd73 input_crc=d1f173d7 readback_crc=d1f173d7 pass=1 mismatch=0
+fpga/selftest_tb.v:45: $finish called at 6723960000 (1ps)
+python3 tools/arty_link.py
+142 SPI frames, one wake byte, one training byte, eight payload bytes
+python3 tools/selftest.py
+iverilog -g2012 -Isrc -Ibuild -DSIM -s arty_tb -o build/arty-link.vvp src/*.v fpga/sram.v fpga/arty_clock.v fpga/arty_link.v fpga/arty_tb.v
+vvp build/arty-link.vvp
+inject=0 SPI=00ff55aa8101fd73 edges=64 status=00000010 E2=d1f173d7 E3=d1f173d7
+inject=1 SPI=0123456789abcdef edges=64 status=00000010 E2=09eede06 E3=bfaf1431
+inject=0 SPI=0123456789abcdef edges=64 status=00000010 E2=09eede06 E3=09eede06
+fpga/arty_tb.v:103: $finish called at 34065300000 (1ps)
+iverilog -g2012 -Isrc -Ibuild -DSIM -s arty_buttons_tb -o build/arty-buttons.vvp src/*.v fpga/sram.v fpga/arty_clock.v fpga/arty.v fpga/arty_tb.v fpga/ulx3s.v fpga/selftest.v
+vvp build/arty-buttons.vvp
+inject=0 LEDs=0011
+inject=1 LEDs=0101
+inject=0 LEDs=0011
+fpga/arty_tb.v:120: $finish called at 7230000000 (1ps)
+./formal/run.sh
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+guard base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:01  Checking assertions in step 5..
+##   0:00:01  Checking assertions in step 6..
+##   0:00:01  Status: PASSED
+guard induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
+guard cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Reached cover statement in step 3 at guard_proof: formal/guard.sv:31.13-31.48 ($formal/guard.sv:31$cover$2210)
+##   0:00:00  Writing trace to VCD file: build/guard-cover-0.vcd
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Reached cover statement in step 3 at guard_proof: formal/guard.sv:32.13-32.64 ($formal/guard.sv:32$cover$2216)
+##   0:00:00  Writing trace to VCD file: build/guard-cover-1.vcd
+##   0:00:00  Status: PASSED
+queue base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Checking assertions in step 6..
+##   0:00:01  Status: PASSED
+queue induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Trying induction in step 4..
+##   0:00:01  Temporal induction successful.
+##   0:00:01  Status: PASSED
+queue cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:00  Reached cover statement in step 5 at queue_proof: formal/queue.sv:60.13-60.47 ($formal/queue.sv:60$cover$852)
+##   0:00:00  Writing trace to VCD file: build/queue-cover-0.vcd
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:00  Checking cover reachability in step 6..
+##   0:00:00  Reached cover statement in step 6 at queue_proof: formal/queue.sv:59.13-59.34 ($formal/queue.sv:59$cover$849)
+##   0:00:00  Writing trace to VCD file: build/queue-cover-1.vcd
+##   0:00:00  Status: PASSED
+host base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Checking assertions in step 6..
+##   0:00:00  Status: PASSED
+host induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
+host cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:00  Reached cover statement in step 5 at host_proof: formal/host.sv:55.13-55.35 ($formal/host.sv:55$cover$266)
+##   0:00:00  Writing trace to VCD file: build/host-cover-0.vcd
+##   0:00:00  Status: PASSED
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+temporal base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:01  Checking assertions in step 5..
+##   0:00:02  Checking assertions in step 6..
+##   0:00:04  Status: PASSED
+temporal induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Trying induction in step 4..
+##   0:00:02  Temporal induction successful.
+##   0:00:02  Status: PASSED
+temporal cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:01  Checking cover reachability in step 5..
+##   0:00:01  Reached cover statement in step 5 at temporal_proof: formal/temporal.sv:78.13-78.81 ($formal/temporal.sv:78$cover$2835)
+##   0:00:01  Writing trace to VCD file: build/temporal-cover-0.vcd
+##   0:00:01  Checking cover reachability in step 5..
+##   0:00:01  Reached cover statement in step 5 at temporal_proof: formal/temporal.sv:77.13-77.58 ($formal/temporal.sv:77$cover$2829)
+##   0:00:01  Writing trace to VCD file: build/temporal-cover-1.vcd
+##   0:00:01  Status: PASSED
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+isolation base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:03  Checking assertions in step 4..
+##   0:00:24  Checking assertions in step 5..
+##   0:01:04  Checking assertions in step 6..
+##   0:01:53  Status: PASSED
+isolation induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:11  Temporal induction successful.
+##   0:00:11  Status: PASSED
+isolation cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Reached cover statement in step 3 at isolation_proof: formal/temporal.sv:108.13-108.65 ($formal/temporal.sv:108$cover$2905)
+##   0:00:00  Writing trace to VCD file: build/isolation-cover-0.vcd
+##   0:00:01  Status: PASSED
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+loader base
+##   0:00:00  Solver: z3
+##   0:00:02  Checking assertions in step 0..
+##   0:00:02  Checking assertions in step 1..
+##   0:00:02  Checking assertions in step 2..
+##   0:00:02  Checking assertions in step 3..
+##   0:00:02  Checking assertions in step 4..
+##   0:00:02  Checking assertions in step 5..
+##   0:00:03  Checking assertions in step 6..
+##   0:00:04  Checking assertions in step 7..
+##   0:00:05  Checking assertions in step 8..
+##   0:00:06  Checking assertions in step 9..
+##   0:00:07  Status: PASSED
+loader induction
+##   0:00:00  Solver: z3
+##   0:00:02  Trying induction in step 10..
+##   0:00:03  Trying induction in step 9..
+##   0:00:32  Trying induction in step 8..
+##   0:00:36  Temporal induction successful.
+##   0:00:36  Status: PASSED
+loader cover
+##   0:00:00  Solver: z3
+##   0:00:02  Checking cover reachability in step 0..
+##   0:00:02  Checking cover reachability in step 1..
+##   0:00:02  Checking cover reachability in step 2..
+##   0:00:02  Checking cover reachability in step 3..
+##   0:00:06  Reached cover statement in step 3 at loader_proof: formal/loader.sv:40.13-40.49 ($formal/loader.sv:40$cover$17178)
+##   0:00:06  Writing trace to VCD file: build/loader-cover-0.vcd
+##   0:00:07  Checking cover reachability in step 3..
+##   0:00:07  Checking cover reachability in step 4..
+##   0:00:07  Checking cover reachability in step 5..
+##   0:00:07  Checking cover reachability in step 6..
+##   0:00:08  Checking cover reachability in step 7..
+##   0:00:08  Checking cover reachability in step 8..
+##   0:00:08  Checking cover reachability in step 9..
+##   0:01:08  waiting for solver (1 minute)
+##   0:03:08  Reached cover statement in step 9 at loader_proof: formal/loader.sv:39.13-39.34 ($formal/loader.sv:39$cover$17175)
+##   0:03:08  Writing trace to VCD file: build/loader-cover-1.vcd
+##   0:03:12  Status: PASSED
+python3 tools/mutate.py
+engine.v bridge mutation detected
+guard.v veto mutation detected
+engine.v live_fault mutation detected
+project.v burst mutation detected
+host.v boot mutation detected
+reference model detected branch threshold mutation
+reference model detected valid return rejected mutation
+reference model detected slew limiter mutation
+reference model detected register readback mutation
+
+Initial parity build hit a space in the cocotb path. See parity.log for the successful retry.

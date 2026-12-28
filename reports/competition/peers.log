@@ -1,0 +1,2 @@
+PASS I2C target 0x52: 12 write/stretch/repeated START/read/NACK/STOP, 6 wrong-address NACK
+PASS PS/2 device input -> SPI mode 0: 24 good, 72 malformed suppressed; half cycles 1900/2400/2950, SPI half 30

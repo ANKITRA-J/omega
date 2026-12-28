@@ -1,0 +1,14 @@
+TDM words 135 scheduled clocks 1340
+SENT words 47 scheduled clocks 44820
+SENT words 47 scheduled clocks 46080
+CAN TXD words 31 scheduled clocks 6360
+CAN TXD words 71 scheduled clocks 9720
+CAN TXD words 95 scheduled clocks 14520
+CAN TXD words 31 scheduled clocks 12720
+CAN TXD words 71 scheduled clocks 19440
+CAN TXD words 95 scheduled clocks 29040
+CAN TXD words 32 scheduled clocks 25440
+CAN TXD words 72 scheduled clocks 38880
+CAN TXD words 96 scheduled clocks 58080
+DALI words 86 scheduled clocks 1000000
+PASS digital TXD frame checks, 9 corrupted CAN captures rejected by decoder

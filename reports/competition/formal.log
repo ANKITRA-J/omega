@@ -1,0 +1,59 @@
+Warning: Replacing memory \stable with list of registers. See src/guard.v:30
+Warning: Replacing memory \low_ticks with list of registers. See src/guard.v:29
+policy base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Status: PASSED
+policy induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Trying induction in step 4..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
+policy cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Reached cover statement in step 2 at policy_proof: formal/policy.sv:24.13-24.95 ($formal/policy.sv:24$cover$2186)
+##   0:00:00  Writing trace to VCD file: build/competition/proofs/policy-cover-0.vcd
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Reached cover statement in step 2 at policy_proof: formal/policy.sv:25.13-25.76 ($formal/policy.sv:25$cover$2192)
+##   0:00:00  Writing trace to VCD file: build/competition/proofs/policy-cover-1.vcd
+##   0:00:00  Status: PASSED
+codec_step base
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Status: PASSED
+codec_step induction
+##   0:00:00  Solver: z3
+##   0:00:00  Trying induction in step 6..
+##   0:00:00  Trying induction in step 5..
+##   0:00:00  Trying induction in step 4..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
+codec_step cover
+##   0:00:00  Solver: z3
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Reached cover statement in step 2 at codec_step_proof: formal/codec_step.sv:34.13-34.66 ($formal/codec_step.sv:34$cover$118)
+##   0:00:00  Writing trace to VCD file: build/competition/proofs/codec_step-cover-0.vcd
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Reached cover statement in step 2 at codec_step_proof: formal/codec_step.sv:36.13-36.56 ($formal/codec_step.sv:36$cover$126)
+##   0:00:00  Writing trace to VCD file: build/competition/proofs/codec_step-cover-1.vcd
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Reached cover statement in step 2 at codec_step_proof: formal/codec_step.sv:35.13-35.57 ($formal/codec_step.sv:35$cover$121)
+##   0:00:00  Writing trace to VCD file: build/competition/proofs/codec_step-cover-2.vcd
+##   0:00:00  Status: PASSED

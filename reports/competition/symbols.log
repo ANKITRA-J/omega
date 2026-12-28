@@ -1,0 +1,8 @@
+USB LS None lane words [25, 25, 10] monitor PID 0xd2
+USB LS b'' lane words [41, 41, 10] monitor PID 0xc3
+USB LS b'\xff\xff\xff\xff\xff\xff\xff\xff' lane words [117, 117, 10] monitor PID 0xc3
+USB LS b'\x00\x00\x00\x00\x00\x00\x00\x00' lane words [106, 106, 10] monitor PID 0xc3
+USB LS b'\x00\xffU\xaa\x81\x01\xfds' lane words [108, 108, 10] monitor PID 0xc3
+S/PDIF words 131 scheduled clocks 1250
+S/PDIF words 131 scheduled clocks 1250
+PASS USB LS symbols + PID monitor, 5 damaged captures rejected, S/PDIF stereo frame pairs

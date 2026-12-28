@@ -1,0 +1,23 @@
+Engine bit mutations, pool=2002, seed=6601, programs=81
+Unmodified control passed 17028 cycles
+100 {'killed': 81, 'survived': 19}
+200 {'killed': 166, 'survived': 34}
+300 {'killed': 245, 'survived': 55}
+400 {'killed': 330, 'survived': 70}
+500 {'killed': 415, 'survived': 85}
+600 {'killed': 503, 'survived': 97}
+700 {'killed': 587, 'survived': 113}
+800 {'killed': 671, 'survived': 129}
+900 {'killed': 759, 'survived': 141}
+1000 {'killed': 841, 'survived': 159}
+1100 {'killed': 921, 'survived': 179}
+1200 {'killed': 1006, 'survived': 194}
+1300 {'killed': 1081, 'survived': 219}
+1400 {'killed': 1164, 'survived': 236}
+1500 {'killed': 1252, 'survived': 248}
+1600 {'killed': 1335, 'survived': 265}
+1700 {'killed': 1418, 'survived': 282}
+1800 {'killed': 1505, 'survived': 295}
+1900 {'killed': 1588, 'survived': 312}
+2000 {'killed': 1671, 'survived': 329}
+Results {'killed': 1673, 'survived': 329} equivalence not assessed

@@ -1,0 +1,9 @@
+period=60 data=b6 ACK=True SPI=a5c325 irq=1457 trace=2c100535
+period=60 data=b6 ACK=False SPI=a5c325 irq=1457 trace=2c100535
+period=97 data=c7 ACK=True SPI=a5c325 irq=2197 trace=2c100575
+period=97 data=c7 ACK=False SPI=a5c325 irq=2197 trace=2c100575
+period=160 data=d8 ACK=True SPI=a5c325 irq=3457 trace=2c100575
+period=160 data=d8 ACK=False SPI=a5c325 irq=3457 trace=2c100575
+period=521 data=e9 ACK=True SPI=a5c325 irq=10677 trace=2c100555
+period=521 data=e9 ACK=False SPI=a5c325 irq=10677 trace=2c100555
+PASS 8 matched pairs, P0..P6 every cycle, actual stretch, 3 SPI replies, host abort
