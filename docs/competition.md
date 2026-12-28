@@ -4,7 +4,7 @@ Run from the four-engine repository root. Start with [what passed](../reports/co
 
 ## Audit from a checkout
 
-Start at the repository root. The first comparison needs the history containing `554737d`. Only the board manifest uses its own directory as the path base. These checks use Python 3.11, Git and `shasum`.
+Start at the repository root. The first comparison needs the history containing `554737d`. Each board archive uses its own directory as the path base. These checks use Python 3.11, Git and `shasum`.
 
 ```sh
 git diff --exit-code 554737d -- src spec reports/final-checks.json
@@ -12,6 +12,8 @@ shasum -a 256 -c reports/design.sha256
 shasum -a 256 -c reports/competition/evidence.sha256
 shasum -a 256 -c reports/blind30/evidence.sha256
 (cd reports/board && shasum -a 256 -c evidence.sha256)
+(cd reports/board_links && shasum -a 256 -c evidence.sha256)
+(cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
 python3 verification/bench/audit_results.py
 python3 verification/priority3/results.py
 python3 verification/board_audit.py

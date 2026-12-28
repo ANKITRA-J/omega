@@ -1,0 +1,63 @@
+{
+  "device": "xc7a35tcsg324-1",
+  "top": "omega_arty_usb_peer",
+  "input_MHz": 100,
+  "vco_MHz": 900,
+  "target_MHz": 36,
+  "fmax_MHz": {
+    "clk": {
+      "achieved": 41.7658576965332,
+      "constraint": 36.001007080078125
+    }
+  },
+  "resources": {
+    "BUFGCTRL": {
+      "available": 32,
+      "used": 1
+    },
+    "CARRY4": {
+      "available": 8150,
+      "used": 581
+    },
+    "DSP48E1": {
+      "available": 90,
+      "used": 1
+    },
+    "IOB33_INBUF_EN": {
+      "available": 210,
+      "used": 6
+    },
+    "IOB33_OUTBUF": {
+      "available": 210,
+      "used": 5
+    },
+    "PAD": {
+      "available": 210,
+      "used": 11
+    },
+    "PLLE2_ADV": {
+      "available": 5,
+      "used": 1
+    },
+    "RAMB18E1": {
+      "available": 100,
+      "used": 5
+    },
+    "SELMUX2_1": {
+      "available": 25290,
+      "used": 172
+    },
+    "SLICE_FFX": {
+      "available": 41600,
+      "used": 4652
+    },
+    "SLICE_LUTX": {
+      "available": 20800,
+      "used": 13401
+    }
+  },
+  "clock_warning": [
+    "Info: clock-tree: no clock delays measured for xc7a50t, global clocks keep their routed delay"
+  ],
+  "sha256": "03a8cc5575aa513a5d646fc15a68fd56a82a727ac4d905da2aaed1b8c407b6d0"
+}

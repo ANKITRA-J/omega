@@ -6,6 +6,6 @@ I used separate examiner and implementation agents for a red-team and blue-team 
 
 I reviewed the [pi3 wire trials](reports/board/README.md), including rejections, recovery and the `omega_arty_veto` wrapper. Agents helped implement the wrapper, run the experiments and verify the logs. The Pi used physical SPI and UART connections. The concurrent I²C and SPI peers ran on the FPGA. I also reviewed the [timing audit](reports/board/sta_derate_check/README.md) and kept the original hold margin separate from the reduced-uncertainty comparison.
 
-I asked for stronger CAN, USB and Ethernet demonstrations. An agent implemented the [firmware, digital peers and board adapter](docs/links.md) and ran the local tests. These simulations share that development history. The new adapter still needs physical testing.
+I asked for stronger CAN, USB and Ethernet demonstrations. Agents helped develop the [firmware and digital peers](docs/links.md), adapt the wrappers, run the [36 MHz](reports/board_links/) and [60 MHz](reports/board_60mhz/) campaigns and check the logs. I distinguish the CAN copper loopback from a differential transceiver test and identify which peers ran on the FPGA. I used the Enterprise 60-day evaluation license for the 60 MHz FPGA builds.
 
 I used the Tiny Tapeout template and SRAM example, Ken Pettit's power-distribution work and IHP behavioral models. See [NOTICE](NOTICE) and the source headers for attribution.

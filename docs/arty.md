@@ -6,7 +6,15 @@ The two targets below use the XC7A35T-CSG324-1, the board's 100 MHz E3 oscillato
 
 The older 25 MHz probe in build/arty_a7 applied a 40 ns constraint directly to E3. Keep that probe for comparison only. **Do not program it.** The targets here use separate build directories and a 10 ns input constraint.
 
-## Recorded hardware runs
+## Additional board builds
+
+See the [timing and results tables](../README.md#hardware-experiments). The [36 MHz archive](../reports/board_links/) includes build summaries, scripts, wrappers and captures. Use `python3 tools/arty_build.py arty_can` for the 36 MHz [CAN fixture](../fpga/arty_can.v). With JA8 low before arming, the sender and ACK merge on JA3 and return on JB3 through BCM9. Keep BCM9 configured as an input. The [60 MHz wrappers](../reports/board_60mhz/wrappers/) instead use the 100 MHz source multiplied by nine and divided by 15. Vivado 2026.1 Enterprise ran under a 60-day evaluation license. The [timing summaries](../reports/board_60mhz/timing/) omit external port delays. The generic bus variant was timing-only at 60 MHz.
+
+For link and veto, the Pi used physical JA1–4 SPI and `/dev/ttyUSB1`. The veto I²C target, SPI controller and P7 monitor resided on the FPGA. At 60 MHz the configured lower bound gives 60 MHz / 48 = 1.25 Mbaud. The highest accepted request was 1.26 Mbaud and the lowest rejected request was 1.275 Mbaud. Fractional rate selection in the FT2232H is a possible explanation. The actual UART baud was not independently scoped.
+
+The archives contain no bitstream binaries. The 36 MHz build summaries include full file hashes. Despite its name, the 60 MHz [bitstream inventory](../reports/board_60mhz/bitstreams.sha256) contains filenames only. The prefixes in its README cannot authenticate a binary.
+
+## Recorded hardware runs at 25 MHz
 
 The [pi3 archive](../reports/board/README.md) records successful programming of both images and a third concurrent-veto image. The Pi exercised the Arty over real JA and USB-UART connections. The link run recorded 1,309/1,309 valid bursts and 27/27 expected rejections. The [sweep](../reports/board/pi3-cliff.svg) brackets the transition between 520,000 and 525,000 requested baud. On pi3 there was no kernel SPI device. The [archived runners](../reports/board/scripts/) used gpiozero or lgpio for userspace mode 0 transfers. The spidev examples below apply to a host that exposes SPI0.
 

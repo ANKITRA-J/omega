@@ -23,7 +23,7 @@ def run(cmd, logfile, *, output=None):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('variant',choices=['arty','arty_link','arty_bus'])
+    parser.add_argument('variant',choices=['arty','arty_link','arty_bus','arty_can'])
     parser.add_argument('--packages',type=Path,default=Path.home()/'.apio/packages')
     a=parser.parse_args()
     os.chdir(ROOT)
@@ -55,7 +55,7 @@ def main():
 def package(build,tools,db,part,top):
     route=build/'route.log'
     log=route.read_text()
-    vco, mhz = (900, 36) if top == 'omega_arty_bus' else (1000, 25)
+    vco, mhz = (900, 36) if top in ('omega_arty_bus', 'omega_arty_can') else (1000, 25)
     # nextpnr quantizes periods to integer picoseconds (900 MHz -> 1111 ps).
     reported_vco = 1e6 / round(1e6 / vco)
     if not all(x in log for x in ('constrained to 100.0 MHz',f'VCO frequency {reported_vco:.1f} MHz',
@@ -68,10 +68,12 @@ def package(build,tools,db,part,top):
                 clock['achieved'] >= max(mhz, clock['constraint']))
     if len(clocks)!=1 or not all(map(clock_ok, clocks.values())):
         sys.exit('Check reported clocks and margins in '+str(route))
-    if top in ('omega_arty_link','omega_arty_bus'):
+    pulls = {'omega_arty_link': (3, 1), 'omega_arty_bus': (3, 2), 'omega_arty_can': (2, 6)}
+    if top in pulls:
+        down, up = pulls[top]
         fasm=(build/'hardware.fasm').read_text()
-        if fasm.count('.PULLTYPE.PULLDOWN')<3 or fasm.count('.PULLTYPE.PULLUP') < (2 if top=='omega_arty_bus' else 1):
-            sys.exit('Missing input pulls in the Arty link FASM')
+        if fasm.count('.PULLTYPE.PULLDOWN') < down or fasm.count('.PULLTYPE.PULLUP') < up:
+            sys.exit('Missing input pulls in the Arty FASM')
     run([tools/'fasm2frames','--part',PART,'--db-root',db,build/'hardware.fasm'],
         build/'frames.log',output=build/'hardware.frames')
     tmp=build/'pending.bit'

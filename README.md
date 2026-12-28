@@ -2,7 +2,7 @@
 
 Omega is a programmable I/O processor for peripherals whose timing is learned from the wire. Four engines exchange data and timing measurements through queues. A hardware guard can block a program's illegal pin drive while other engines continue a transfer.
 
-The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On a separate **25 MHz Arty A7-35T**, the [Pi host](reports/board/README.md) recorded **1,309/1,309 valid bursts**, **27/27 expected rejections** and **12/12 concurrent cases**. In each of four fault cases, the guard blocked a prohibited P7 drive while SPI and I²C were active. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
+The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On an Arty A7-35T, the archived experiments recorded **182/182 expected outcomes at 60 MHz**, [137/137 at 36 MHz](reports/board_links/) and [1,309 valid bursts plus 27 expected rejections at 25 MHz](reports/board/). These totals include tests of deliberate faults. [Physical paths and simulated peers](#hardware-experiments) differ by experiment. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
 
 [Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
 
@@ -28,11 +28,40 @@ Three [firmware images](docs/links.md) respond to external inputs on the unchang
 | USB low-speed interrupt IN | 91 polls exercised retry, DATA0, DATA1 and NAK. 143 invalid or unrelated requests ignored | Preconfigured address and two reports. No enumeration or HID |
 | 10 Mb/s Ethernet ARP | 24 requester-specific replies with new frame checksums. 72 invalid or unmatched requests suppressed | One request per run, aligned digital input and external Manchester XOR. No PHY or IP stack |
 
-A separate [36 MHz Arty build](docs/links.md#arty-a7-35t-test-adapter) for CAN and USB passed [wrapper simulation](reports/competition/bus.log). It has not been tested on a board. The following hardware measurements use other images.
+The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapper simulation and timing results. The live experiments used separate, instrumented wrappers.
 
 ## Hardware experiments
 
-### Pi to Arty burst transfer
+### 60 MHz on pi3
+
+The [60 MHz archive](reports/board_60mhz/) records five experiments using the same frozen core with different test wrappers. Each row counts test cases. The sixth build, `arty_bus`, has timing evidence only because JD was unconnected.
+
+| Workload | Expected outcomes | What crossed the board boundary |
+|---|---:|---|
+| [UART to SPI](reports/board_60mhz/pi3-link-60mhz.jsonl) | 30/30 | Physical UART and JA host SPI. 26 accepted including 12 pattern and fault trials at 1 Mbaud and recovery at 115,200. Four requests from 1.275 to 2 Mbaud rejected with `0x9bbd0050`. |
+| [CAN Mode 1](reports/board_60mhz/pi3-can-60mhz.jsonl) | 39/39 | At 500 kbit/s the resolved logic level left JA3 and returned via BCM9 and JB3. Sixteen 120-clock ACKs and 23 silent cases including all 15 single CRC bit flips. |
+| [Concurrent veto](reports/board_60mhz/pi3-veto-60mhz.jsonl) | 18/18 | UART and JA host SPI were physical. Six clean, veto and recovery triples from 57,600 to 1 Mbaud. Every veto raised IRQ at counter 82 during both on-chip transfers, status `0x20000054`, cause 2, engine 3, maximum SCL gap 303 and no forbidden drive. |
+| [USB low-speed IN](reports/board_60mhz/pi3-usb-60mhz.jsonl) | 72/72 | FPGA host peer at 1.5 Mb/s. 44 silent cases and 28 replies with retry, DATA0, DATA1 and NAK. Turnaround 141–143 clocks and zero recorded glitches. |
+| [Ethernet ARP](reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl) | 23/23 | FPGA wire peer at 10 Mb/s. Six 72-byte replies with checked FCS and 17 drops. Each reply began after 641 clocks and lasted 3,456 clocks. |
+
+The [36 MHz runs](reports/board_links/) covered 42 CAN, 72 USB and 23 ARP cases. The ARP logs are byte-identical across clocks. The wrappers and timing reports establish the intended rates. The packet data alone cannot distinguish the runs. No differential CAN transceivers, USB PHY or PC enumeration, Ethernet PHY or RJ45 link were tested.
+
+### FPGA timing comparison
+
+[openXC7 estimates](docs/arty.md) used 25 MHz for link and veto and 36 MHz otherwise. [Vivado 2026.1 timing reports](reports/board_60mhz/timing/) used 60.0 MHz for every build under the Enterprise 60-day evaluation license. Frequencies in the estimate columns are timing projections. The experiments ran at the targets.
+
+| Wrapper | openXC7 MHz | Vivado MHz | Setup slack ns | Hold slack ns |
+|---|---:|---:|---:|---:|
+| Bus | 47.83 | 60.08 | +0.021 | +0.036 |
+| Link | 50.05 | 60.50 | +0.138 | +0.015 |
+| CAN | 48.89 | 60.63 | +0.174 | +0.061 |
+| Veto | 44.42 | 61.37 | +0.372 | +0.024 |
+| ARP | 41.99 | 61.81 | +0.487 | +0.021 |
+| USB | 41.77 | 62.21 | +0.591 | +0.024 |
+
+All six met internal setup and hold constraints. External input and output delays are missing from the reports, so this does not establish connector timing. The [60 MHz filename list](reports/board_60mhz/bitstreams.sha256) contains no digest values. The archive covers the logs and reports. It omits the bitstreams.
+
+### Pi to Arty burst transfer at 25 MHz
 
 The host was a Raspberry Pi on `ps1.fpgas.online` node `pi3` connected to an Arty A7-35T (XC7A35T, IDCODE `0x362d093`). The [programming record](reports/board/README.md) reports 100% SRAM loading and DONE for the standalone and link images. Their [SHA-256 values](reports/competition/bitstreams.sha256) begin with `cb033346` and `fd00d3d0`. The 100 MHz oscillator drives a PLL supplying 25 MHz. The [board guide](docs/arty.md) documents the connections and build estimates.
 
@@ -99,7 +128,7 @@ The [baseline](reports/final-checks.json) has zero setup, hold, slew, capacitanc
 
 ## Reproduction
 
-Run these commands from the repository root with Git history through `554737d`, Python 3.11 and `shasum`. The design, competition and Blind-30 manifests use repository-relative paths. Only the board manifest uses paths relative to `reports/board/`.
+Run these commands from the repository root with Git history through `554737d`, Python 3.11 and `shasum`. The design, competition and Blind-30 manifests use repository-relative paths. Run each of the three board manifests from its own directory.
 
 ```sh
 git diff --exit-code 554737d -- src spec reports/final-checks.json
@@ -107,6 +136,8 @@ shasum -a 256 -c reports/design.sha256
 shasum -a 256 -c reports/competition/evidence.sha256
 shasum -a 256 -c reports/blind30/evidence.sha256
 (cd reports/board && shasum -a 256 -c evidence.sha256)
+(cd reports/board_links && shasum -a 256 -c evidence.sha256)
+(cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
 python3 verification/bench/audit_results.py
 python3 verification/priority3/results.py
 python3 verification/board_audit.py

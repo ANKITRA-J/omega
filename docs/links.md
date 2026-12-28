@@ -1,6 +1,6 @@
 # CAN, USB and Ethernet on Omega
 
-These three firmware images run separately on the [frozen four-engine core](architecture.md) at `554737d`. The [digital tests](../verification/bench/links.py) load ordinary 48-bit host words, drive external pins, then decode the resulting pins and enables. The host makes no packet decisions during an exchange. All three results are **E3, interactive RTL simulation**. The [earlier Pi trials](../reports/board/README.md) covered other workloads.
+These three firmware images run separately on the [frozen four-engine core](architecture.md) at `554737d`. The [digital tests](../verification/bench/links.py) load ordinary 48-bit host words, drive external pins, then decode the resulting pins and enables. The host makes no packet decisions during an exchange. The original results below are **E3, interactive RTL simulation**. The [36 MHz](../reports/board_links/) and [60 MHz](../reports/board_60mhz/) experiments add FPGA evidence with distinct peer configurations. The [earlier Pi trials](../reports/board/README.md) covered other workloads.
 
 ## Results
 
@@ -11,6 +11,18 @@ These three firmware images run separately on the [frozen four-engine core](arch
 | Ethernet ARP | 24 requests, each with a requester-specific 72-byte reply including preamble and FCS | 72 cases with no TX enable | 194, 148, 158, 211 |
 
 [Verilator results and packet hex](../reports/competition/links.log) use behavioral IHP memories. CAN and USB counts are **per clock configuration**. The same cases passed at 60 MHz for the ASIC and 36 MHz for the FPGA adapter. Ethernet uses only 60 MHz. Each engine has 256 words. No propagation delays or external analog effects are modeled. The [Icarus board test](../reports/competition/bus.log) separately exercises the Arty wrapper with FPGA memory models.
+
+## Live experiments on pi3
+
+| Signal path | [36 MHz openXC7](../reports/board_links/) | [60 MHz Vivado](../reports/board_60mhz/) |
+|---|---|---|
+| CAN Mode 1 at 500 kbit/s | 42/42, 16 ACKs of 72 clocks, 26 silent | 39/39, 16 ACKs of 120 clocks, 23 silent |
+| USB low-speed at 1.5 Mb/s | 72/72, 85–87 clocks to reply | 72/72, 141–143 clocks to reply |
+| ARP at six clocks per bit | 23/23 at 6 Mb/s | 23/23 at 10 Mb/s |
+
+The [CAN fixture](../fpga/arty_can.v) uses engine 2 as sender. The FPGA combines the recessive and dominant levels before driving JA3. The return passes over the HAT through BCM9, held as input, to JB3. Both monitor fields sample that same wire. Neither is a second independent bus probe. Both match the sender AND the inverse ACK mask. Mode 1 has no SN65HVD230 transceiver or differential CAN_H/CAN_L pair.
+
+The Pi supplies USB host cells and ARP frames by SPI. FPGA peers serialize those inputs and capture replies. Each USB run has 44 silent negatives and 28 replies, including retries and NAK. The DATA residue is `0x800d`. Each ARP run has six replies and 17 drops. The peer counted a 641-clock gap, while the RTL bench counted 640 clocks with its own sampling convention. The two ARP logs share the same digest. Do not infer a physical line rate from those logs. There was no PC enumeration, cable PHY or RJ45 transaction.
 
 ## Reproduce and export
 
