@@ -1,5 +1,7 @@
 # Omega on an Arty A7-35T
 
+For the separate 36 MHz CAN and USB adapter, see [its wiring and tests](links.md#arty-a7-35t-test-adapter). Its JD assignments differ from the 25 MHz link image.
+
 The two targets below use the XC7A35T-CSG324-1, the board's 100 MHz E3 oscillator, one PLLE2_BASE with a 1 GHz VCO and a BUFG supplying 25 MHz. Reset release waits for PLL lock. The design has one logic clock. Both builds check the clock rates reported by nextpnr before packing. The timing numbers are openXC7 estimates. The router warns that it has no measured clock delays for the underlying xc7a50t clock tree. This matters when interpreting either estimate.
 
 The older 25 MHz probe in build/arty_a7 applied a 40 ns constraint directly to E3. Keep that probe for comparison only. **Do not program it.** The targets here use separate build directories and a 10 ns input constraint.

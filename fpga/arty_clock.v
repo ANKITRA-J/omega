@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
-// E3 is the 100 MHz oscillator on the Arty A7. One 25 MHz clock domain
-// clocks the SoC and all its peripherals. The PLL VCO runs at 1 GHz.
-module arty_clock(input wire clk100, output wire clk, output wire ready);
+// E3 is the 100 MHz oscillator on the Arty A7. One clock domain
+// clocks the SoC and all its peripherals. Default 1 GHz VCO and 25 MHz output.
+module arty_clock #(parameter MULT=10, DIVIDE=40)(input wire clk100, output wire clk, output wire ready);
     wire feedback, raw, locked;
     PLLE2_BASE #(.CLKIN1_PERIOD(10.000),.DIVCLK_DIVIDE(1),
-                 .CLKFBOUT_MULT(10),.CLKOUT0_DIVIDE(40)) pll (
+                 .CLKFBOUT_MULT(MULT),.CLKOUT0_DIVIDE(DIVIDE)) pll (
         .CLKIN1(clk100),.CLKFBOUT(feedback),.CLKFBIN(feedback),
         .CLKOUT0(raw),.CLKOUT1(),.CLKOUT2(),.CLKOUT3(),.CLKOUT4(),.CLKOUT5(),
         .RST(1'b0),.PWRDWN(1'b0),.LOCKED(locked));

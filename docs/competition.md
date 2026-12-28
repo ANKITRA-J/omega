@@ -48,6 +48,8 @@ make competition
 
 The runner builds a shared library from the ASIC top and behavioral IHP SRAMs in a temporary directory. It prints a new `build/competition/run.*` directory containing the logs, waveform and change-only CSVs. Run one suite at a time per working copy. It shares compiled and intermediate files. The short run includes 1,000 SPI transfers, 20 fault pairs, the full 35-burst sweep, the fabric test, 32 random instruction cases plus directed cases, practice scoring and an Icarus SPI replay. A nonzero exit identifies a failed check.
 
+The suite also runs [CAN, USB and Ethernet tests](links.md). Compare `links.log` and `bus.log` with the [pin-level results](../reports/competition/links.log) and [Arty wrapper simulation](../reports/competition/bus.log). No board or FPGA build tools are needed for these tests.
+
 Open `concurrent.svg` in that run directory. In the lower window look for P7 output enable falling when IRQ rises. The pull-up restores P7. SPI and stretched I²C remain in progress. Read the paired comparison in `concurrency.log`. Drive values alone are insufficient because a released pin can also read high.
 
 ## Generate the programs

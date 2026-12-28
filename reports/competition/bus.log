@@ -1,0 +1,7 @@
+RUN sent
+Arty bus can SPI words=238 JD samples=25824 mock GPIO load/disarm PASS
+CAN JD 500 kbit/s payload strobe, ACK, CRC rejection and recovery PASS
+RUN sent
+Arty bus usb SPI words=509 JD samples=20552 mock GPIO load/disarm PASS
+USB JD low-speed DATA0 retry, DATA1, ACK and NAK PASS
+PASS Arty bus digital wrapper at 36 MHz, SPI boot and disarm (Icarus)

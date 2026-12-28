@@ -18,6 +18,18 @@ The frozen Verilog top remains `tt_um_ankitraj_interval` to preserve the 60 MHz 
 
 The [firmware](firmware/) includes four SPI modes, UART, an I²C write with clock stretching and pulse measurement. The [application matrix](reports/competition/README.md) distinguishes interactive responders, finite waveforms and replay. The [burst generator](tools/stream.py) selects lengths from 1 to 256 bytes at assembly time. Training measures the incoming period once per burst.
 
+### Interactive protocol firmware
+
+Three [firmware images](docs/links.md) respond to external inputs on the unchanged 60 MHz RTL. The [digital peer tests](reports/competition/links.log) check both the response and when the chip stays silent.
+
+| Image | Observed in simulation | Remaining scope |
+|---|---|---|
+| CAN 2.0A data frames | 383 correct ACK slots at 125, 250 and 500 kbit/s. No ACK in 221 negative cases | Nominal bit rate, no arbitration or error confinement |
+| USB low-speed interrupt IN | 91 polls exercised retry, DATA0, DATA1 and NAK. 143 invalid or unrelated requests ignored | Preconfigured address and two reports. No enumeration or HID |
+| 10 Mb/s Ethernet ARP | 24 requester-specific replies with new frame checksums. 72 invalid or unmatched requests suppressed | One request per run, aligned digital input and external Manchester XOR. No PHY or IP stack |
+
+A separate [36 MHz Arty build](docs/links.md#arty-a7-35t-test-adapter) for CAN and USB passed [wrapper simulation](reports/competition/bus.log). It has not been tested on a board. The following hardware measurements use other images.
+
 ## Hardware experiments
 
 ### Pi to Arty burst transfer
@@ -100,10 +112,12 @@ python3 verification/priority3/results.py
 python3 verification/board_audit.py
 ```
 
-To replay the two Blind-30 checks and audit the checkers, use Verilator 5.054 or newer, a C++20 compiler and KLayout 0.30.14 in the active Python environment. Run with assertions enabled. The simulator build writes to the ignored build directory.
+To test the new links, replay the two Blind-30 checks and audit the checkers, use Icarus Verilog with vvp, Verilator 5.054 or newer, a C++20 compiler and KLayout 0.30.14 in the active Python environment. Run with assertions enabled. The simulator build writes to the ignored build directory.
 
 ```sh
 sh verification/bench/build.sh
+python3 verification/bench/links.py
+python3 verification/bench/bus.py
 python3 verification/blind30/replay_raw.py
 python3 verification/blind30/spec_audit.py
 python3 verification/meta_check.py

@@ -1,0 +1,12 @@
+Arty A7-35T digital bus adapter, local builds only
+41b7772286fe4fa11e39cf1545260bcefdef94d472e7cd23f25302cc41279d76  both hardware.fasm
+22ef0c7a506c24d23ac16131076a487b72677d736ceff347c2625d11530b0886  both hardware.frames
+ec34e4f2a3290ae00e00ead789faafde27acbffd3dd200a3c71e2e628d7af070  local omega-arty-bus.bit
+029f9c50b185f97bba5c597fe65328a39dd19519060a986ac2808a0a1243fc9b  clean checkout omega-arty-bus.bit
+Changed byte offsets (zero based, header time only) [110, 111, 113, 114]
+52bfd88241c975886d91dd6d11589a5560f0e533a522ad946db93b320e0a321d  both from sync word at offset 169
+b479b7eb878d209cbe3b0d9cbe241e42cdcc304497b7e98e15785341af4f06d6  both can 60 MHz 238 SPI frames (binary, MSB first)
+f8283a02395b5f7da7435fd26c30f66b6da804ce0494a3beb9550488072502c0  both can 36 MHz 238 SPI frames (binary, MSB first)
+4d029d302e2b8111019660e758ef0032da03e7c6df65a29a5d8ea7e118d97e9e  both usb 60 MHz 537 SPI frames (binary, MSB first)
+3a467eee782934b8632fdfd5b24370ef4127621886b982b24b212b5ec66cd4a3  both usb 36 MHz 509 SPI frames (binary, MSB first)
+3e3f01cc2cb2be894bf4773ba04a6982f7dc18064dc89f2714cb0ef08cbed4e1  both arp 60 MHz 722 SPI frames (binary, MSB first)

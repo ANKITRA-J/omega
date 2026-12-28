@@ -23,7 +23,7 @@ def run(cmd, logfile, *, output=None):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('variant',choices=['arty','arty_link'])
+    parser.add_argument('variant',choices=['arty','arty_link','arty_bus'])
     parser.add_argument('--packages',type=Path,default=Path.home()/'.apio/packages')
     a=parser.parse_args()
     os.chdir(ROOT)
@@ -55,16 +55,22 @@ def main():
 def package(build,tools,db,part,top):
     route=build/'route.log'
     log=route.read_text()
-    if not all(x in log for x in ('constrained to 100.0 MHz','VCO frequency 1000.0 MHz',
-                                  'Derived frequency constraint of 25.0 MHz for net clk')):
+    vco, mhz = (900, 36) if top == 'omega_arty_bus' else (1000, 25)
+    # nextpnr quantizes periods to integer picoseconds (900 MHz -> 1111 ps).
+    reported_vco = 1e6 / round(1e6 / vco)
+    if not all(x in log for x in ('constrained to 100.0 MHz',f'VCO frequency {reported_vco:.1f} MHz',
+                                  f'Derived frequency constraint of {mhz}.0 MHz for net clk')):
         sys.exit('Missing expected input, VCO or fabric clock constraint in '+str(route))
     result=json.loads((build/'hardware.pnr').read_text())
     clocks=result['fmax']
-    if len(clocks)!=1 or any(c['constraint']!=25 or c['achieved']<25 for c in clocks.values()):
+    def clock_ok(clock):
+        return (abs(1e6 / clock['constraint'] - 1e6 / mhz) < 1 and
+                clock['achieved'] >= max(mhz, clock['constraint']))
+    if len(clocks)!=1 or not all(map(clock_ok, clocks.values())):
         sys.exit('Check reported clocks and margins in '+str(route))
-    if top=='omega_arty_link':
+    if top in ('omega_arty_link','omega_arty_bus'):
         fasm=(build/'hardware.fasm').read_text()
-        if fasm.count('.PULLTYPE.PULLDOWN')<3 or '.PULLTYPE.PULLUP' not in fasm:
+        if fasm.count('.PULLTYPE.PULLDOWN')<3 or fasm.count('.PULLTYPE.PULLUP') < (2 if top=='omega_arty_bus' else 1):
             sys.exit('Missing input pulls in the Arty link FASM')
     run([tools/'fasm2frames','--part',PART,'--db-root',db,build/'hardware.fasm'],
         build/'frames.log',output=build/'hardware.frames')
@@ -75,7 +81,7 @@ def package(build,tools,db,part,top):
         sys.exit('Unexpectedly small bitstream')
     dest=build/('omega-'+build.name.replace('_','-')+'.bit')
     tmp.replace(dest)
-    summary={'device':PART,'top':top,'input_MHz':100,'vco_MHz':1000,'fmax_MHz':clocks,
+    summary={'device':PART,'top':top,'input_MHz':100,'vco_MHz':vco,'fmax_MHz':clocks,
              'resources':{k:v for k,v in result['utilization'].items() if v['used']},
              'clock_warning':[x.strip() for x in log.splitlines() if 'clock-tree:' in x],
              'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()}

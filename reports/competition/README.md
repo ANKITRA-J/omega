@@ -33,6 +33,8 @@ These local labels describe what was observed. They are per workload. A routed c
 
 ## What the 25 examples actually do
 
+The [link tests](../../docs/links.md) run CAN and USB at 60 and 36 MHz and Ethernet at 60 MHz. [Icarus](bus.log) exercises the additional [Arty build](arty-bus.json) at its digital interfaces. This adapter has no live trial.
+
 Rows count applications, including one learning exercise. They carry no compliance or ranking claim. The [driver](../../verification/bench/chip.cpp) loads 48-bit frames through ASIC pins and samples digital outputs with behavioral SRAM. Peer and decoder code is separate from the firmware. Both were developed with AI assistance. Electrical drive strength, line contention and analog behavior are outside this model.
 
 | Application | Level | Observed result and boundary |
@@ -54,13 +56,13 @@ Rows count applications, including one learning exercise. They carry no complian
 | Wiegand | E2 | [26-bit output](pattern_check.log) with parity. |
 | SENT | E2 | [Two six-nibble messages](frames.log) with status, tick and CRC checks. |
 | TDM | E2 | [Four 8-bit slots](frames.log) and frame sync. One frame. |
-| CAN 2.0A | E2 | [Nine base frames](frames.log), 120/240/480 clocks per bit. Host checks stuffing and CRC and rejects nine corruptions. TXD only, no bus ACK, arbitration, RX or transceiver. |
+| CAN 2.0A | E3 | [Base data RX and ACK](links.log) at 125, 250 and 500 kbit/s. Per clock configuration, 383 ACKs and 221 negative cases. [TXD frames](frames.log) remain a separate example. No arbitration or external transceiver. |
 | WS2812-style | E2 | [One GRB pixel](edges.log) with measured high widths of 20/38 clocks per 75-clock symbol. |
 | Quadrature | E3 | [x1 direction history](edges.log) for four sequences plus missing-edge timeout. Host can calculate displacement. |
 | DShot600 | E2 | [Four finite transmissions](pattern_check.log). No ESC attached. |
 | S/PDIF | E2 | [Stereo frame](symbols.log), 20-bit samples, preambles and parity. No continuous block or clock recovery. |
-| USB low speed | E2 | [ACK and DATA0 symbols](symbols.log), two output lanes plus a PID monitor. Five damaged captures rejected by host. No enumeration, external peer or PHY. |
-| 10BASE-T waveform | E2 | [Three precompiled 72-byte Manchester replays](ethernet.log) including preamble and FCS, 3,456 clocks each. Nonrepeating test exceeded memory. No PHY or network exchange. |
+| USB low speed | E3 | [Configured interrupt IN](links.log) with ACK-driven toggle, retry and NAK. Per clock configuration, 91 polls and 143 ignored requests. [Earlier symbols](symbols.log). No enumeration or PHY. |
+| Ethernet at 10 Mb/s | E3 | [24 dynamic ARP replies and 72 drops](links.log) with aligned Manchester input, RX valid and external TX XOR. [Original finite replay](ethernet.log) still has a capacity limit. No PHY or network trial. |
 | Pulse learning | E2 | [Host learns two exact widths](pattern_check.log) from synthetic edges and compiles a held-out message. This is a public exercise. |
 
 ## Priority 3 · Mutation and formal checks

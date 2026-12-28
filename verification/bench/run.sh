@@ -21,7 +21,7 @@ run() {
 }
 run build sh "$bench/build.sh"
 run assembly "$python" test/test_assembler.py -v
-for suite in peers scan rom concurrency pattern_check frames symbols edges ethernet lin check_tools host_check; do
+for suite in peers scan rom concurrency pattern_check frames symbols edges ethernet links bus lin check_tools host_check; do
   run "$suite" "$python" "$bench/$suite.py"
 done
 cp "$dir"/concurrent.csv "$dir"/concurrent.svg "$log/"

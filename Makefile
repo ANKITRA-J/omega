@@ -60,7 +60,13 @@ global-gates: sim
 sweep:
 	OMEGA_SWEEP=1 $(PYTHON) tools/test_run.py --sim verilator --filter burst
 
-.PHONY: arty-sim arty arty-link
+.PHONY: arty-sim arty arty-link arty-bus
+arty-bus:
+	sh verification/bench/build.sh
+	$(PYTHON) verification/bench/links.py
+	$(PYTHON) verification/bench/bus.py
+	$(PYTHON) tools/arty_build.py arty_bus
+
 arty-sim:
 	$(PYTHON) tools/arty_link.py
 	$(PYTHON) tools/selftest.py
