@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "2fdaecd28e0fdbd8d2556869fc1ddf34b820aad28a35657826390352f789dfaa",
+  "vectors_sha256": "411bef97e6800ac5021240d911fcbd802d1e0fc507b236582fb4dcf15a697ff5",
+  "id": "b14-clock-stretch-responder",
+  "words": {
+    "0": 33
+  },
+  "boot_sha256": "140b9cdd8cc688bb679fdd54a1483ec0ba27e02688cae1d759c02d1c6b7a313b",
+  "results": {
+    "unaddressed": "pass",
+    "addressed": "wrong edge 5 at 120, got (3, 0)",
+    "addressed_late": "wrong edge 5 at 176, got (3, 0)"
+  },
+  "passed": false
+}

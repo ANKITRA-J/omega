@@ -1,0 +1,18 @@
+{
+  "id": "b17-double-rate-echo",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nadapt 0\nanchor\ncount 2\nsq: pin 2 low\ntick p\npin 2 high\ntick p\nloop sq\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ],
+    [
+      0,
+      32,
+      16384020
+    ]
+  ]
+}

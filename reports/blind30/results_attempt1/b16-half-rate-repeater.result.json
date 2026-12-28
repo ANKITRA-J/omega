@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "33debfca3c4383f4ad53fba15acca7d9400b111187389848028d1aaa8c171119",
+  "vectors_sha256": "f7e042fbe3b4c753f55d0b0942e93aa062117220d61392210a3d11d679c9884e",
+  "id": "b16-half-rate-repeater",
+  "words": {
+    "0": 8
+  },
+  "boot_sha256": "6ac8517d93ca77195fb2ba5e73d4e32eef78f4862374acb950b58fce59b07103",
+  "results": {
+    "t_64": "pass",
+    "t_100": "pass",
+    "t_160": "pass",
+    "t_240": "pass"
+  },
+  "passed": true
+}

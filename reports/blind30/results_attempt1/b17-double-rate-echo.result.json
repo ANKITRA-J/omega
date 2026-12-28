@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "635fb076884acc7bd02a4f01dad7687c563bbb13137d89fa51f7b70fbb4e0a77",
+  "vectors_sha256": "78237f7aabf89bb908f4b2e267057aee618ec902ec302cf141fca6b1d0b10c95",
+  "id": "b17-double-rate-echo",
+  "words": {
+    "0": 14
+  },
+  "boot_sha256": "60b244c6450c0be62c0262fbabae56787a3fb7c3c55d6a3e682801a1bfd589ca",
+  "results": {
+    "t_50": "pass",
+    "t_90": "pass",
+    "t_140": "pass"
+  },
+  "passed": true
+}

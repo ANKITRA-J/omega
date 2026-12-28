@@ -1,0 +1,19 @@
+{
+  "firmware_sha256": "620693b5be07044e9d0f54be37e007f5f22eccececabcad8abc279005d9cec44",
+  "vectors_sha256": "19f9caee676507da0dcf0103df02c682cca9f21971b20652629a6ae944fe972c",
+  "id": "b18-rate-band-gate",
+  "words": {
+    "0": 11
+  },
+  "boot_sha256": "39cc09d77184ed382bcc557141925c7051d563016b462f8593e0cae15714313d",
+  "results": {
+    "low_40": "pass",
+    "low_59": "pass",
+    "in_60": "pass",
+    "in_100": "pass",
+    "in_140": "pass",
+    "hi_141": "pass",
+    "hi_180": "pass"
+  },
+  "passed": true
+}

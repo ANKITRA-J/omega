@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "d9fec2aacdcc078e97ac23e73dea58a3f700d8e3c99d06aedfbf990184b1cc31",
+  "vectors_sha256": "d837cfd0080e570aff24640856adb5fc2c77335219bb70660febb9dc47166cd4",
+  "id": "b28-morse-sos-check",
+  "words": {
+    "0": 61
+  },
+  "boot_sha256": "05404424c9e4841734638a8ba5e690a8aa2be57e41f6f60b35635f2c1579c99d",
+  "results": {
+    "valid_ddd_aaa": "pass",
+    "bad_dot2_long": "pass",
+    "bad_dash1_short": "pass",
+    "bad_dash3_101": "pass"
+  },
+  "passed": true
+}

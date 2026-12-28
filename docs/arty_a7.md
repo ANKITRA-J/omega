@@ -1,6 +1,6 @@
 > **Superseded by [the Arty A7 hardware guide](arty.md).** This historical probe assumed a 25 MHz input on a 100 MHz oscillator pin. Do not program its bitstream. Use the PLL-based targets in the current guide.
 
-# Arty A7-35T toolchain & probe results (Codex handoff)
+# Arty A7-35T toolchain & probe results (historical agent handoff)
 
 This records the native Apple Silicon `openXC7` toolchain now installed on this machine and an isolated **Arty A7-35T (`xc7a35tcsg324-1`)** loopback build executed against commit `1f99182` without modifying `src/`, `fpga/`, `Makefile`, or `reports/design.sha256`.
 
@@ -46,7 +46,7 @@ Yosys wrapper synthesis reported `7,337` est. LCs (vs `6,501` est. LCs core-only
 - `nextpnr-xilinx` printed: `clock-tree: no clock delays measured for xc7a50t, global clocks keep their routed delay`.
 - This image is still an **internal digital loopback** fixture; no physical Arty A7 run has occurred.
 
-## What Codex can do now
+## Historical follow-up steps
 
 1. **Real `fpga/arty_a7` hardware target (`ps1.fpgas.online`):**
    - Add a `100 MHz -> 25 MHz` clock generator (`MMCME2_BASE` or `/4` divider; `xc7pll` is available in `openxc7`) with proper `create_clock -period 10.000` on `E3`.

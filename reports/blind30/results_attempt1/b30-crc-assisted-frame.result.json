@@ -1,0 +1,17 @@
+{
+  "firmware_sha256": "4e4c2406151f1a5860d75448d435c92722cd8b25171ad58e12f80033f34fa923",
+  "vectors_sha256": "a67dcaf172d2fd2090c7e5dd1a38c0df4125d0e4489da094cb124d2cd29f6706",
+  "id": "b30-crc-assisted-frame",
+  "words": {
+    "0": 19
+  },
+  "boot_sha256": "220bfae4f5302c548e1936a9295d16371d5ef35a0705c33d24eb9eaba27c5dbb",
+  "results": {
+    "valid_d": "wrong edge 0 at 347, got (4, 0)",
+    "bad_parity": "pass",
+    "bad_stop": "pass",
+    "wrong_nib_c": "pass",
+    "wrong_nib_5": "pass"
+  },
+  "passed": false
+}

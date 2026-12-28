@@ -1,0 +1,14 @@
+{
+  "id": "b25-split-tx-rx-echo",
+  "programs": {
+    "0": "\nwait 4 0 16\nanchor\ntick 28\nclear\ncount 8\nrx1: tick 64\nin 4 lsb\nloop rx1\ntick 64\nput 1 data rx\nwait 4 0 16\nanchor\ntick 28\nclear\ncount 8\nrx2: tick 64\nin 4 lsb\nloop rx2\ntick 64\nput 1 data rx\nhalt\n",
+    "1": "\nget\ninvert\npin 2 low @64\ncount 8\ntx1: out 2 lsb pp @64\nloop tx1\npin 2 high @64\nget\ninvert\npin 2 low @64\ncount 8\ntx2: out 2 lsb pp @64\nloop tx2\npin 2 high @64\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      9
+    ]
+  ]
+}

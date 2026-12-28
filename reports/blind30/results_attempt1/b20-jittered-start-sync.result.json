@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "af00aed04a7105830770f5791ce67f7360b72b85e50d633d27c78ba54f9ce7fd",
+  "vectors_sha256": "d27a4149982cf97adb8daa9fe1488e25b7d9aedb3218df40bf910f18d647b608",
+  "id": "b20-jittered-start-sync",
+  "words": {
+    "0": 13
+  },
+  "boot_sha256": "44d6099d020fa59e8d52aae6dc8eccb1e04d7f3fe80855bfa2efbfe8e00be924",
+  "results": {
+    "gaps_80_150": "pass",
+    "gaps_40_260": "pass",
+    "gaps_240_60": "pass"
+  },
+  "passed": true
+}

@@ -1,0 +1,13 @@
+{
+  "id": "b20-jittered-start-sync",
+  "programs": {
+    "0": "wait 4 0 16\npin 2 low @12\npin 2 z\nwait 4 1 16\nwait 4 0 16\npin 2 low @12\npin 2 z\nwait 4 1 16\nwait 4 0 16\npin 2 low @12\npin 2 z\nwait 4 1 16\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

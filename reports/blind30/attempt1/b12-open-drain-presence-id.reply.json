@@ -1,0 +1,13 @@
+{
+  "id": "b12-open-drain-presence-id",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nafter 100\nlate presence\nhalt\npresence:\npin 2 low @20\npin 2 z\nimm 195\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\nwait 5 1 16\nout 2 lsb od @1\nwait 5 0 16\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      4
+    ]
+  ]
+}

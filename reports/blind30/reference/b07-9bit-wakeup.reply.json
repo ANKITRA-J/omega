@@ -1,0 +1,13 @@
+{
+  "id": "b07-9bit-wakeup",
+  "programs": {
+    "0": "\nwait 4 0 16\ndelay 28\nif 4 0 s0\nhalt\ns0: delay 64\nif 4 0 b0\nhalt\nb0: delay 64\nif 4 0 b1\nhalt\nb1: delay 64\nif 4 1 b2\nhalt\nb2: delay 64\nif 4 0 b3\nhalt\nb3: delay 64\nif 4 1 b4\nhalt\nb4: delay 64\nif 4 1 b5\nhalt\nb5: delay 64\nif 4 0 b6\nhalt\nb6: delay 64\nif 4 1 b7\nhalt\nb7: delay 64\nif 4 1 w9\nhalt\nw9: delay 64\nif 4 1 st\nhalt\nst: pin 2 low @12\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

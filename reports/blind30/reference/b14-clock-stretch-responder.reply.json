@@ -1,0 +1,23 @@
+{
+  "id": "b14-clock-stretch-responder",
+  "programs": {
+    "0": "\nwait 4 1 16\nif 5 1 busy\nhalt\nbusy: pin 2 low @64\npin 2 z\nimm 0xa5\ncount 8\ntx: out 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nloop tx\npin 0 z\npin 1 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      4
+    ],
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      1,
+      8
+    ]
+  ]
+}

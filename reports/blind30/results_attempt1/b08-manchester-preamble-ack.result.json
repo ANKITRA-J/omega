@@ -1,0 +1,17 @@
+{
+  "firmware_sha256": "e92d622c06395db769b69c83175711e75a80cecc36e3f38aaac908b9e6d0365d",
+  "vectors_sha256": "0eda3c57abe39d2e12c09b4de582d660ab1b0dfee712931d26a96efd8d5fd5df",
+  "id": "b08-manchester-preamble-ack",
+  "words": {
+    "0": 25
+  },
+  "boot_sha256": "4bfc8f468122a0f03b0310d757a7a492953da87f9ef34c13d75c5e56821572fa",
+  "results": {
+    "valid_9": "extra output edge at 415",
+    "wrong_8": "missing edge or output left enabled",
+    "wrong_d": "pass",
+    "wrong_1": "pass",
+    "bad_manch": "pass"
+  },
+  "passed": false
+}

@@ -1,4 +1,4 @@
-# Omega handoff for Antigravity
+# Omega handoff for the next agent
 
 Start here, then read the [full plan](COMPETITION.md), [measured results](reports/competition/README.md), [reproduction guide](docs/competition.md) and [release issues](BUGS.md). The plan has no deadline. Keep the work local until the owner asks to publish.
 
@@ -15,10 +15,13 @@ python3 verification/priority3/results.py
 git diff --exit-code 554737d -- src spec reports/final-checks.json
 shasum -a 256 -c reports/design.sha256
 shasum -a 256 -c reports/competition/evidence.sha256
+shasum -a 256 -c reports/blind30/evidence.sha256
 # Original workstation with the ignored archive
 python3 verification/bench/freeze.py
 # Also works in an ordinary checkout with the simulation tools
 make competition
+python3 verification/blind30/replay_raw.py
+python3 verification/blind30/spec_audit.py
 ```
 
 ## What is ready to show
@@ -30,8 +33,8 @@ make competition
 
 ## Next work in priority order
 
-1. **Arrange an independent challenge.** Use the [commitment procedure](docs/competition.md#blind-protocol-procedure). Have a separate evaluator hold private vectors before any firmware is written. Do not use an agent as both evaluator and implementer for the same test. Score 30 unfamiliar tasks, aiming for 27 on the first attempt. Publish failures, effort and reruns. Currently zero have been scored. Practice is public.
-2. **Obtain real pin evidence.** Use the owner's assigned node only after confirming board, JA/JD/A9 wiring and the exact images in [arty.md](docs/arty.md). Record the LED sanity run, then a single clean, flipped and recovered group. Save raw Pi logs and an independent JD capture with SCLK, CS and MOSI. Sweep rates and scale after the short run passes. The link wrapper exposes the burst workload. The full concurrent demo needs a separate verified wrapper with external P5–P7 and an input for the SPI controller. No board was programmed here.
+1. **Blind-30 archived.** [Original grading and audit](reports/blind30/README.md) cover the same 30 locked replies. The sealed result is 15/30 tasks (89/123 cases). The post-disclosure public-contract audit passes 30/30 (123/123), with 39/39 broken programs rejected. These are agent-authored synthetic tasks in RTL simulation. Keep both grades and all failures together. Treat these inputs as public from now on. Use the [commitment procedure](docs/competition.md#blind-protocol-procedure) with new cases and check the oracle before sealing a future exam.
+2. **Next up is live Arty A7-35T testing on `ps1.fpgas.online`.** Use the owner's assigned node only after confirming board, JA/JD/A9 wiring and the exact images in [arty.md](docs/arty.md). Record the LED sanity run, then a single clean, flipped and recovered group. Save raw Pi logs and an independent JD capture with SCLK, CS and MOSI. Sweep rates and scale after the short run passes. The link wrapper exposes the burst workload. The full concurrent demo needs a separate verified wrapper with external P5–P7 and an input for the SPI controller. No board was programmed here.
 3. **Mutation and formal gaps · completed for the selected pools.** The [recheck](reports/competition/priority3/recheck.log) reproduced the original 2,002 engine variants. New directed tests caught 286 of the 329 survivors, including every age, RX, fetch and divider variant. The other 43 passed inductive equivalence. Across five files, 2,725 of 2,873 variants were detected and 148 proved equivalent under the [documented assumptions](reports/competition/priority3/README.md). No timeout, invalid or unresolved cases. The [queue and WAIT proof](reports/competition/priority3/timeout.log) passed, including a restart cover. Reproduce with `sh verification/priority3/run.sh`. Future testing can target integration across engines, queues, codecs and the loader. Do not extrapolate the selected pools to full-chip coverage.
 4. **Deepen useful roles.** Test an adaptive SPI to UART path and sustained multi-register I²C exchanges. Explore a genuine conditional reply under an external peer. Scope where the host must rearm, what happens during drift and how long recovery takes. Use independent waveform decoders. The present trials cover program violations, not all external stuck lines, glitches or contention.
 5. **Increase delay coverage.** Prioritize the simultaneous veto workload, I²C stretch, timeout and CRC recovery on all three corners. The 257-frame sweep is one scenario per corner. Do not inflate it into a 250-scenario campaign.

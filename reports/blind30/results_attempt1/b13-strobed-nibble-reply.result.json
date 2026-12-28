@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "b32adb34a819e1a23d877897260eac0a2e916fc1c86c0ed8334409623f1a461f",
+  "vectors_sha256": "d22421fbfed87499e9ab8493cf0caa9b88571d6952cce089cd58b9006fc68897",
+  "id": "b13-strobed-nibble-reply",
+  "words": {
+    "0": 29
+  },
+  "boot_sha256": "a58d613037da3aa40792ebd9132cebea29952c6c165fa72370d2915ec40a09f8",
+  "results": {
+    "nib_a": "wrong edge 6 at 272, got (6, 4)",
+    "nib_3": "wrong edge 5 at 272, got (6, 4)",
+    "nib_f": "wrong edge 5 at 280, got (6, 6)",
+    "nib_0": "wrong edge 5 at 280, got (6, 2)"
+  },
+  "passed": false
+}

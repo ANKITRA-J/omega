@@ -1,0 +1,18 @@
+{
+  "id": "b15-multi-reg-mux",
+  "programs": {
+    "0": "wait 5 1 16\nif 4 1 one\nwait 5 0 16\nwait 5 1 16\nif 4 0 done\nimm 60\njmp transmit\none: wait 5 0 16\nwait 5 1 16\nif 4 1 done\nimm 195\ndelay 3\ntransmit:\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\npin 0 z\npin 1 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      1,
+      8
+    ]
+  ]
+}

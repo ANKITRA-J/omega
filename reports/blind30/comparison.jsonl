@@ -1,0 +1,123 @@
+{"id":"b01-window-discriminator","case":"too_short_10","raw":"pass","attempt":[],"reference":[]}
+{"id":"b01-window-discriminator","case":"edge_low_29","raw":"pass","attempt":[],"reference":[]}
+{"id":"b01-window-discriminator","case":"edge_in_30","raw":"pass","attempt":[[71,4,0],[81,0,0]],"reference":[[71,4,0],[81,0,0]]}
+{"id":"b01-window-discriminator","case":"mid_45","raw":"pass","attempt":[[86,4,0],[96,0,0]],"reference":[[86,4,0],[96,0,0]]}
+{"id":"b01-window-discriminator","case":"edge_in_60","raw":"pass","attempt":[[101,4,0],[111,0,0]],"reference":[[101,4,0],[111,0,0]]}
+{"id":"b01-window-discriminator","case":"edge_high_61","raw":"pass","attempt":[],"reference":[]}
+{"id":"b01-window-discriminator","case":"too_long_120","raw":"pass","attempt":[],"reference":[]}
+{"id":"b02-double-glitch-reject","case":"valid_min","raw":"pass","attempt":[[175,4,0],[187,0,0]],"reference":[[175,4,0],[187,0,0]]}
+{"id":"b02-double-glitch-reject","case":"valid_tight","raw":"pass","attempt":[[191,4,0],[203,0,0]],"reference":[[191,4,0],[203,0,0]]}
+{"id":"b02-double-glitch-reject","case":"bad_w1_47","raw":"pass","attempt":[],"reference":[]}
+{"id":"b02-double-glitch-reject","case":"bad_gap_41","raw":"pass","attempt":[],"reference":[]}
+{"id":"b02-double-glitch-reject","case":"bad_w2_47","raw":"pass","attempt":[],"reference":[]}
+{"id":"b03-three-level-reply","case":"band1_20","raw":"pass","attempt":[[62,4,0],[70,0,0]],"reference":[[59,4,0],[67,0,0]]}
+{"id":"b03-three-level-reply","case":"band1_39","raw":"pass","attempt":[[81,4,0],[89,0,0]],"reference":[[78,4,0],[86,0,0]]}
+{"id":"b03-three-level-reply","case":"band2_40","raw":"wrong edge 0 at 81, got (4, 0)","attempt":[[81,4,0],[89,4,4],[97,4,0],[105,0,0]],"reference":[[85,4,0],[93,4,4],[104,4,0],[112,4,4],[121,0,0]]}
+{"id":"b03-three-level-reply","case":"band2_99","raw":"wrong edge 0 at 140, got (4, 0)","attempt":[[140,4,0],[148,4,4],[156,4,0],[164,0,0]],"reference":[[144,4,0],[152,4,4],[163,4,0],[171,4,4],[180,0,0]]}
+{"id":"b03-three-level-reply","case":"band3_100","raw":"wrong edge 2 at 155, got (4, 0)","attempt":[[139,4,0],[147,4,4],[155,4,0],[163,4,4],[171,4,0],[179,0,0]],"reference":[[140,4,0],[148,4,4],[159,4,0],[167,4,4],[178,4,0],[186,4,4],[195,0,0]]}
+{"id":"b03-three-level-reply","case":"band3_150","raw":"wrong edge 2 at 205, got (4, 0)","attempt":[[189,4,0],[197,4,4],[205,4,0],[213,4,4],[221,4,0],[229,0,0]],"reference":[[190,4,0],[198,4,4],[209,4,0],[217,4,4],[228,4,0],[236,4,4],[245,0,0]]}
+{"id":"b04-duty-alarm","case":"ok_96_48","raw":"pass","attempt":[[181,4,0],[195,0,0]],"reference":[[181,4,0],[195,0,0]]}
+{"id":"b04-duty-alarm","case":"ok_140_20","raw":"pass","attempt":[[197,4,0],[211,0,0]],"reference":[[197,4,0],[211,0,0]]}
+{"id":"b04-duty-alarm","case":"bad_low_95","raw":"pass","attempt":[],"reference":[]}
+{"id":"b04-duty-alarm","case":"bad_hi_49","raw":"pass","attempt":[],"reference":[]}
+{"id":"b05-timeout-watchdog","case":"recovers_80","raw":"pass","attempt":[],"reference":[]}
+{"id":"b05-timeout-watchdog","case":"recovers_190","raw":"pass","attempt":[],"reference":[]}
+{"id":"b05-timeout-watchdog","case":"stuck_250","raw":"pass","attempt":[[235,8,0],[251,0,0]],"reference":[[238,8,0],[254,0,0]]}
+{"id":"b05-timeout-watchdog","case":"stuck_400","raw":"pass","attempt":[[235,8,0],[251,0,0]],"reference":[[238,8,0],[254,0,0]]}
+{"id":"b06-7e1-odd-ack","case":"valid_2a","raw":"wrong edge 0 at 643, got (4, 0)","attempt":[[643,4,0],[653,0,0]],"reference":[[669,4,0],[679,0,0]]}
+{"id":"b06-7e1-odd-ack","case":"bad_parity","raw":"pass","attempt":[],"reference":[]}
+{"id":"b06-7e1-odd-ack","case":"bad_stop","raw":"pass","attempt":[],"reference":[]}
+{"id":"b06-7e1-odd-ack","case":"wrong_byte_2b","raw":"pass","attempt":[],"reference":[]}
+{"id":"b06-7e1-odd-ack","case":"wrong_byte_22","raw":"pass","attempt":[],"reference":[]}
+{"id":"b07-9bit-wakeup","case":"wake_b4","raw":"wrong edge 0 at 707, got (4, 0)","attempt":[[707,4,0],[719,0,0]],"reference":[[736,4,0],[748,0,0]]}
+{"id":"b07-9bit-wakeup","case":"data_b4_wake0","raw":"pass","attempt":[],"reference":[]}
+{"id":"b07-9bit-wakeup","case":"wake_b5","raw":"pass","attempt":[],"reference":[]}
+{"id":"b07-9bit-wakeup","case":"wake_b4_badstop","raw":"pass","attempt":[],"reference":[]}
+{"id":"b08-manchester-preamble-ack","case":"valid_9","raw":"extra output edge at 415","attempt":[[415,4,4],[431,0,0]],"reference":[]}
+{"id":"b08-manchester-preamble-ack","case":"wrong_8","raw":"missing edge or output left enabled","attempt":[],"reference":[[441,4,4],[457,0,0]]}
+{"id":"b08-manchester-preamble-ack","case":"wrong_d","raw":"pass","attempt":[],"reference":[]}
+{"id":"b08-manchester-preamble-ack","case":"wrong_1","raw":"pass","attempt":[],"reference":[]}
+{"id":"b08-manchester-preamble-ack","case":"bad_manch","raw":"pass","attempt":[],"reference":[]}
+{"id":"b09-nrz-byte-echo-invert","case":"byte_a5","raw":"wrong edge 2 at 1037, got (4, 0)","attempt":[[797,4,0],[957,4,4],[1037,4,0],[1117,4,4],[1277,4,0],[1357,4,4],[1437,4,0],[1517,4,4],[1597,0,0]],"reference":[[797,4,0],[960,4,4],[1042,4,0],[1124,4,4],[1288,4,0],[1370,4,4],[1452,4,0],[1532,4,4],[1612,0,0]]}
+{"id":"b09-nrz-byte-echo-invert","case":"byte_00","raw":"wrong edge 2 at 1597, got (0, 0)","attempt":[[797,4,0],[877,4,4],[1597,0,0]],"reference":[[797,4,0],[878,4,4],[1612,0,0]]}
+{"id":"b09-nrz-byte-echo-invert","case":"byte_ff","raw":"wrong edge 1 at 1517, got (4, 4)","attempt":[[797,4,0],[1517,4,4],[1597,0,0]],"reference":[[797,4,0],[1532,4,4],[1612,0,0]]}
+{"id":"b09-nrz-byte-echo-invert","case":"byte_3c","raw":"wrong edge 2 at 1037, got (4, 0)","attempt":[[797,4,0],[877,4,4],[1037,4,0],[1357,4,4],[1597,0,0]],"reference":[[797,4,0],[878,4,4],[1042,4,0],[1370,4,4],[1612,0,0]]}
+{"id":"b09-nrz-byte-echo-invert","case":"bad_stop","raw":"pass","attempt":[],"reference":[]}
+{"id":"b10-trit-symbol-decoder","case":"valid_0210","raw":"pass","attempt":[[309,4,0],[321,0,0]],"reference":[[309,4,0],[321,0,0]]}
+{"id":"b10-trit-symbol-decoder","case":"bad_first_1","raw":"pass","attempt":[],"reference":[]}
+{"id":"b10-trit-symbol-decoder","case":"bad_second_err","raw":"pass","attempt":[],"reference":[]}
+{"id":"b10-trit-symbol-decoder","case":"bad_second_1","raw":"pass","attempt":[],"reference":[]}
+{"id":"b10-trit-symbol-decoder","case":"bad_third_2","raw":"pass","attempt":[],"reference":[]}
+{"id":"b10-trit-symbol-decoder","case":"bad_fourth_1","raw":"pass","attempt":[],"reference":[]}
+{"id":"b11-req-ack-four-phase","case":"fast_3","raw":"pass","attempt":[[23,4,4],[47,4,0],[71,4,4],[95,4,0],[119,4,4],[143,4,0],[144,0,0]],"reference":[[23,4,4],[47,4,0],[71,4,4],[95,4,0],[119,4,4],[143,4,0],[145,0,0]]}
+{"id":"b11-req-ack-four-phase","case":"stall_mid","raw":"pass","attempt":[[23,4,4],[43,4,0],[93,4,4],[273,4,0],[393,4,4],[423,4,0],[424,0,0]],"reference":[[23,4,4],[43,4,0],[93,4,4],[273,4,0],[393,4,4],[423,4,0],[425,0,0]]}
+{"id":"b11-req-ack-four-phase","case":"long_last","raw":"pass","attempt":[[23,4,4],[63,4,0],[93,4,4],[113,4,0],[193,4,4],[433,4,0],[434,0,0]],"reference":[[23,4,4],[63,4,0],[93,4,4],[113,4,0],[193,4,4],[433,4,0],[435,0,0]]}
+{"id":"b12-open-drain-presence-id","case":"short_reset_80","raw":"pass","attempt":[],"reference":[]}
+{"id":"b12-open-drain-presence-id","case":"valid_120_fast","raw":"pass","attempt":[[147,4,0],[167,0,0],[263,4,0],[423,0,0]],"reference":[[147,4,0],[167,0,0],[263,4,0],[423,0,0]]}
+{"id":"b12-open-drain-presence-id","case":"valid_200_slow","raw":"pass","attempt":[[227,4,0],[247,0,0],[391,4,0],[647,0,0]],"reference":[[227,4,0],[247,0,0],[391,4,0],[647,0,0]]}
+{"id":"b13-strobed-nibble-reply","case":"nib_a","raw":"wrong edge 6 at 272, got (6, 4)","attempt":[[208,4,4],[216,6,6],[228,6,4],[240,6,0],[248,6,2],[260,6,0],[272,6,4],[280,6,6],[292,6,4],[304,6,0],[312,6,2],[324,6,0],[336,2,0],[337,0,0]],"reference":[[209,4,4],[217,6,6],[229,6,4],[244,6,0],[252,6,2],[264,6,0],[279,6,4],[287,6,6],[299,6,4],[314,6,0],[322,6,2],[334,6,0],[347,2,0],[348,0,0]]}
+{"id":"b13-strobed-nibble-reply","case":"nib_3","raw":"wrong edge 5 at 272, got (6, 4)","attempt":[[208,4,0],[216,6,2],[228,6,0],[248,6,2],[260,6,0],[272,6,4],[280,6,6],[292,6,4],[312,6,6],[324,6,4],[336,2,0],[337,0,0]],"reference":[[209,4,0],[217,6,2],[229,6,0],[252,6,2],[264,6,0],[279,6,4],[287,6,6],[299,6,4],[322,6,6],[334,6,4],[347,2,0],[348,0,0]]}
+{"id":"b13-strobed-nibble-reply","case":"nib_f","raw":"wrong edge 5 at 280, got (6, 6)","attempt":[[208,4,4],[216,6,6],[228,6,4],[248,6,6],[260,6,4],[280,6,6],[292,6,4],[312,6,6],[324,6,4],[336,2,0],[337,0,0]],"reference":[[209,4,4],[217,6,6],[229,6,4],[252,6,6],[264,6,4],[287,6,6],[299,6,4],[322,6,6],[334,6,4],[347,2,0],[348,0,0]]}
+{"id":"b13-strobed-nibble-reply","case":"nib_0","raw":"wrong edge 5 at 280, got (6, 2)","attempt":[[208,4,0],[216,6,2],[228,6,0],[248,6,2],[260,6,0],[280,6,2],[292,6,0],[312,6,2],[324,6,0],[336,2,0],[337,0,0]],"reference":[[209,4,0],[217,6,2],[229,6,0],[252,6,2],[264,6,0],[287,6,2],[299,6,0],[322,6,2],[334,6,0],[347,2,0],[348,0,0]]}
+{"id":"b14-clock-stretch-responder","case":"unaddressed","raw":"pass","attempt":[],"reference":[]}
+{"id":"b14-clock-stretch-responder","case":"addressed","raw":"wrong edge 5 at 120, got (3, 0)","attempt":[[28,4,0],[92,0,0],[94,1,1],[100,3,3],[110,3,1],[120,3,0],[126,3,2],[136,3,0],[146,3,1],[152,3,3],[162,3,1],[172,3,0],[178,3,2],[188,3,0],[204,3,2],[214,3,0],[224,3,1],[230,3,3],[240,3,1],[250,3,0],[256,3,2],[266,3,0],[276,3,1],[282,3,3],[292,3,1],[302,2,0],[303,0,0]],"reference":[[30,4,0],[94,0,0],[97,1,1],[103,3,3],[113,3,1],[126,3,0],[132,3,2],[142,3,0],[155,3,1],[161,3,3],[171,3,1],[184,3,0],[190,3,2],[200,3,0],[219,3,2],[229,3,0],[242,3,1],[248,3,3],[258,3,1],[271,3,0],[277,3,2],[287,3,0],[300,3,1],[306,3,3],[316,3,1],[327,2,0],[328,0,0]]}
+{"id":"b14-clock-stretch-responder","case":"addressed_late","raw":"wrong edge 5 at 176, got (3, 0)","attempt":[[84,4,0],[148,0,0],[150,1,1],[156,3,3],[166,3,1],[176,3,0],[182,3,2],[192,3,0],[202,3,1],[208,3,3],[218,3,1],[228,3,0],[234,3,2],[244,3,0],[260,3,2],[270,3,0],[280,3,1],[286,3,3],[296,3,1],[306,3,0],[312,3,2],[322,3,0],[332,3,1],[338,3,3],[348,3,1],[358,2,0],[359,0,0]],"reference":[[86,4,0],[150,0,0],[153,1,1],[159,3,3],[169,3,1],[182,3,0],[188,3,2],[198,3,0],[211,3,1],[217,3,3],[227,3,1],[240,3,0],[246,3,2],[256,3,0],[275,3,2],[285,3,0],[298,3,1],[304,3,3],[314,3,1],[327,3,0],[333,3,2],[343,3,0],[356,3,1],[362,3,3],[372,3,1],[383,2,0],[384,0,0]]}
+{"id":"b15-multi-reg-mux","case":"cmd_00","raw":"pass","attempt":[],"reference":[]}
+{"id":"b15-multi-reg-mux","case":"cmd_01","raw":"wrong edge 3 at 140, got (3, 2)","attempt":[[108,1,0],[114,3,2],[124,3,0],[140,3,2],[150,3,0],[160,3,1],[166,3,3],[176,3,1],[192,3,3],[202,3,1],[218,3,3],[228,3,1],[244,3,3],[254,3,1],[264,3,0],[270,3,2],[280,3,0],[296,3,2],[306,3,0],[316,2,0],[317,0,0]],"reference":[[111,1,0],[117,3,2],[127,3,0],[146,3,2],[156,3,0],[169,3,1],[175,3,3],[185,3,1],[204,3,3],[214,3,1],[233,3,3],[243,3,1],[262,3,3],[272,3,1],[285,3,0],[291,3,2],[301,3,0],[320,3,2],[330,3,0],[341,2,0],[342,0,0]]}
+{"id":"b15-multi-reg-mux","case":"cmd_10","raw":"wrong edge 5 at 160, got (3, 0)","attempt":[[108,1,1],[114,3,3],[124,3,1],[140,3,3],[150,3,1],[160,3,0],[166,3,2],[176,3,0],[192,3,2],[202,3,0],[218,3,2],[228,3,0],[244,3,2],[254,3,0],[264,3,1],[270,3,3],[280,3,1],[296,3,3],[306,3,1],[316,2,0],[317,0,0]],"reference":[[108,1,1],[114,3,3],[124,3,1],[143,3,3],[153,3,1],[166,3,0],[172,3,2],[182,3,0],[201,3,2],[211,3,0],[230,3,2],[240,3,0],[259,3,2],[269,3,0],[282,3,1],[288,3,3],[298,3,1],[317,3,3],[327,3,1],[338,2,0],[339,0,0]]}
+{"id":"b15-multi-reg-mux","case":"cmd_11","raw":"pass","attempt":[],"reference":[]}
+{"id":"b16-half-rate-repeater","case":"t_64","raw":"pass","attempt":[[102,4,0],[134,0,0]],"reference":[[102,4,0],[134,0,0]]}
+{"id":"b16-half-rate-repeater","case":"t_100","raw":"pass","attempt":[[138,4,0],[188,0,0]],"reference":[[138,4,0],[188,0,0]]}
+{"id":"b16-half-rate-repeater","case":"t_160","raw":"pass","attempt":[[198,4,0],[278,0,0]],"reference":[[198,4,0],[278,0,0]]}
+{"id":"b16-half-rate-repeater","case":"t_240","raw":"pass","attempt":[[278,4,0],[398,0,0]],"reference":[[278,4,0],[398,0,0]]}
+{"id":"b17-double-rate-echo","case":"t_50","raw":"pass","attempt":[[88,4,0],[138,4,4],[188,4,0],[238,4,4],[288,0,0]],"reference":[[89,4,0],[138,4,4],[191,4,0],[238,4,4],[289,0,0]]}
+{"id":"b17-double-rate-echo","case":"t_90","raw":"pass","attempt":[[128,4,0],[218,4,4],[308,4,0],[398,4,4],[488,0,0]],"reference":[[129,4,0],[218,4,4],[311,4,0],[398,4,4],[489,0,0]]}
+{"id":"b17-double-rate-echo","case":"t_140","raw":"pass","attempt":[[178,4,0],[318,4,4],[458,4,0],[598,4,4],[738,0,0]],"reference":[[179,4,0],[318,4,4],[461,4,0],[598,4,4],[739,0,0]]}
+{"id":"b18-rate-band-gate","case":"low_40","raw":"pass","attempt":[],"reference":[]}
+{"id":"b18-rate-band-gate","case":"low_59","raw":"pass","attempt":[],"reference":[]}
+{"id":"b18-rate-band-gate","case":"in_60","raw":"pass","attempt":[[101,4,0],[121,0,0]],"reference":[[101,4,0],[121,0,0]]}
+{"id":"b18-rate-band-gate","case":"in_100","raw":"pass","attempt":[[141,4,0],[161,0,0]],"reference":[[141,4,0],[161,0,0]]}
+{"id":"b18-rate-band-gate","case":"in_140","raw":"pass","attempt":[[181,4,0],[201,0,0]],"reference":[[181,4,0],[201,0,0]]}
+{"id":"b18-rate-band-gate","case":"hi_141","raw":"pass","attempt":[],"reference":[]}
+{"id":"b18-rate-band-gate","case":"hi_180","raw":"pass","attempt":[],"reference":[]}
+{"id":"b19-adaptive-uart-relay","case":"r64_5a","raw":"wrong edge 0 at 1359, got (4, 0)","attempt":[[1359,4,0],[1487,4,4],[1551,4,0],[1615,4,4],[1743,4,0],[1807,4,4],[1871,4,0],[1935,4,4],[1999,0,0]],"reference":[[1318,4,0],[1447,4,4],[1511,4,0],[1575,4,4],[1703,4,0],[1767,4,4],[1831,4,0],[1893,4,4],[1956,0,0]]}
+{"id":"b19-adaptive-uart-relay","case":"r100_c3","raw":"wrong edge 0 at 2089, got (4, 0)","attempt":[[2089,4,0],[2189,4,4],[2389,4,0],[2789,4,4],[3089,0,0]],"reference":[[2038,4,0],[2137,4,4],[2339,4,0],[2739,4,4],[3036,0,0]]}
+{"id":"b19-adaptive-uart-relay","case":"r160_96","raw":"wrong edge 0 at 3319, got (4, 0)","attempt":[[3319,4,0],[3639,4,4],[3959,4,0],[4119,4,4],[4279,4,0],[4599,4,4],[4919,0,0]],"reference":[[3238,4,0],[3559,4,4],[3879,4,0],[4039,4,4],[4199,4,0],[4519,4,4],[4836,0,0]]}
+{"id":"b20-jittered-start-sync","case":"gaps_80_150","raw":"pass","attempt":[[35,4,0],[47,0,0],[135,4,0],[147,0,0],[305,4,0],[317,0,0]],"reference":[[35,4,0],[47,0,0],[135,4,0],[147,0,0],[305,4,0],[317,0,0]]}
+{"id":"b20-jittered-start-sync","case":"gaps_40_260","raw":"pass","attempt":[[35,4,0],[47,0,0],[95,4,0],[107,0,0],[375,4,0],[387,0,0]],"reference":[[35,4,0],[47,0,0],[95,4,0],[107,0,0],[375,4,0],[387,0,0]]}
+{"id":"b20-jittered-start-sync","case":"gaps_240_60","raw":"pass","attempt":[[35,4,0],[47,0,0],[295,4,0],[307,0,0],[375,4,0],[387,0,0]],"reference":[[35,4,0],[47,0,0],[295,4,0],[307,0,0],[375,4,0],[387,0,0]]}
+{"id":"b21-dual-lane-tag-forward","case":"early_trig","raw":"wrong edge 2 at 110, got (4, 0)","attempt":[[30,4,0],[70,4,4],[110,4,0],[150,4,4],[230,4,0],[270,4,4],[310,4,0],[350,0,0]],"reference":[[31,4,0],[74,4,4],[117,4,0],[160,4,4],[246,4,0],[289,4,4],[332,4,0],[373,0,0]]}
+{"id":"b21-dual-lane-tag-forward","case":"late_trig","raw":"wrong edge 2 at 206, got (4, 0)","attempt":[[126,4,0],[166,4,4],[206,4,0],[246,4,4],[326,4,0],[366,4,4],[406,4,0],[446,0,0]],"reference":[[127,4,0],[170,4,4],[213,4,0],[256,4,4],[342,4,0],[385,4,4],[428,4,0],[469,0,0]]}
+{"id":"b22-dual-independent-dividers","case":"simultaneous","raw":"pass","attempt":[[27,3,0],[47,2,0],[62,0,0]],"reference":[[27,3,0],[47,2,0],[62,0,0]]}
+{"id":"b22-dual-independent-dividers","case":"p4_first","raw":"pass","attempt":[[27,1,0],[37,3,0],[47,2,0],[72,0,0]],"reference":[[27,1,0],[37,3,0],[47,2,0],[72,0,0]]}
+{"id":"b22-dual-independent-dividers","case":"p5_first","raw":"pass","attempt":[[27,2,0],[39,3,0],[59,2,0],[62,0,0]],"reference":[[27,2,0],[39,3,0],[59,2,0],[62,0,0]]}
+{"id":"b23-three-stage-pipeline","case":"pipe_33","raw":"wrong edge 1 at 840, got (4, 4)","attempt":[[648,4,0],[840,4,4],[968,4,0],[1096,4,4],[1288,0,0]],"reference":[[648,4,0],[847,4,4],[981,4,0],[1115,4,4],[1311,0,0]]}
+{"id":"b23-three-stage-pipeline","case":"pipe_0f","raw":"wrong edge 1 at 968, got (4, 4)","attempt":[[648,4,0],[968,4,4],[1288,0,0]],"reference":[[648,4,0],[981,4,4],[1311,0,0]]}
+{"id":"b23-three-stage-pipeline","case":"pipe_a5","raw":"wrong edge 2 at 840, got (4, 0)","attempt":[[648,4,0],[776,4,4],[840,4,0],[904,4,4],[1032,4,0],[1096,4,4],[1160,4,0],[1224,4,4],[1288,0,0]],"reference":[[648,4,0],[780,4,4],[847,4,0],[914,4,4],[1048,4,0],[1115,4,4],[1182,4,0],[1247,4,4],[1311,0,0]]}
+{"id":"b24-priority-arbiter","case":"p4_then_p5","raw":"pass","attempt":[[26,4,4],[42,4,0],[58,0,0],[106,4,4],[138,0,0]],"reference":[[26,4,4],[42,4,0],[58,0,0],[106,4,4],[138,0,0]]}
+{"id":"b24-priority-arbiter","case":"p5_then_p4","raw":"pass","attempt":[[26,4,4],[58,0,0],[106,4,4],[122,4,0],[138,0,0]],"reference":[[26,4,4],[58,0,0],[106,4,4],[122,4,0],[138,0,0]]}
+{"id":"b25-split-tx-rx-echo","case":"pair_96_33","raw":"wrong edge 4 at 966, got (4, 0)","attempt":[[646,4,0],[710,4,4],[774,4,0],[902,4,4],[966,4,0],[1030,4,4],[1158,4,0],[1222,4,4],[1446,4,0],[1638,4,4],[1766,4,0],[1894,4,4],[2086,0,0]],"reference":[[643,4,0],[708,4,4],[775,4,0],[909,4,4],[976,4,0],[1043,4,4],[1177,4,0],[1242,4,4],[1443,4,0],[1642,4,4],[1776,4,0],[1910,4,4],[2106,0,0]]}
+{"id":"b25-split-tx-rx-echo","case":"pair_5a_f0","raw":"wrong edge 5 at 1030, got (4, 4)","attempt":[[646,4,0],[710,4,4],[774,4,0],[838,4,4],[902,4,0],[1030,4,4],[1094,4,0],[1158,4,4],[1446,4,0],[1510,4,4],[1766,4,0],[2022,4,4],[2086,0,0]],"reference":[[643,4,0],[708,4,4],[775,4,0],[842,4,4],[909,4,0],[1043,4,4],[1110,4,0],[1177,4,4],[1443,4,0],[1508,4,4],[1776,4,0],[2042,4,4],[2106,0,0]]}
+{"id":"b26-key-sequence-lock","case":"valid_50_30_50_120","raw":"pass","attempt":[[324,4,0],[344,0,0]],"reference":[[324,4,0],[344,0,0]]}
+{"id":"b26-key-sequence-lock","case":"valid_40_20_60_100","raw":"pass","attempt":[[349,4,0],[369,0,0]],"reference":[[349,4,0],[369,0,0]]}
+{"id":"b26-key-sequence-lock","case":"bad_w1_39","raw":"pass","attempt":[],"reference":[]}
+{"id":"b26-key-sequence-lock","case":"bad_g1_41","raw":"pass","attempt":[],"reference":[]}
+{"id":"b26-key-sequence-lock","case":"bad_w2_61","raw":"pass","attempt":[],"reference":[]}
+{"id":"b26-key-sequence-lock","case":"bad_w3_99","raw":"pass","attempt":[],"reference":[]}
+{"id":"b27-sync-break-header","case":"valid_e7_direct","raw":"wrong edge 0 at 835, got (4, 0)","attempt":[[835,4,0],[851,0,0]],"reference":[[861,4,0],[877,0,0]]}
+{"id":"b27-sync-break-header","case":"valid_e7_after_noise","raw":"wrong edge 0 at 955, got (4, 0)","attempt":[[955,4,0],[971,0,0]],"reference":[[981,4,0],[997,0,0]]}
+{"id":"b27-sync-break-header","case":"wrong_byte_c7","raw":"pass","attempt":[],"reference":[]}
+{"id":"b27-sync-break-header","case":"bad_stop_e7","raw":"pass","attempt":[],"reference":[]}
+{"id":"b28-morse-sos-check","case":"valid_ddd_aaa","raw":"pass","attempt":[[495,4,0],[525,0,0]],"reference":[[496,4,0],[526,0,0]]}
+{"id":"b28-morse-sos-check","case":"bad_dot2_long","raw":"pass","attempt":[],"reference":[]}
+{"id":"b28-morse-sos-check","case":"bad_dash1_short","raw":"pass","attempt":[],"reference":[]}
+{"id":"b28-morse-sos-check","case":"bad_dash3_101","raw":"pass","attempt":[],"reference":[]}
+{"id":"b29-edge-toggle-counter","case":"all_5_present","raw":"wrong edge 0 at 205, got (4, 0)","attempt":[[205,4,0],[221,0,0]],"reference":[[215,4,0],[231,0,0]]}
+{"id":"b29-edge-toggle-counter","case":"missing_slot2","raw":"pass","attempt":[],"reference":[]}
+{"id":"b29-edge-toggle-counter","case":"missing_slot4","raw":"pass","attempt":[],"reference":[]}
+{"id":"b29-edge-toggle-counter","case":"missing_slot1","raw":"pass","attempt":[],"reference":[]}
+{"id":"b30-crc-assisted-frame","case":"valid_d","raw":"wrong edge 0 at 347, got (4, 0)","attempt":[[347,4,0],[361,0,0]],"reference":[[364,4,0],[378,0,0]]}
+{"id":"b30-crc-assisted-frame","case":"bad_parity","raw":"pass","attempt":[],"reference":[]}
+{"id":"b30-crc-assisted-frame","case":"bad_stop","raw":"pass","attempt":[],"reference":[]}
+{"id":"b30-crc-assisted-frame","case":"wrong_nib_c","raw":"pass","attempt":[],"reference":[]}
+{"id":"b30-crc-assisted-frame","case":"wrong_nib_5","raw":"pass","attempt":[],"reference":[]}

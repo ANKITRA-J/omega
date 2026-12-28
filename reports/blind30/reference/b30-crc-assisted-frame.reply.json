@@ -1,0 +1,13 @@
+{
+  "id": "b30-crc-assisted-frame",
+  "programs": {
+    "0": "\nwait 4 0 16\ndelay 20\nif 4 0 ok0\nhalt\nok0: delay 48\nif 4 1 ok1\nhalt\nok1: delay 48\nif 4 0 ok2\nhalt\nok2: delay 48\nif 4 1 ok3\nhalt\nok3: delay 48\nif 4 1 ok4\nhalt\nok4: delay 48\nif 4 1 okp\nhalt\nokp: delay 48\nif 4 1 oks\nhalt\noks: pin 2 low @14\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

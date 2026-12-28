@@ -1,0 +1,18 @@
+{
+  "id": "b13-strobed-nibble-reply",
+  "programs": {
+    "0": "wait 6 0 16\nwait 5 1 16\nin 4 lsb @1\nwait 5 0 16\nwait 5 1 16\nin 4 lsb @1\nwait 5 0 16\nwait 5 1 16\nin 4 lsb @1\nwait 5 0 16\nwait 5 1 16\nin 4 lsb @1\nwait 6 1 16\nswap\nout 2 msb pp @8\npin 1 high @12\npin 1 low @12\nout 2 msb pp @8\npin 1 high @12\npin 1 low @12\nout 2 msb pp @8\npin 1 high @12\npin 1 low @12\nout 2 msb pp @8\npin 1 high @12\npin 1 low @12\npin 2 z\npin 1 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      1,
+      8
+    ],
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

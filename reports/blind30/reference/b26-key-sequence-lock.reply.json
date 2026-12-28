@@ -1,0 +1,13 @@
+{
+  "id": "b26-key-sequence-lock",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nafter 61\nlate bad\nafter 40\nlate s1\nhalt\ns1: wait 4 0 16\nafter 41\nlate bad\nafter 20\nlate s2\nhalt\ns2: wait 4 1 16\nafter 61\nlate bad\nafter 40\nlate s3\nhalt\ns3: wait 4 0 16\nwait 4 1 16\nafter 100\nlate ok\nbad: halt\nok: pin 2 low @20\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "b01-window-discriminator",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nafter 30\nlate inside\nhalt\ninside:\nafter 61\nlate done\npin 2 low @10\npin 2 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

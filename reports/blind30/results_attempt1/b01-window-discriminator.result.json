@@ -1,0 +1,19 @@
+{
+  "firmware_sha256": "cdfe9cdf5702937fe761947a9cc7d8041d54deed0d841218ebf8fafb7af051b2",
+  "vectors_sha256": "3f99222afdff6736c010bab26690e7258ca7dfd290093facf9d7f2a812c19970",
+  "id": "b01-window-discriminator",
+  "words": {
+    "0": 11
+  },
+  "boot_sha256": "fcd0c0185b37ba5b64c9c08f8f2cd7fb35c254098a695371b1c49cf2edc6c411",
+  "results": {
+    "too_short_10": "pass",
+    "edge_low_29": "pass",
+    "edge_in_30": "pass",
+    "mid_45": "pass",
+    "edge_in_60": "pass",
+    "edge_high_61": "pass",
+    "too_long_120": "pass"
+  },
+  "passed": true
+}

@@ -1,0 +1,13 @@
+{
+  "id": "b12-open-drain-presence-id",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nafter 100\nlate go\nhalt\ngo: pin 2 low @20\npin 2 z\nimm 0xc3\ncount 8\nsh: wait 5 1 16\nout 2 lsb od\nwait 5 0 16\nloop sh\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      4
+    ]
+  ]
+}

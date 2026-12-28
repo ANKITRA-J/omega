@@ -90,7 +90,7 @@ The proofs assume a synchronous two-state model and reset. Guard rules are stati
 | [Initial mutants](mutants-first.csv) → [timer cases added](mutants-timers.csv) | Same 2,002 variants. Kills increased from 1,455 to 1,673 (83.57%). 329 survived. | [41 programs](mutations.log) then [81](mutations-timers.log). Temporary engine assignment changes only. No invalids or timeouts. This earlier run predates the [Priority 3 follow-up](priority3/README.md). |
 | [Additional formal checks](formal.log) | Policy and codec base, induction and cover passed at depth 6 | Selected state transitions, masks, CRC updates, start and kill behavior. Covers establish reachability. |
 | [SPI delay replay](timed.log) | 8-frame pilot then 257 frames at 16.666 ns in RTL and each extracted corner. Every previous-byte value checked. | One mode 0 scenario per corner. Icarus propagates instrumented delays. Setup and hold remain [STA results](../extracted.csv). |
-| [Blind harness](challenge.log) | Five practice vectors passed. Three broken programs and a mismatched digest rejected. | Zero blind attempts scored. |
+| [Blind harness](challenge.log) | Five practice vectors passed. Three broken programs and a mismatched digest rejected. | Practice only. The later [Blind-30 archive](../blind30/README.md) retains the 15/30 sealed score and the separate 30/30 public-contract audit. |
 | [Hardware runner](host_check.log) | Four host-side unit tests passed | Simulated transport only. Zero physical transfers recorded here. |
 
 ## Log provenance

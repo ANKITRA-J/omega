@@ -16,7 +16,9 @@ Run `make competition` with [these tools](docs/competition.md). The chip learns 
 
 [Raw capture](reports/competition/concurrent.csv) · [Paired test](verification/bench/concurrency.py) · [25 applications and E0–E7 evidence](reports/competition/README.md) · [Competitor comparison](HANDOFF.md#how-to-compete-on-evidence) · [Plan](COMPETITION.md)
 
-A separate UART to SPI test passed **10,000 paired fault trials** across five guard rules. The mode 0 SPI target passed **100,000 simulated transactions** and a [257-frame gate replay](reports/competition/timed.log) at each corner. The [burst generator](tools/stream.py) supports lengths 1–256. These results come from simulation. Physical board runs and independently held-out challenges are pending.
+A separate UART to SPI test passed **10,000 paired fault trials** across five guard rules. The mode 0 SPI target passed **100,000 simulated transactions** and a [257-frame gate replay](reports/competition/timed.log) at each corner. The [burst generator](tools/stream.py) supports lengths 1–256. These results come from simulation.
+
+**[Blind-30](reports/blind30/README.md)** tested 30 freshly authored synthetic tasks on the frozen ISA. The original sealed scorer passed **15/30 tasks (89/123 cases)**. After disclosure, a checker derived from the public briefs passed **30/30 (123/123)** on the same locked firmware and rejected **39/39** broken variants. The archive retains all original failures and explains timing assumptions, including the adaptive UART launch phase. This agent-run RTL experiment provides no external jury score or physical board evidence.
 
 ### Filled layout at 60 MHz
 

@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "5b3a673f5d9c95c34dbc1e7e5f16a16117391cd26e680863bb6e44b8c132e436",
+  "vectors_sha256": "7edcb45cbf0fa3c690ecc0b51db94002a3abd693105fbc71897424306235e911",
+  "id": "b05-timeout-watchdog",
+  "words": {
+    "0": 7
+  },
+  "boot_sha256": "da021233bd76fd829779b94cf70a97eceb1a18e93a5bb468e05009b08fdaec7a",
+  "results": {
+    "recovers_80": "pass",
+    "recovers_190": "pass",
+    "stuck_250": "pass",
+    "stuck_400": "pass"
+  },
+  "passed": true
+}

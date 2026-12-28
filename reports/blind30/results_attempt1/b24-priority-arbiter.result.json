@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "6e5e78ff31cbfd4135bb2eeb63d53a1d44aff4ce41f8d68baa59087947c11e31",
+  "vectors_sha256": "2f7b57888f6d75b1da9ceead4962da412469a264d0c38b9bdc59336a2e9143db",
+  "id": "b24-priority-arbiter",
+  "words": {
+    "0": 4,
+    "1": 4,
+    "2": 9
+  },
+  "boot_sha256": "4f44095fa61c57cf63d49573615f1b8baac9dc6bb16ecb856bc575b4567e1000",
+  "results": {
+    "p4_then_p5": "pass",
+    "p5_then_p4": "pass"
+  },
+  "passed": true
+}

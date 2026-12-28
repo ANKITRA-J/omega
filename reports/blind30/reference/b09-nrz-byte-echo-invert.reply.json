@@ -1,0 +1,13 @@
+{
+  "id": "b09-nrz-byte-echo-invert",
+  "programs": {
+    "0": "\nwait 4 0 16\nanchor\ntick 36\nif 4 0 ok0\nhalt\nok0: clear\ncount 8\nrx: tick 80\nin 4 lsb\nloop rx\ntick 80\nif 4 1 good\nhalt\ngood: swap\ninvert\npin 2 low @64\ndelay 16\ncount 8\ntx: out 2 lsb pp @64\ndelay 15\nloop tx\npin 2 high @64\ndelay 16\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

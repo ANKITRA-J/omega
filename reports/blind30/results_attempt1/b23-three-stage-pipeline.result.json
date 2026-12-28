@@ -1,0 +1,17 @@
+{
+  "firmware_sha256": "5dc0dcbe400da5a9ece313e8ef64ea2d0d856238952272a4ab678737efebbc95",
+  "vectors_sha256": "cb8fe5221c7d25ad3499b0f9e7da1f3fabb71954f3e1bd3316fccaa31ffd2466",
+  "id": "b23-three-stage-pipeline",
+  "words": {
+    "0": 15,
+    "1": 4,
+    "2": 13
+  },
+  "boot_sha256": "c8e81a9b7a58ec8ad39d402d2a8d209f99c65c8a3816018169138c47d1fa89d1",
+  "results": {
+    "pipe_33": "wrong edge 1 at 840, got (4, 4)",
+    "pipe_0f": "wrong edge 1 at 968, got (4, 4)",
+    "pipe_a5": "wrong edge 2 at 840, got (4, 0)"
+  },
+  "passed": false
+}

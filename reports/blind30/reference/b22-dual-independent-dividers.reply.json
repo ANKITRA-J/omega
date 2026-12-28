@@ -1,0 +1,19 @@
+{
+  "id": "b22-dual-independent-dividers",
+  "programs": {
+    "0": "\nwait 4 0 16\npin 0 low @20\npin 0 z\nhalt\n",
+    "1": "\nwait 5 0 16\npin 1 low @35\npin 1 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      1,
+      9
+    ]
+  ]
+}

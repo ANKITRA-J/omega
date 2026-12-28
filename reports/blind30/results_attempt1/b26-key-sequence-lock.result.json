@@ -1,0 +1,18 @@
+{
+  "firmware_sha256": "290e7223ef0ec3536902e97f84eebe649ce7028d6f6bd8ae1e6caa25635d33ce",
+  "vectors_sha256": "14c95c97b4baa23a6850781a0c007cc320daed44dce9f9a57ebab28aecb27f03",
+  "id": "b26-key-sequence-lock",
+  "words": {
+    "0": 29
+  },
+  "boot_sha256": "ba48ee3707e3863d18d09c5c4b18d2a5fb88ba176b6c614713bb0823adf4c335",
+  "results": {
+    "valid_50_30_50_120": "pass",
+    "valid_40_20_60_100": "pass",
+    "bad_w1_39": "pass",
+    "bad_g1_41": "pass",
+    "bad_w2_61": "pass",
+    "bad_w3_99": "pass"
+  },
+  "passed": true
+}

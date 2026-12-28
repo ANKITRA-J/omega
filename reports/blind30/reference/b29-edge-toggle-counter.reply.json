@@ -1,0 +1,13 @@
+{
+  "id": "b29-edge-toggle-counter",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\ndelay 28\nif 4 0 s1\nhalt\ns1: delay 40\nif 4 0 s2\nhalt\ns2: delay 40\nif 4 0 s3\nhalt\ns3: delay 40\nif 4 0 s4\nhalt\ns4: pin 2 low @16\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

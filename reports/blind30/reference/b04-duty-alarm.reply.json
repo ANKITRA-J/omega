@@ -1,0 +1,13 @@
+{
+  "id": "b04-duty-alarm",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nafter 96\nlate chk_hi\nhalt\nchk_hi: wait 4 0 16\nafter 49\nlate bad\npin 2 low @14\npin 2 z\nbad: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

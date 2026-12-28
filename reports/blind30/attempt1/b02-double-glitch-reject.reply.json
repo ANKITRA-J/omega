@@ -1,0 +1,13 @@
+{
+  "id": "b02-double-glitch-reject",
+  "programs": {
+    "0": "after 48\nwait 4 0 16\nwait 4 1 16\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nif 4 0 second\nhalt\nsecond: late strong\nhalt\nstrong: mark\nwait 4 1 16\nafter 42\nlate accept\nhalt\naccept:\npin 2 low @12\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

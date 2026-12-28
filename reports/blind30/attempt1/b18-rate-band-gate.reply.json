@@ -1,0 +1,13 @@
+{
+  "id": "b18-rate-band-gate",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nafter 60\nlate inband\nhalt\ninband:\nafter 141\nlate done\npin 2 low @20\npin 2 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

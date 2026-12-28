@@ -1,0 +1,18 @@
+{
+  "id": "b16-half-rate-repeater",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nadapt 1\nanchor\npin 2 low\ntick p\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ],
+    [
+      0,
+      32,
+      13107216
+    ]
+  ]
+}

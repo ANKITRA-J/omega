@@ -1,0 +1,14 @@
+{
+  "id": "b21-dual-lane-tag-forward",
+  "programs": {
+    "0": "wait 4 0 16\nimm 90\nput 1 data tx\nhalt\n",
+    "1": "get\nout 2 lsb pp @40\nout 2 lsb pp @40\nout 2 lsb pp @40\nout 2 lsb pp @40\nout 2 lsb pp @40\nout 2 lsb pp @40\nout 2 lsb pp @40\nout 2 lsb pp @40\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      9
+    ]
+  ]
+}

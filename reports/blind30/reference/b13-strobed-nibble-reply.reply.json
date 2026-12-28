@@ -1,0 +1,18 @@
+{
+  "id": "b13-strobed-nibble-reply",
+  "programs": {
+    "0": "\nwait 6 0 16\nclear\ncount 4\nrx: wait 5 1 16\nin 4 lsb\nwait 5 0 16\nloop rx\nwait 6 1 16\nswap\ncount 4\ntx: out 2 msb pp @8\npin 1 high @12\npin 1 low @12\nloop tx\npin 2 z\npin 1 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      1,
+      8
+    ],
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

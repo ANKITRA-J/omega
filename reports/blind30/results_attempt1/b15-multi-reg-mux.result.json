@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "aa6b93a113777b95de29f7fee59492aabb5f4e27ce12f5d51deb8bd7a0dd6b0c",
+  "vectors_sha256": "be24c60e3bbfcc07b24e574f58673c044ce01c710fe749fc504696e29bcc18ac",
+  "id": "b15-multi-reg-mux",
+  "words": {
+    "0": 40
+  },
+  "boot_sha256": "9b2f0f9b862f2ae7104feffb5b32229f1be7c4ff0d5b3e64018823b01280c025",
+  "results": {
+    "cmd_00": "pass",
+    "cmd_01": "wrong edge 3 at 140, got (3, 2)",
+    "cmd_10": "wrong edge 5 at 160, got (3, 0)",
+    "cmd_11": "pass"
+  },
+  "passed": false
+}

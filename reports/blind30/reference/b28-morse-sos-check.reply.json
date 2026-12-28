@@ -1,0 +1,13 @@
+{
+  "id": "b28-morse-sos-check",
+  "programs": {
+    "0": "\ncount 3\ndot: wait 4 0 16\nwait 4 1 16\nafter 41\nlate bad\nafter 20\nlate dok\nhalt\ndok: loop dot\ncount 3\ndash: wait 4 0 16\nwait 4 1 16\nafter 101\nlate bad\nafter 60\nlate aok\nhalt\naok: loop dash\npin 2 low @30\npin 2 z\nbad: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "dab5e87ca8f486db684e1958862bee59bf2f2296a2ebafc024f00e49bebc79a2",
+  "vectors_sha256": "35df366004d1da407ef19fe4253d05904925a516ffd02b56e5d0e9e7402c06d6",
+  "id": "b04-duty-alarm",
+  "words": {
+    "0": 12
+  },
+  "boot_sha256": "03176ba0ca56d864c44ce7620e63f3b8ddd08fa4545fdac0a9cbe279b58adcee",
+  "results": {
+    "ok_96_48": "pass",
+    "ok_140_20": "pass",
+    "bad_low_95": "pass",
+    "bad_hi_49": "pass"
+  },
+  "passed": true
+}

@@ -1,0 +1,18 @@
+{
+  "firmware_sha256": "6df4d10af62d707ea7407574a67760047b2257547df69d9d69451d3eef290d05",
+  "vectors_sha256": "83d4b6d93e93d4b556a76a1c8e75491d19c6845364fe34b75aeb3e45d1f1c4f2",
+  "id": "b10-trit-symbol-decoder",
+  "words": {
+    "0": 35
+  },
+  "boot_sha256": "7ae967594084907986c63088d86122450dd1e619bcd07a0e5ac498d734927ff6",
+  "results": {
+    "valid_0210": "pass",
+    "bad_first_1": "pass",
+    "bad_second_err": "pass",
+    "bad_second_1": "pass",
+    "bad_third_2": "pass",
+    "bad_fourth_1": "pass"
+  },
+  "passed": true
+}

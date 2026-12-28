@@ -115,4 +115,4 @@ python3 verification/bench/challenge.py --firmware reply.json --vectors vectors.
   --output attempt-01.json
 ```
 
-A scored run creates its output exclusively and refuses an existing path. Store the evidence with the evaluator so a fresh filename cannot disguise a retry. The target of 27/30 first attempts remains untested.
+A scored run creates its output exclusively and refuses an existing path. Store the evidence with the evaluator so a fresh filename cannot disguise a retry. The [Blind-30 archive](../reports/blind30/README.md) preserves the original 15/30 sealed score and a 30/30 post-disclosure audit against public contracts. Run `python3 verification/blind30/replay_raw.py` and `python3 verification/blind30/spec_audit.py` after building the simulator. Both compare against saved results without rewriting them.

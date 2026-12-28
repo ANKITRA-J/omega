@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "01da7837ab6332768b280c48b0764eba105f2b6027522c78430e1e51df25da29",
+  "vectors_sha256": "86fa71e1e50f88b802f4f7fa96fb845f313beef817aeb1f43a4365ad919a9594",
+  "id": "b12-open-drain-presence-id",
+  "words": {
+    "0": 34
+  },
+  "boot_sha256": "06a6dc08a2b772e98e63c51d932f63542132afe34f15f1ffcc97d115b721fc0b",
+  "results": {
+    "short_reset_80": "pass",
+    "valid_120_fast": "pass",
+    "valid_200_slow": "pass"
+  },
+  "passed": true
+}

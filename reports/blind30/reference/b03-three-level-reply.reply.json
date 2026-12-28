@@ -1,0 +1,13 @@
+{
+  "id": "b03-three-level-reply",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nafter 100\nlate p3\nafter 40\nlate p2\npin 2 low @8\npin 2 z\nhalt\np2: count 2\njmp emit\np3: count 3\nemit: pin 2 low @8\npin 2 high @8\nloop emit\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "b11-req-ack-four-phase",
+  "programs": {
+    "0": "wait 4 1 16\npin 2 high\nwait 4 0 16\npin 2 low\nwait 4 1 16\npin 2 high\nwait 4 0 16\npin 2 low\nwait 4 1 16\npin 2 high\nwait 4 0 16\npin 2 low\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

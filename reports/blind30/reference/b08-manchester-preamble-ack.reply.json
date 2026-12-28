@@ -1,0 +1,13 @@
+{
+  "id": "b08-manchester-preamble-ack",
+  "programs": {
+    "0": "\nwait 4 1 16\ndelay 16\nif 4 1 m0\nhalt\nm0: delay 40\nif 4 0 m1\nhalt\nm1: delay 40\nif 4 1 b3a\nhalt\nb3a: delay 40\nif 4 0 b3b\nhalt\nb3b: delay 40\nif 4 0 b2a\nhalt\nb2a: delay 40\nif 4 1 b2b\nhalt\nb2b: delay 40\nif 4 0 b1a\nhalt\nb1a: delay 40\nif 4 1 b1b\nhalt\nb1b: delay 40\nif 4 1 b0a\nhalt\nb0a: delay 40\nif 4 0 b0b\nhalt\nb0b: pin 2 high @16\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

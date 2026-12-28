@@ -1,6 +1,6 @@
 # Interval Omega competition plan
 
-This is a shared work plan for the owner, Codex and Antigravity. Read [HANDOFF.md](HANDOFF.md) before making changes. Goals below are targets. Only measured results with evidence belong in the scorecard. Work in priority order without calendar deadlines.
+This is a shared work plan for the owner and collaborating agents. Read [HANDOFF.md](HANDOFF.md) before making changes. Goals below are targets. Only measured results with evidence belong in the scorecard. Work in priority order without calendar deadlines.
 
 **The experiment** — Can the same four-engine chip handle unfamiliar transactions, translate traffic and contain a faulty program while the other engines maintain their wire timing? Show a judge how to program it and how to falsify each claim.
 
@@ -25,7 +25,8 @@ This is a shared work plan for the owner, Codex and Antigravity. Read [HANDOFF.m
 
 ## 4. Keep a genuine blind challenge
 
-- Obtain 30 unseen specifications from an independent author, then stretch to 50. Include pulse widths, bidirectional exchanges, conditional responses, novel encodings, dynamic timing, concurrency and faults.
+- [Blind-30 results](reports/blind30/README.md) on frozen `554737d` include 30 synthetic exchanges authored by a separate agent. The sealed run scored 15/30 (89/123 cases), below the original 27/30 target. A public-spec checker written after disclosure passed 30/30 (123/123) on identical firmware and rejected 39/39 negative controls. Preserve both results as simulation evidence.
+- For any extension to 50, use fresh cases, agree on the launch event and tolerances, and verify an input-derived decoder against malformed programs before sealing. Include bidirectional exchanges, conditional responses, novel encodings, dynamic timing, concurrency and faults.
 - Freeze eligibility, wire limits, scoring, spec and hidden vector hashes before implementing. Keep private vectors away from authors until firmware hashes are locked. Use an independent oracle. Publish all attempts and separate first attempt, reruns, failures and partial results. Aim for 27/30 initially. Known public protocols and self-generated vectors are practice only.
 
 ## 5. Expand verification with useful coverage

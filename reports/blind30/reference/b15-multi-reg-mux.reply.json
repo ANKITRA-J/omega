@@ -1,0 +1,18 @@
+{
+  "id": "b15-multi-reg-mux",
+  "programs": {
+    "0": "\nwait 5 1 16\nif 4 1 got1\nwait 5 0 16\nwait 5 1 16\nif 4 1 send3c\nhalt\ngot1: wait 5 0 16\nwait 5 1 16\nif 4 0 sendc3\nhalt\nsend3c: imm 0x3c\njmp txstart\nsendc3: imm 0xc3\ntxstart: count 8\ntx: out 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nloop tx\npin 0 z\npin 1 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      1,
+      8
+    ]
+  ]
+}

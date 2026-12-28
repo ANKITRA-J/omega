@@ -1,0 +1,17 @@
+{
+  "firmware_sha256": "fef17da26a85ff225775194d5ede282b4d39effb2508e374bc0983b48fdd0991",
+  "vectors_sha256": "c7b707b83f276ab2bab7eb5af893a9dbb5dc176938c8ceff8f263319a9ee4224",
+  "id": "b09-nrz-byte-echo-invert",
+  "words": {
+    "0": 46
+  },
+  "boot_sha256": "2af3e73393ee2ede7c8635babb1a09c1d0c06a5628db293bb1b1cc1e8e1fba96",
+  "results": {
+    "byte_a5": "wrong edge 2 at 1037, got (4, 0)",
+    "byte_00": "wrong edge 2 at 1597, got (0, 0)",
+    "byte_ff": "wrong edge 1 at 1517, got (4, 4)",
+    "byte_3c": "wrong edge 2 at 1037, got (4, 0)",
+    "bad_stop": "pass"
+  },
+  "passed": false
+}

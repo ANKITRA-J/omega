@@ -1,0 +1,13 @@
+{
+  "id": "b06-7e1-odd-ack",
+  "programs": {
+    "0": "wait 4 0 16\ndelay 31\nif 4 1 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 0 done\npin 2 low @10\npin 2 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

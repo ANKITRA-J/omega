@@ -1,0 +1,13 @@
+{
+  "id": "b10-trit-symbol-decoder",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nafter 40\nlate bad\nwait 4 0 16\nwait 4 1 16\nafter 120\nlate bad\nafter 76\nlate s2\nhalt\ns2: wait 4 0 16\nwait 4 1 16\nafter 76\nlate bad\nafter 40\nlate s3\nhalt\ns3: wait 4 0 16\nwait 4 1 16\nafter 40\nlate bad\npin 2 low @12\npin 2 z\nbad: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

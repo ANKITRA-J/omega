@@ -1,0 +1,18 @@
+{
+  "id": "b19-adaptive-uart-relay",
+  "programs": {
+    "0": "\nwait 4 0 16\nwait 4 1 16\nadapt 0\ncount 4\nskip: wait 4 0 16\nwait 4 1 16\nloop skip\nwait 4 0 16\nanchor\ntick p\nclear\ncount 8\nrx: in 4 lsb\ntick p\nloop rx\nswap\npin 2 low\ntick p\ncount 8\ntx: out 2 lsb pp\ntick p\nloop tx\npin 2 high\ntick p\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ],
+    [
+      0,
+      32,
+      14417960
+    ]
+  ]
+}

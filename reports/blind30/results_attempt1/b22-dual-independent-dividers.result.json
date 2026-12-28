@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "4ba314e3344b5d34d4bf1cde7b283a5ae26c83e20b547642ed75ab95d88dfb60",
+  "vectors_sha256": "27df2b63646da8a2f8f1a588f6e1c48c498b728618a0a3b73436bd9f6b43a992",
+  "id": "b22-dual-independent-dividers",
+  "words": {
+    "0": 4,
+    "1": 4
+  },
+  "boot_sha256": "015df4b6dd657a49e1f75cfd2211969f6e7bf1d1938b72a5ffd1d991885a5ba2",
+  "results": {
+    "simultaneous": "pass",
+    "p4_first": "pass",
+    "p5_first": "pass"
+  },
+  "passed": true
+}

@@ -1,0 +1,13 @@
+{
+  "id": "b05-timeout-watchdog",
+  "programs": {
+    "0": "wait 4 0 16\ndelay 199\nif 4 1 done\npin 3 low @16\npin 3 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      3,
+      1028
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "4202879a5550b2a833e3b0078dadd0eaa01aecde4f030e25bbf418d15646763c",
+  "vectors_sha256": "75962692fbe75e10a09905776686be2f8bcd0c55ebe2d8753658ec5f48156755",
+  "id": "b27-sync-break-header",
+  "words": {
+    "0": 33
+  },
+  "boot_sha256": "bf5450563688420918c37aa9a7a0cd652dbba84df3678cc60363291129d346e4",
+  "results": {
+    "valid_e7_direct": "wrong edge 0 at 835, got (4, 0)",
+    "valid_e7_after_noise": "wrong edge 0 at 955, got (4, 0)",
+    "wrong_byte_c7": "pass",
+    "bad_stop_e7": "pass"
+  },
+  "passed": false
+}

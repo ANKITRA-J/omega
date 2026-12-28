@@ -1,0 +1,23 @@
+{
+  "id": "b14-clock-stretch-responder",
+  "programs": {
+    "0": "wait 4 1 16\nif 5 0 done\npin 2 low @64\npin 2 z\nimm 165\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\nout 0 lsb pp @6\npin 1 high @10\npin 1 low @10\npin 0 z\npin 1 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      0,
+      8
+    ],
+    [
+      0,
+      1,
+      8
+    ],
+    [
+      0,
+      2,
+      4
+    ]
+  ]
+}

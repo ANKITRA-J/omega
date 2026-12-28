@@ -1,0 +1,18 @@
+{
+  "id": "b19-adaptive-uart-relay",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nadapt 0\nseek 4 0 16\nseek 4 1 16\nseek 4 0 16\nseek 4 1 16\nseek 4 0 16\nseek 4 1 16\nseek 4 0 16\nseek 4 1 16\nseek 4 0 16\nanchor\nadapt 1\ntick p\nif 4 1 done\nadapt 0\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nin 4 lsb @1\ntick p\nif 4 0 done\nswap\nanchor\npin 2 low\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\nout 2 lsb pp @1\ntick p\npin 2 high\ntick p\npin 2 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ],
+    [
+      0,
+      32,
+      14417960
+    ]
+  ]
+}

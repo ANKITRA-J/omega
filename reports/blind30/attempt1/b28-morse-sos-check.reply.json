@@ -1,0 +1,13 @@
+{
+  "id": "b28-morse-sos-check",
+  "programs": {
+    "0": "wait 4 0 16\nwait 4 1 16\nanchor\nafter 20\nlate min0\nhalt\nmin0:\nafter 41\nlate done\ntick 22\nif 4 1 done\nmark\nwait 4 1 16\nanchor\nafter 19\nlate min1\nhalt\nmin1:\nafter 40\nlate done\ntick 22\nif 4 1 done\nmark\nwait 4 1 16\nanchor\nafter 19\nlate min2\nhalt\nmin2:\nafter 40\nlate done\ntick 22\nif 4 1 done\nmark\nwait 4 1 16\nanchor\nafter 59\nlate min3\nhalt\nmin3:\nafter 100\nlate done\ntick 22\nif 4 1 done\nmark\nwait 4 1 16\nanchor\nafter 59\nlate min4\nhalt\nmin4:\nafter 100\nlate done\ntick 22\nif 4 1 done\nmark\nwait 4 1 16\nafter 59\nlate min5\nhalt\nmin5:\nafter 100\nlate done\npin 2 low @30\npin 2 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

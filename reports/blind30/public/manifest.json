@@ -1,0 +1,279 @@
+{
+  "exam": "interval-omega-blind-30-v1",
+  "examiner": "Antigravity (independent of Codex)",
+  "frozen_target": "554737d",
+  "count": 30,
+  "note": "Hidden vectors are kept outside js-tp-omega until all first-attempt firmware hashes are committed.",
+  "tasks": [
+    {
+      "id": "b01-window-discriminator",
+      "category": "A-PulseClassifier",
+      "title": "Low-pulse window discriminator (30..60 clocks)",
+      "brief": "b01-window-discriminator.md",
+      "brief_sha256": "34df23b64f04e41e93d397a17048b2a698cd830b557bc33a6e2d95b8089d41eb",
+      "vectors_sha256": "3f99222afdff6736c010bab26690e7258ca7dfd290093facf9d7f2a812c19970",
+      "case_count": 7
+    },
+    {
+      "id": "b02-double-glitch-reject",
+      "category": "A-PulseClassifier",
+      "title": "Double-pulse glitch rejector",
+      "brief": "b02-double-glitch-reject.md",
+      "brief_sha256": "e817d9c6ceb93fbdce0d04b5b72f644ae9837ba3a9f88d6dd205fa1f98f6e779",
+      "vectors_sha256": "1ad6d9fec266f193b4f2a28d805364efb9a93a66441a4fc052b946197fda1ecb",
+      "case_count": 5
+    },
+    {
+      "id": "b03-three-level-reply",
+      "category": "A-PulseClassifier",
+      "title": "Three-band low-pulse encoder (1/2/3 reply pulses)",
+      "brief": "b03-three-level-reply.md",
+      "brief_sha256": "04b71686f041bd92cec39e76575b0a5125e89abc65e6270589e0f9fc0b650cc2",
+      "vectors_sha256": "22906430136db1f4d3a686202335471c8e615ae4eaec6702e24cbf8c94421585",
+      "case_count": 6
+    },
+    {
+      "id": "b04-duty-alarm",
+      "category": "A-PulseClassifier",
+      "title": "Asymmetric duty alarm (low >= 96 and high <= 48)",
+      "brief": "b04-duty-alarm.md",
+      "brief_sha256": "9547e22740f0aaf790bddd211d916ac7f6b4c91ba06a6c9b0aeed6b666ebb654",
+      "vectors_sha256": "35df366004d1da407ef19fe4253d05904925a516ffd02b56e5d0e9e7402c06d6",
+      "case_count": 4
+    },
+    {
+      "id": "b05-timeout-watchdog",
+      "category": "A-PulseClassifier",
+      "title": "Stuck-low open-drain alert watchdog",
+      "brief": "b05-timeout-watchdog.md",
+      "brief_sha256": "b77a61896703ea19aeaaa75ecc74d4b2e2ec760cc2fcc9c35d3dbebe00df9471",
+      "vectors_sha256": "7edcb45cbf0fa3c690ecc0b51db94002a3abd693105fbc71897424306235e911",
+      "case_count": 4
+    },
+    {
+      "id": "b06-7e1-odd-ack",
+      "category": "B-FramedSerial",
+      "title": "7O1 serial exact-address (0x2A) ACK",
+      "brief": "b06-7e1-odd-ack.md",
+      "brief_sha256": "1e73dd39e5fad17c9751788d6e3a1f131b092613e00de9bba721ba567294c7e0",
+      "vectors_sha256": "3d71f8e85aaed9fd0b4c1c7b0fe146a61b505f4929eff0111d970cb91ece2bbe",
+      "case_count": 5
+    },
+    {
+      "id": "b07-9bit-wakeup",
+      "category": "B-FramedSerial",
+      "title": "9-bit multidrop wakeup frame (addr 0xB4)",
+      "brief": "b07-9bit-wakeup.md",
+      "brief_sha256": "dc5485a5aeab7c9e9446ad271a0f8d664ab854b8fde72166ff0c79e923b21d75",
+      "vectors_sha256": "74ba7ea16642a486029037d6d04d7c5f46a8427432f42fbebe88a1de1eae5cac",
+      "case_count": 4
+    },
+    {
+      "id": "b08-manchester-preamble-ack",
+      "category": "B-FramedSerial",
+      "title": "Manchester 4-bit command tag matcher (0x9)",
+      "brief": "b08-manchester-preamble-ack.md",
+      "brief_sha256": "7cda8f553f114e34edffb4b8ea05c8ac51509027a9f0507383a34ef3218cfa61",
+      "vectors_sha256": "0eda3c57abe39d2e12c09b4de582d660ab1b0dfee712931d26a96efd8d5fd5df",
+      "case_count": 5
+    },
+    {
+      "id": "b09-nrz-byte-echo-invert",
+      "category": "B-FramedSerial",
+      "title": "8N1 bitwise-inverted byte echo (80 clk/bit)",
+      "brief": "b09-nrz-byte-echo-invert.md",
+      "brief_sha256": "30000b0d57685f1151649fded615aac6154a7b3b711060d8b360170d8e2ebad5",
+      "vectors_sha256": "c7b707b83f276ab2bab7eb5af893a9dbb5dc176938c8ceff8f263319a9ee4224",
+      "case_count": 5
+    },
+    {
+      "id": "b10-trit-symbol-decoder",
+      "category": "B-FramedSerial",
+      "title": "Four-symbol ternary pulse decoder (0-2-1-0)",
+      "brief": "b10-trit-symbol-decoder.md",
+      "brief_sha256": "9e7e8da5baee2a5bc9b4a199cb5380a3159cbf1438c6ee2a649c224cd65810cd",
+      "vectors_sha256": "83d4b6d93e93d4b556a76a1c8e75491d19c6845364fe34b75aeb3e45d1f1c4f2",
+      "case_count": 6
+    },
+    {
+      "id": "b11-req-ack-four-phase",
+      "category": "C-Bidirectional",
+      "title": "Three-transaction 4-phase REQ/ACK responder",
+      "brief": "b11-req-ack-four-phase.md",
+      "brief_sha256": "43a852fc8ae4130de8ca9554f3335e92fe1914791433b72610d6f2a4939d0080",
+      "vectors_sha256": "5602eafdb4912ce2879e7228ed5f644aae7f17fb211469cda492e4f71bc48507",
+      "case_count": 3
+    },
+    {
+      "id": "b12-open-drain-presence-id",
+      "category": "C-Bidirectional",
+      "title": "Reset-gated presence pulse + clocked 0xC3 ID",
+      "brief": "b12-open-drain-presence-id.md",
+      "brief_sha256": "2cf3aa6b1ee14d94c4e471cc4094df17a5fa1d3c34c1d57866462fb6ce7f019c",
+      "vectors_sha256": "86fa71e1e50f88b802f4f7fa96fb845f313beef817aeb1f43a4365ad919a9594",
+      "case_count": 3
+    },
+    {
+      "id": "b13-strobed-nibble-reply",
+      "category": "C-Bidirectional",
+      "title": "CS-gated 4-bit LSB-in, MSB-out clocked reply",
+      "brief": "b13-strobed-nibble-reply.md",
+      "brief_sha256": "ed8b762c04230657e70e7905921adbd4f50c6973a6ca6672ddb43324cc2f2b9d",
+      "vectors_sha256": "d22421fbfed87499e9ab8493cf0caa9b88571d6952cce089cd58b9006fc68897",
+      "case_count": 4
+    },
+    {
+      "id": "b14-clock-stretch-responder",
+      "category": "C-Bidirectional",
+      "title": "Busy-stretch (64 clk OD) + clocked 0xA5 status",
+      "brief": "b14-clock-stretch-responder.md",
+      "brief_sha256": "2c3a6087a2f2d0f965c13a15f31ddf564f86fa80eb8aab742dc1207894e52c82",
+      "vectors_sha256": "411bef97e6800ac5021240d911fcbd802d1e0fc507b236582fb4dcf15a697ff5",
+      "case_count": 3
+    },
+    {
+      "id": "b15-multi-reg-mux",
+      "category": "C-Bidirectional",
+      "title": "2-bit command register selector (0x3C / 0xC3)",
+      "brief": "b15-multi-reg-mux.md",
+      "brief_sha256": "a81daab0524b5defdb58459dd740d4925e05fb25065740d84e08fd58aea1b8ad",
+      "vectors_sha256": "be24c60e3bbfcc07b24e574f58673c044ce01c710fe749fc504696e29bcc18ac",
+      "case_count": 4
+    },
+    {
+      "id": "b16-half-rate-repeater",
+      "category": "D-AdaptiveTiming",
+      "title": "Adaptive half-period pulse repeater",
+      "brief": "b16-half-rate-repeater.md",
+      "brief_sha256": "47e2cb7fd3699be5694189e3500f474d1474b88927a70ceb24a6e434a455e9de",
+      "vectors_sha256": "f7e042fbe3b4c753f55d0b0942e93aa062117220d61392210a3d11d679c9884e",
+      "case_count": 4
+    },
+    {
+      "id": "b17-double-rate-echo",
+      "category": "D-AdaptiveTiming",
+      "title": "Adaptive matched-period square burst",
+      "brief": "b17-double-rate-echo.md",
+      "brief_sha256": "e0196a78d98a7c8479b1acd9c46c6500d43b61f2d805352a6ce86e5aa1dc266e",
+      "vectors_sha256": "78237f7aabf89bb908f4b2e267057aee618ec902ec302cf141fca6b1d0b10c95",
+      "case_count": 3
+    },
+    {
+      "id": "b18-rate-band-gate",
+      "category": "D-AdaptiveTiming",
+      "title": "Baud-band lock gate (accept 60..140 clocks)",
+      "brief": "b18-rate-band-gate.md",
+      "brief_sha256": "39542148c0c32773f4203c01699799094219eae702cda3826335093dd3158003",
+      "vectors_sha256": "19f9caee676507da0dcf0103df02c682cca9f21971b20652629a6ae944fe972c",
+      "case_count": 7
+    },
+    {
+      "id": "b19-adaptive-uart-relay",
+      "category": "D-AdaptiveTiming",
+      "title": "0x55-trained adaptive 1-byte UART relay",
+      "brief": "b19-adaptive-uart-relay.md",
+      "brief_sha256": "72c10b60b1b8b89be491bbc3e6d59ea7e34848a10a017c05081f1550473c7bfa",
+      "vectors_sha256": "f13f3336990e508366c46c3b2ef5091ddeb0fb4a609d7ad2fe8c35a1e6a672ff",
+      "case_count": 3
+    },
+    {
+      "id": "b20-jittered-start-sync",
+      "category": "D-AdaptiveTiming",
+      "title": "Resynchronizing 3-pulse responder (varying gaps)",
+      "brief": "b20-jittered-start-sync.md",
+      "brief_sha256": "9eaf22b125e1eb80a399b1a9b87ce22f7ba240948bfb4773d33b88efead22538",
+      "vectors_sha256": "d27a4149982cf97adb8daa9fe1488e25b7d9aedb3218df40bf910f18d647b608",
+      "case_count": 3
+    },
+    {
+      "id": "b21-dual-lane-tag-forward",
+      "category": "E-MultiEngine",
+      "title": "Two-engine token relay (E0 trigger -> E1 0x5A LSB)",
+      "brief": "b21-dual-lane-tag-forward.md",
+      "brief_sha256": "079b154d3a27b2b2fe4f13dff743acb96b26611f43aa1c0fc011baa8a375fb98",
+      "vectors_sha256": "43559a7e530e6302bbc1d63e59eff16e9592da181a22f806cdc701dfa3639f44",
+      "case_count": 2
+    },
+    {
+      "id": "b22-dual-independent-dividers",
+      "category": "E-MultiEngine",
+      "title": "Two concurrent independent pulse responders",
+      "brief": "b22-dual-independent-dividers.md",
+      "brief_sha256": "e6d91577cf3afe3ecafed15aca1a609c621786a1063af1df86781522f50ca13a",
+      "vectors_sha256": "27df2b63646da8a2f8f1a588f6e1c48c498b728618a0a3b73436bd9f6b43a992",
+      "case_count": 3
+    },
+    {
+      "id": "b23-three-stage-pipeline",
+      "category": "E-MultiEngine",
+      "title": "Three-engine RX -> invert -> TX pipeline",
+      "brief": "b23-three-stage-pipeline.md",
+      "brief_sha256": "bd0c2686fc290e668f27257f73304677f69f622c2a9a76bdef23d89ee20d4de4",
+      "vectors_sha256": "cb8fe5221c7d25ad3499b0f9e7da1f3fabb71954f3e1bd3316fccaa31ffd2466",
+      "case_count": 3
+    },
+    {
+      "id": "b24-priority-arbiter",
+      "category": "E-MultiEngine",
+      "title": "Two-lane queue collector (P4=1 pulse, P5=2 pulses)",
+      "brief": "b24-priority-arbiter.md",
+      "brief_sha256": "63875401cea1e136a0c237dfcb0b2caad0e0ddd5b7eb9a324c5f822004e80a1c",
+      "vectors_sha256": "2f7b57888f6d75b1da9ceead4962da412469a264d0c38b9bdc59336a2e9143db",
+      "case_count": 2
+    },
+    {
+      "id": "b25-split-tx-rx-echo",
+      "category": "E-MultiEngine",
+      "title": "Back-to-back 2-byte pipelined inverted UART echo",
+      "brief": "b25-split-tx-rx-echo.md",
+      "brief_sha256": "f43474c9d3a52738c17b00a59f829696e8768427db0a31e51ceaf639b25b2e50",
+      "vectors_sha256": "668c6767446a6d9830ccc798237e824ec3a58dbf25486dcf61ee27b800f88845",
+      "case_count": 2
+    },
+    {
+      "id": "b26-key-sequence-lock",
+      "category": "F-NovelFraming",
+      "title": "Three-pulse knock-code unlock detector",
+      "brief": "b26-key-sequence-lock.md",
+      "brief_sha256": "ddf4e5f16562868da4dad5de2587e93cb922a2d27fa293dbab33263bfbb9e737",
+      "vectors_sha256": "14c95c97b4baa23a6850781a0c007cc320daed44dce9f9a57ebab28aecb27f03",
+      "case_count": 6
+    },
+    {
+      "id": "b27-sync-break-header",
+      "category": "F-NovelFraming",
+      "title": "Sync-break (>=150 clk) delimited 8N1 header matcher (0xE7)",
+      "brief": "b27-sync-break-header.md",
+      "brief_sha256": "65545de7aa2c401eaf645f3338e5cacc0974d84b5d5820f33f750f4ffed74adc",
+      "vectors_sha256": "75962692fbe75e10a09905776686be2f8bcd0c55ebe2d8753658ec5f48156755",
+      "case_count": 4
+    },
+    {
+      "id": "b28-morse-sos-check",
+      "category": "F-NovelFraming",
+      "title": "Morse-style 3-dot + 3-dash detector",
+      "brief": "b28-morse-sos-check.md",
+      "brief_sha256": "bd1784c1c64d377aa6cca9ac16cfa76e1a753e84fc33c25ce2e19bad47c4e042",
+      "vectors_sha256": "d837cfd0080e570aff24640856adb5fc2c77335219bb70660febb9dc47166cd4",
+      "case_count": 4
+    },
+    {
+      "id": "b29-edge-toggle-counter",
+      "category": "F-NovelFraming",
+      "title": "Five-slot presence-pulse gate (all 5 active-low slots required)",
+      "brief": "b29-edge-toggle-counter.md",
+      "brief_sha256": "0aa3e636df182bdb66df7205562f80130795d99d9dd39e3bff3f4e8b2b4a7569",
+      "vectors_sha256": "7561f0d7864cb7dc4ad53967ce7823e0ffffeb20f9f85c5a78e6547bd6ca177e",
+      "case_count": 4
+    },
+    {
+      "id": "b30-crc-assisted-frame",
+      "category": "F-NovelFraming",
+      "title": "4-bit opcode (0xD) + even-parity + stop gate",
+      "brief": "b30-crc-assisted-frame.md",
+      "brief_sha256": "38858d5b0bdba2c7ac9d33e4d1c7c055784862b95f4aeec8a65c0700906e7586",
+      "vectors_sha256": "a67dcaf172d2fd2090c7e5dd1a38c0df4125d0e4489da094cb124d2cd29f6706",
+      "case_count": 5
+    }
+  ]
+}

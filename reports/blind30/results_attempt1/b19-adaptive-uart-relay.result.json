@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "db644229d1dfe4d78b14f2f85f878860ef58cbe52f58e371a82f733b8db50053",
+  "vectors_sha256": "f13f3336990e508366c46c3b2ef5091ddeb0fb4a609d7ad2fe8c35a1e6a672ff",
+  "id": "b19-adaptive-uart-relay",
+  "words": {
+    "0": 60
+  },
+  "boot_sha256": "c0f90a15fa4d6ef1bf225d0732d870917530ebebd6c6c02b5f6bd0529e41a059",
+  "results": {
+    "r64_5a": "wrong edge 0 at 1359, got (4, 0)",
+    "r100_c3": "wrong edge 0 at 2089, got (4, 0)",
+    "r160_96": "wrong edge 0 at 3319, got (4, 0)"
+  },
+  "passed": false
+}

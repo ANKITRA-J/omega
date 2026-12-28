@@ -1,0 +1,18 @@
+{
+  "firmware_sha256": "8c1a0073173c69a3ecb8d11ac69f13b338d28f4242ed586afd2ebd467860b708",
+  "vectors_sha256": "22906430136db1f4d3a686202335471c8e615ae4eaec6702e24cbf8c94421585",
+  "id": "b03-three-level-reply",
+  "words": {
+    "0": 14
+  },
+  "boot_sha256": "5b05e8667533d0c3b4aa30ace239430d4caf49b081a5b609c28b6c8b428b39e3",
+  "results": {
+    "band1_20": "pass",
+    "band1_39": "pass",
+    "band2_40": "wrong edge 0 at 81, got (4, 0)",
+    "band2_99": "wrong edge 0 at 140, got (4, 0)",
+    "band3_100": "wrong edge 2 at 155, got (4, 0)",
+    "band3_150": "wrong edge 2 at 205, got (4, 0)"
+  },
+  "passed": false
+}

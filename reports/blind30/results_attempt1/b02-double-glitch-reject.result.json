@@ -1,0 +1,17 @@
+{
+  "firmware_sha256": "0a9af6a66e5190dcdd700322d6083843ddb7ff5da7a1aab017f23000d80ab4fb",
+  "vectors_sha256": "1ad6d9fec266f193b4f2a28d805364efb9a93a66441a4fc052b946197fda1ecb",
+  "id": "b02-double-glitch-reject",
+  "words": {
+    "0": 54
+  },
+  "boot_sha256": "3eb076a672f4a6046c20ab329303cbc9853f4f9bdd845f59f72aa51ea58b08b5",
+  "results": {
+    "valid_min": "pass",
+    "valid_tight": "pass",
+    "bad_w1_47": "pass",
+    "bad_gap_41": "pass",
+    "bad_w2_47": "pass"
+  },
+  "passed": true
+}

@@ -1,0 +1,15 @@
+{
+  "id": "b23-three-stage-pipeline",
+  "programs": {
+    "0": "\nwait 4 0 16\nanchor\ntick 28\nclear\ncount 8\nrx: tick 64\nin 4 lsb\nloop rx\ntick 64\nif 4 1 ok\nhalt\nok: put 1 data rx\nhalt\n",
+    "1": "\nget\ninvert\nput 2 data tx\nhalt\n",
+    "2": "\nget\npin 2 low @64\ncount 8\ntx: out 2 lsb pp @64\nloop tx\npin 2 high @64\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      10
+    ]
+  ]
+}

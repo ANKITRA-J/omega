@@ -1,0 +1,14 @@
+{
+  "id": "b25-split-tx-rx-echo",
+  "programs": {
+    "0": "wait 4 0 16\ndelay 31\nif 4 1 done\ndelay 63\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nif 4 0 done\nput 1 data rx\nwait 4 0 16\ndelay 31\nif 4 1 done\ndelay 63\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nin 4 lsb @64\nif 4 0 done\nput 1 data rx\ndone: halt\n",
+    "1": "get\ninvert\npin 2 low @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\npin 2 high @64\nget\ninvert\npin 2 low @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\nout 2 lsb pp @64\npin 2 high @64\npin 2 z\nhalt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      9
+    ]
+  ]
+}

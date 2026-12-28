@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "e110dc248463b2a7496d1ceda5f41c4485d07fb1633be2aa25959f84990014bd",
+  "vectors_sha256": "668c6767446a6d9830ccc798237e824ec3a58dbf25486dcf61ee27b800f88845",
+  "id": "b25-split-tx-rx-echo",
+  "words": {
+    "0": 29,
+    "1": 26
+  },
+  "boot_sha256": "f1c06c1ed1fa6da27fcfcabe1805e9a8d561967c95d0a1d05af5b158fb21b708",
+  "results": {
+    "pair_96_33": "wrong edge 4 at 966, got (4, 0)",
+    "pair_5a_f0": "wrong edge 5 at 1030, got (4, 4)"
+  },
+  "passed": false
+}

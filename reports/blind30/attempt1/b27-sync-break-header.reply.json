@@ -1,0 +1,13 @@
+{
+  "id": "b27-sync-break-header",
+  "programs": {
+    "0": "after 150\nwait 4 0 16\nwait 4 1 16\nlate header\nwait 4 0 16\nwait 4 1 16\nlate header\nhalt\nheader:\nwait 4 0 16\ndelay 31\nif 4 1 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 1 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 0 done\ndelay 63\nif 4 0 done\npin 2 low @16\npin 2 z\nhalt\ndone: halt\n"
+  },
+  "configuration": [
+    [
+      0,
+      2,
+      8
+    ]
+  ]
+}

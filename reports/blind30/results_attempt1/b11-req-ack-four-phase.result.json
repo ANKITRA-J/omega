@@ -1,0 +1,15 @@
+{
+  "firmware_sha256": "d76abd96af35097d2603fb49c5bb64c4e6f176c39f248c6df025ba457b656120",
+  "vectors_sha256": "5602eafdb4912ce2879e7228ed5f644aae7f17fb211469cda492e4f71bc48507",
+  "id": "b11-req-ack-four-phase",
+  "words": {
+    "0": 14
+  },
+  "boot_sha256": "885ed037a218795f98a61c30edf8c8f4ba1201ab6939cb6b04dc038a6dfb9d38",
+  "results": {
+    "fast_3": "pass",
+    "stall_mid": "pass",
+    "long_last": "pass"
+  },
+  "passed": true
+}

@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "609b4f66c7768fb8fa8cef1fa316d5a5785620b3e1a74eb75327a121b7638229",
+  "vectors_sha256": "74ba7ea16642a486029037d6d04d7c5f46a8427432f42fbebe88a1de1eae5cac",
+  "id": "b07-9bit-wakeup",
+  "words": {
+    "0": 27
+  },
+  "boot_sha256": "9b4054ee10b4465c9ce6da45f97fe6b3db793258b449477adf7ccd731652c9a5",
+  "results": {
+    "wake_b4": "wrong edge 0 at 707, got (4, 0)",
+    "data_b4_wake0": "pass",
+    "wake_b5": "pass",
+    "wake_b4_badstop": "pass"
+  },
+  "passed": false
+}

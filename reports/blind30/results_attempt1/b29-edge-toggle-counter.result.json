@@ -1,0 +1,16 @@
+{
+  "firmware_sha256": "0f875eeea0db8d11cafe87bf14c0fe3e8b0d14bfee6d705adaa410693bdd6866",
+  "vectors_sha256": "7561f0d7864cb7dc4ad53967ce7823e0ffffeb20f9f85c5a78e6547bd6ca177e",
+  "id": "b29-edge-toggle-counter",
+  "words": {
+    "0": 20
+  },
+  "boot_sha256": "0ada1f8668f7ee76ba16639aa25a2e16aa93ad7d831925cfd43fb1b141287dff",
+  "results": {
+    "all_5_present": "wrong edge 0 at 205, got (4, 0)",
+    "missing_slot2": "pass",
+    "missing_slot4": "pass",
+    "missing_slot1": "pass"
+  },
+  "passed": false
+}

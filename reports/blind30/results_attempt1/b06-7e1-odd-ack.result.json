@@ -1,0 +1,17 @@
+{
+  "firmware_sha256": "d1bf129f2136c15b6f6f78c5af544ce78cdba322f36a7b0a6fedb8d43ad7c280",
+  "vectors_sha256": "3d71f8e85aaed9fd0b4c1c7b0fe146a61b505f4929eff0111d970cb91ece2bbe",
+  "id": "b06-7e1-odd-ack",
+  "words": {
+    "0": 25
+  },
+  "boot_sha256": "603cfaf7ecbbea3fd505f2f6d10ed9a6fbb32786c2c28c0e12580396c2006550",
+  "results": {
+    "valid_2a": "wrong edge 0 at 643, got (4, 0)",
+    "bad_parity": "pass",
+    "bad_stop": "pass",
+    "wrong_byte_2b": "pass",
+    "wrong_byte_22": "pass"
+  },
+  "passed": false
+}
