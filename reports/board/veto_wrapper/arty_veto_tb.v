@@ -49,8 +49,8 @@ module arty_veto_tb;
     reg [47:0] clean_mem [0:91];
     reg [47:0] fault_mem [0:91];
     initial begin
-        $readmemh("/Users/aayush/.gemini/antigravity/brain/d6db3dd7-ebdf-47f0-84ce-da120de44b78/scratch/arty_veto/veto_clean.hex", clean_mem);
-        $readmemh("/Users/aayush/.gemini/antigravity/brain/d6db3dd7-ebdf-47f0-84ce-da120de44b78/scratch/arty_veto/veto_fault.hex", fault_mem);
+        $readmemh("veto_clean.hex", clean_mem);
+        $readmemh("veto_fault.hex", fault_mem);
     end
 
     task automatic spi_xfer48(input [47:0] tx, output [47:0] rx);

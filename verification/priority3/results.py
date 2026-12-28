@@ -64,8 +64,8 @@ def summary(folder):
         raise ValueError('Unmatched proofs or missing engine mutations')
     print('total',len(seen),*(total[c] for c in CATEGORIES))
     print('prior-survivor-cluster variants',*CATEGORIES)
-    for name, group in sorted(signals.items(), key=lambda x:(-x[1].total(),x[0])):
-        print(name,group.total(),*(group[c] for c in CATEGORIES))
+    for name, group in sorted(signals.items(), key=lambda x: (-sum(x[1].values()), x[0])):
+        print(name, sum(group.values()), *(group[c] for c in CATEGORIES))
 
 
 if __name__=='__main__':

@@ -60,14 +60,13 @@ The [original simulation](../reports/arty-sim.txt) models the PLL ratio and lock
 
 ### Replay the archived concurrent wrapper
 
-Run from the repository root with Icarus Verilog. The archived testbench has two absolute memory paths from the original workstation. The following commands relocate just those paths in a temporary copy. They leave the archived Verilog and both memory images unchanged.
+Run these commands from the repository root with Icarus Verilog. The simulator resolves `veto_clean.hex` and `veto_fault.hex` relative to its working directory. The subshell runs it beside both images and leaves the caller in the repository root.
 
 ```sh
 w=reports/board/veto_wrapper
 d=$(mktemp -d)
-sed -E 's|"[^"]*/(veto_[a-z]+\.hex)"|"reports/board/veto_wrapper/\1"|g' "$w/arty_veto_tb.v" > "$d/tb.v"
-iverilog -g2012 -Isrc -DSIM -s arty_veto_tb -o "$d/test.vvp" src/*.v fpga/sram.v fpga/arty_clock.v "$w/arty_veto.v" "$d/tb.v"
-vvp "$d/test.vvp"
+iverilog -g2012 -Isrc -DSIM -s arty_veto_tb -o "$d/test.vvp" src/*.v fpga/sram.v fpga/arty_clock.v "$w/arty_veto.v" "$w/arty_veto_tb.v"
+(cd "$w" && vvp "$d/test.vvp")
 ```
 
 Expect CLN1, VETO and REC2 to pass. The archived simulation reports IRQ count 81 and veto status `0x20000055`. The [live runner](../reports/board/veto_wrapper/pi3_veto_run.py) extends waits for host turnaround and halts E0 after one byte. Live veto status is `0x20000054` and count 82. Use `python3 verification/board_audit.py` to check the recorded captures offline. The [Blind-30 results](../reports/blind30/README.md) are separate digital simulations.

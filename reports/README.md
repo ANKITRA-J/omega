@@ -39,7 +39,7 @@ The new experiments retain the silicon inputs of `554737d`. They include four-en
 
 ## FPGA
 
-The [pi3 board archive](board/README.md) records 1,309/1,309 valid eight-byte bursts and 27/27 out-of-range rejections on the physical Pi to Arty link. The [veto wrapper](board/veto_wrapper/) passed 12/12 cases with on-FPGA peers. Use the [current guide](../docs/arty.md) for scope and replay. The last planning note in the archived board README is historical and predates integration. For this archive only, run `(cd reports/board && shasum -a 256 -c evidence.sha256)` from the repository root.
+The [pi3 board archive](board/README.md) records 1,309/1,309 valid eight-byte bursts and 27/27 out-of-range rejections on the physical Pi to Arty link. The [veto wrapper](board/veto_wrapper/) passed 12/12 cases with on-FPGA peers. Use the [current guide](../docs/arty.md) for scope and replay. For this archive only, run `(cd reports/board && shasum -a 256 -c evidence.sha256)` from the repository root.
 
 The [standalone ULX3S image](ulx3s.json) includes the test fixture and all four engines. With seed 1, nextpnr reports 36.05 MHz at a 25 MHz constraint for the 85F speed grade 6 target. It uses 14,658 combinational sites, 3,656 flip-flops, seven DP16KD memories and one multiplier. The [fixture replay](selftest.txt) also checks the synchronized board buttons and latched result LEDs. The [board guide](../docs/fpga.md) explains the demo and its limits. This ULX3S result covers implementation and simulation only.
 

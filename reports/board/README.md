@@ -87,6 +87,6 @@ A separate Arty A7-35T wrapper (`veto_wrapper/arty_veto.v`, reusing the exact un
 
 See `sta_derate_check/README.md`: the frozen `60 MHz` sign-off (`70f155b9…`) **already applied `±5%` timing derating (`-early 0.95 -late 1.05`) and `0.250 ns` clock uncertainty** in `resolved.sdc`. Read-only OpenSTA at `0.100 ns` hold uncertainty yields `+0.570 ns` (slow), `+0.322 ns` (typ), and **`+0.167 ns` (fast)**, all with `0` max-slew warnings.
 
-## Next step (wrapper handoff — completed above)
+## Offline verification
 
-The 4-engine concurrent-veto Arty wrapper is now built, simulated, verified live on `pi3`, and archived under `veto_wrapper/` and `pi3-concurrent-veto.jsonl`. Remaining work before publishing is purely documentation/packaging (finishing `reports/blind30/spec_audit/`, updating `README.md`/`AI_USE.md`/`BUGS.md`/`HANDOFF.md`/`COMPETITION.md` with clean `"agent"` wording and the `±5%` derate + `0.250 ns` uncertainty note, optional Omega PDF/video, and private CI check when ready).
+From the repository root, run `(cd reports/board && shasum -a 256 -c evidence.sha256)` and `python3 verification/board_audit.py`. The [Arty guide](../../docs/arty.md#replay-the-archived-concurrent-wrapper) shows how to replay the three simulation cases with the adjacent memory images. The [live capture](pi3-concurrent-veto.jsonl) records the separate 12-case hardware run.
