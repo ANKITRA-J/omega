@@ -4,7 +4,7 @@ Omega is a programmable I/O processor for peripherals whose timing is learned fr
 
 The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On an Arty A7-35T, the archived experiments recorded **182/182 expected outcomes at 60 MHz**, [137/137 at 36 MHz](reports/board_links/) and [1,309 valid bursts plus 27 expected rejections at 25 MHz](reports/board/). These totals include tests of deliberate faults. [Physical paths and simulated peers](#hardware-experiments) differ by experiment. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
 
-[Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
+[Technical paper (19 pages)](paper/Omega.pdf) · [Rebuild](paper/) · [Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
 
 ![Simulated UART, I²C, SPI and P7 output enable around the guard interrupt](reports/competition/concurrent.svg)
 
