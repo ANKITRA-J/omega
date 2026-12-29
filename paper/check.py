@@ -1,4 +1,4 @@
-"""Check rendered text, section navigation, digests on each page and rebuild stability."""
+"""Check archived claims and compare the released PDF with a separate rebuild."""
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -8,17 +8,42 @@ import sys
 from pypdf import PdfReader
 
 here = Path(__file__).resolve().parent
-path = here/"Omega.pdf"
-subprocess.run([sys.executable, str(here/"render.py"), "--compare"], check=True)
+path = here / "Omega.pdf"
+subprocess.run([sys.executable, str(here / "audit.py")], check=True)
+subprocess.run([sys.executable, str(here / "render.py"), "--compare"], check=True)
 doc = PdfReader(path)
-parts = re.split("^# ",(here/"text.md").read_text(),flags=re.M)[1:]
-if len(doc.pages)!=len(doc.outline) or len(doc.pages)!=len(parts) or not 18<=len(parts)<=25:
+source = (here / "text.md").read_text()
+parts = re.split("^# ", source, flags=re.M)[1:]
+if len(doc.pages) != len(doc.outline) or len(doc.pages) != len(parts) or not 18 <= len(parts) <= 25:
     raise ValueError("missing page or outline entry")
-for i,(page,section) in enumerate(zip(doc.pages,parts),1):
+
+uris = []
+internal = 0
+for i, (page, section, bookmark) in enumerate(zip(doc.pages, parts, doc.outline), 1):
     body = page.extract_text()
-    if len(body)<1000 or section.splitlines()[0] not in body:
+    title, evidence = section.splitlines()[:2]
+    if len(body) < 1000 or title not in body or bookmark.title != title:
         raise ValueError(f"section missing on page {i}")
-    for relative in section.splitlines()[1][2:].split():
-        if sha256((here.parent/relative).read_bytes()).hexdigest()[:16] not in body:
-            raise ValueError(f"missing digest on page {i}")
-print(f"PASS {len(parts)} pages, section titles, bookmarks, page-level hashes and deterministic rebuild")
+    if doc.get_destination_page_number(bookmark) != i-1 or f"{i:02}    /    {len(parts)}" not in body:
+        raise ValueError(f"pagination or bookmark mismatch on page {i}")
+    primary = evidence[2:].split()[0]
+    prefix = sha256((here.parent / primary).read_bytes()).hexdigest()[:16]
+    if prefix not in body or primary not in body:
+        raise ValueError(f"missing evidence footer on page {i}")
+    for ref in page.get("/Annots", []):
+        annot = ref.get_object()
+        if "/Dest" in annot:
+            if annot["/Dest"][0].idnum != doc.pages[-1].indirect_reference.idnum:
+                raise ValueError(f"citation off target on page {i}")
+            internal += 1
+        else:
+            uris.append(annot["/A"]["/URI"])
+
+cited = re.findall(r"\[(\d+)\]", "".join(parts[:-1]))
+listed = re.findall(r"^\[(\d+)\]", parts[-1], re.M)
+if set(cited) != set(listed) or len(cited) != internal or len(listed) != len(uris):
+    raise ValueError("citation and reference counts differ")
+if uris != re.findall(r" \| (https://\S+)$", parts[-1], re.M):
+    raise ValueError("PDF links disagree with source")
+print(f"PASS {len(parts)} pages, {len(uris)} references, {internal} citation links, "
+      "bookmarks, page labels, evidence footers and deterministic rebuild")

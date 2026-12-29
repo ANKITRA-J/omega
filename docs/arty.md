@@ -12,7 +12,13 @@ See the [timing and results tables](../README.md#hardware-experiments). The [36 
 
 For link and veto, the Pi used physical JA1–4 SPI and `/dev/ttyUSB1`. The veto I²C target, SPI controller and P7 monitor resided on the FPGA. At 60 MHz the configured lower bound gives 60 MHz / 48 = 1.25 Mbaud. The highest accepted request was 1.26 Mbaud and the lowest rejected request was 1.275 Mbaud. The [high-speed FT2232H divisor model](figures/) does not explain the crossing by itself. The actual UART baud was not independently scoped.
 
+The [link script](../reports/board_60mhz/scripts/pi3_link_60.py) allowed either valid CRCs or status `0x9bbd0050` for the five requests above 1.25 Mbaud. The observed transition describes these particular requests. The concurrent test disarmed and re-armed the wrapper between trials. Only the bytes delivered during the fault demonstrate uninterrupted work.
+
+## Hardware replay limits
+
 The archives contain no bitstream binaries. The 36 MHz build summaries include full file hashes. Despite its name, the 60 MHz [bitstream inventory](../reports/board_60mhz/bitstreams.sha256) contains filenames only. The prefixes in its README cannot authenticate a binary.
+
+The [60 MHz runners](../reports/board_60mhz/scripts/) reference five inputs absent from the checkout. These are `arp_cases.json`, `can_cases_60.json`, `link60_frames.json`, `usb_cases_60.json` and `veto60_frames.json`. The [paper audit](../paper/AUDIT.md) checks the recorded outcomes offline. Exact replay needs the corresponding inputs and the original images with verified hashes.
 
 ## Recorded hardware runs at 25 MHz
 

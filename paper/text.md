@@ -1,187 +1,185 @@
 # Timing and fault containment in programmable I/O
-@ reports/final-checks.json reports/board/README.md reports/board_links/evidence.sha256 reports/board_60mhz/evidence.sha256
+@ reports/final-checks.json reports/board/README.md reports/board_links/evidence.sha256 reports/board_60mhz/evidence.sha256 reports/competition/concurrency.log formal/bounds/results.txt
 
 ## Abstract
 
-A programmable peripheral must schedule transitions precisely even when a different program on the same device attempts an illegal output. Omega couples four independently scheduled instruction engines to per-destination token queues and a shared output guard. The guard can reject a drive request and release the offending engine's outputs while unrelated transfers continue. We examine the extent of this guarantee using paired simulations, mutation testing, component proofs, extracted timing and FPGA measurements.
+Can a programmable I/O engine reject a faulty instruction without disturbing a transfer on another pin? Omega checks ownership, drive mode and timing before each output update. Four engines share this guard and exchange bytes and measured intervals through queues. We show when a veto takes effect, then test whether useful work continues.
 
-The filled design meets the 16.666 ns internal timing target at three extracted corners. The minimum hold slack is 0.016895 ns. An Arty A7-35T running at 60 MHz produced 182 expected outcomes across five experiments. These include a single-ended CAN return through an external conductor, digital USB and Ethernet peers in the FPGA, and six vetoes observed during concurrent transfers. The full device comparison and positive supply grid check failed. IR drop remains unverified.
+In eight paired RTL simulations, a prohibited drive on one pin left the other seven pins unchanged cycle by cycle. On an Arty A7-35T at 60 MHz, all six injected faults in a concurrent workload raised an interrupt during both transfers. The FPGA recorded the expected payloads and no forbidden high drive. The transfers used a physical UART input and digital peers inside the FPGA.
+
+The board archive covers 137 cases at 36 MHz and 182 at 60 MHz. CAN used a single-ended copper return. USB interrupt IN and Ethernet address resolution used FPGA peers. The UART sweep records requested rates, with no independent measurement of bit width.
+
+The filled ASIC layout met a 16.666 ns period at three extracted corners. Minimum hold slack was 16.895 ps. Strict device comparison and the positive supply grid check failed. IR drop remains unverified.
 
 ## 1   Introduction
 
-Consider a receiver that measures an incoming symbol, sends a result to a second interface and accepts an unrelated query at the same time. A firmware bug on the remaining lane should neither drive a prohibited level nor force a global reset. This problem involves three separate decisions. The engine selects when to act, the interconnect determines when information arrives, and the guard determines whether the action reaches the pad.
+Consider a sensor that sends a byte at an initially unknown rate. A controller must relay it over a second interface while another peripheral answers a query. If a fourth program drives high on an open-drain line, restarting the chip can lose both transactions. The design question is where to stop the bad action and what evidence can show that the other transfers survived.
 
-|145 359
-|Question|Observable used in this report|
-|Can a program adapt?|Received period, transferred bytes and independent readback CRCs|
-|Can a fault stay local?|Output enables, paired pin traces, IRQ position and frozen cause word|
-|Can the circuit meet time?|Extracted setup and hold slack, FPGA timing and hardware counters|
+|148 356
+|Question|Test in this report|
+|When is a drive blocked?|Prove the output register update at the deciding clock edge.|
+|Does useful work continue?|Compare every unaffected pin with a control and decode the returned bytes.|
+|What leaves the FPGA?|Identify the physical wire, the stimulus source and the observer for each workload.|
 
-The experiments use a single frozen core. Firmware and test wrappers vary by experiment. We separate the cost of implementing a protocol from the resources used by its measurement fixture. The reported FPGA clocks describe those specific combinations. Only the ASIC analysis uses the filled layout.
-
-> The central result is a measured separation between a denied drive and continued work on other pins, subject to explicit ownership and traffic assumptions.
+The experiments use one frozen core. The same instruction memories hold a two-engine CAN receiver in one experiment and a four-engine USB responder in another. Programs change through the host port. Board wrappers supply clocks, memory adapters and different peers. We report their timing separately from the ASIC and distinguish the outputs we measured from properties proved for every input satisfying a stated condition.
 
 # 2   Related work and fault model
-@ docs/architecture.md src/guard.v src/fabric.v verification/bench/containment.py
+@ docs/architecture.md src/guard.v src/fabric.v verification/bench/containment.py formal/bounds/README.md reports/competition/links.log
 
 ## 2.1   Programmable interfaces
 
-RP2040 PIO provides a reference point for deterministic execution at the edge of a microcontroller. Each block has four state machines with instructions specialized for pin manipulation and data transfer [1]. This organization motivates a question about composition. When multiple programs can make progress in parallel, which observable properties survive a fault in just one of them?
+The RP2040 gives four state machines in each PIO block a common instruction memory [1]. The XS3 architecture provides timed port transfers and a way to retrieve an input timestamp [2]. Both approaches help software place an operation at a predictable point in time. An independent schedule still leaves an ownership question when several programs can address the same pin.
 
-Omega assigns instruction storage to individual lanes. A producer can communicate a measured interval as well as a byte. Static pin ownership is enforced between the instruction engines and output registers. The comparison here concerns architectural choices. No matched area, throughput or energy measurements of a different processor were collected.
+Omega uses a separate instruction store per engine. A producer can pass a measured interval with a byte. A consumer can use that interval to time its own response. A shared guard checks the resulting output requests against rules installed before the programs start. This report evaluates that combination. We have no matched area, power or throughput measurements for the other architectures.
 
-Formal filtering of equivalent mutants has precedent in hardware verification. MCY generates netlist mutations and uses formal checks to distinguish observable changes [2]. Here the mutations affect selected source assignments. This changes the denominator, the kinds of defects that can appear and the constraints needed to interpret a surviving edit.
+One cost of flexibility is instruction space. In the 60 MHz simulation suite the continuous CAN receiver uses 98 and 128 words on two engines. The ARP responder occupies 194, 148, 158 and 211 words across all four. ARP fits in the available stores but leaves no idle engine for an unrelated task.
 
-## 2.2   Protected resources and trust assumptions
+## 2.2   Trusted configuration and possible faults
 
-The host chooses programs, ownership, modes, time limits and policy rows before execution. A sealed configuration is trusted for the duration of a run. A defective lane may request an unauthorized output, hold a line low too long or violate a minimum timing interval. An attached peer may stall, return malformed data or send a frame intended for another address.
+The host sets ownership and timing limits, loads the programs and seals the configuration. We assume the host assigns each protected output to its intended owner. A program can still request a forbidden action. A peer can delay a response or send malformed input. The guard sees digital decisions, so a physical short circuit or an analog rise time lies outside this model.
 
-|138 366
-|Fault class|Boundary of the experiment|
-|Local program error|Compare the driven value and enable at the guard, then inspect fault attribution.|
-|Backpressure|A full destination queue may delay a producer. A consumer can observe missing data.|
-|External traffic|The digital peer controls sampled input levels. Electrical stress is outside the model.|
-|Host or shared policy|An authorized abort, reset or multi-lane policy action can stop multiple engines.|
+|137 367
+|Source of a change|How it can reach another lane|
+|Faulty output request|The guard can deny the request and release the requesting lane's outputs.|
+|Shared destination|Another writer can consume queue space or change the next arbitration decision.|
+|Missing input|A consumer that waits for the failed lane can stall or time out.|
+|Host or policy action|Reset, abort or a policy row with several lanes selected can interrupt several transfers.|
 
-## 2.3   What isolation means here
+## 2.3   A testable isolation claim
 
-A comparison is meaningful only after specifying what stays fixed. Two trials can differ in the offending instruction while sharing clocks, traffic and the non-faulting programs. If a protected lane waits for a token from the faulty producer, its future schedule may change. Equal timing cannot be required across that dependency. The strongest claims in this report concern specific digital outputs under matched inputs, with global controls held equal.
+Consider two executions that differ in one offending instruction. Keep the clock, host actions, other programs and stimuli fixed. For an unrelated output, compare both its value and its enable after each clock. This is the paired experiment in Section 6. Section 7 gives the additional assumptions needed to extend the argument to a queue. Even perfect pin isolation cannot deliver a token that the failed producer never sent.
 
 # 3   Architecture and event paths
-@ src/project.v src/engine.v src/fabric.v src/codec.v
+@ src/project.v src/engine.v src/fabric.v src/codec.v src/guard.v docs/architecture.md
 
-!architecture Figure 1. Functional partition of the core. The upper row follows control and output decisions. The lower row lists shared services. Register and memory sizes refer to the design, excluding board-side peers.
+!architecture Figure 1. The host loads four instruction stores and sets the rules. Each drive request passes through the guard. Queues carry data between engines. The trace records selected events and faults.
 
 ## 3.1   Private execution state
 
-Four lanes share one rising-edge clock. Each has a program counter, a private single-port instruction SRAM, byte registers and state for measuring and scheduling time. Four stores of 256 words by 16 bits require 16,384 bits. The circular trace adds 512 words by 32 bits, another 16,384 bits. Together these five arrays hold 4 KiB. This accounting excludes queue and register state.
+Four engines use the same rising clock edge. Each has a program counter, a private single-port SRAM, byte registers and counters for measuring and scheduling time. A stalled engine retains the pending instruction. Independent fetch paths let the other engines issue instructions without competing for a program memory port.
 
-A stall keeps the pending instruction available. Independent stores avoid an instruction memory arbitration step between lanes. The remaining dependencies include queue availability, explicitly assigned codec resources and sampling of other lanes' driven values. A design review must account for these dependencies when translating a schedule into a worst-case response time.
+Four stores of 256 instructions at 16 bits each occupy 16,384 bits. The circular trace holds 512 words of 32 bits, also 16,384 bits. Together the five arrays hold 4 KiB. This count excludes registers and queue storage. Two configurable codecs assist with operations such as CRC updates, bit stuffing and two-phase output.
 
-## 3.2   Events and communication
+## 3.2   A token carries the timing measurement
 
-Each destination has a private four-entry FIFO and rotating priority among requesters. A token carries a three-bit kind, five flags, a 16-bit elapsed field and eight payload bits. The same data path can carry a byte with its timing context, an interval without a byte, or an event marker.
+Each destination has a four-entry FIFO with rotating priority among writers. A token contains a three-bit kind, five flags, a 16-bit elapsed interval and an eight-bit value. The 16 queue positions hold 512 data bits. Space at an idle destination cannot absorb a fifth token for a busy one.
 
-Credit follows registered occupancy. If a queue starts a cycle full, a concurrent pop creates space for a later grant. An empty queue does not satisfy a simultaneous read by forwarding a new write. These details matter at frame boundaries where a one-clock difference can move a sample.
+A writer sees credit based on occupancy at the start of the cycle. If a full queue loses one entry to a read, a waiting writer can use that space on a later cycle. Likewise a write into an empty queue cannot satisfy a read on the same edge. Both cases matter when the consumer schedules a pin transition relative to a received event.
 
-The four queues provide 16 token positions, or 512 bits of data storage. A producer targeting a fifth occupied slot cannot use free entries at another destination. This is a deliberate trade between local backpressure and pooled storage.
+## 3.3   Pin observations
 
-## 3.3   The physical boundary
-
-Two registers synchronize external levels before use. Internal selectors can separately read four registered drive values. An internal drive bit by itself says nothing about whether a pad is enabled. Our observers therefore record output enables explicitly wherever a claim depends on release. An external pull-up can restore a bus level after release without the core driving high.
+Two registers synchronize external levels. Four internal selectors also expose the registered drive values of P0 through P3, irrespective of enable. A released bidirectional pin can read high through a pull-up. To distinguish that state from active drive, the tests retain the enable separately. The six dedicated protocol outputs return to logic zero on release. Only the eight bidirectional pins can enter a high-impedance state.
 
 # 4   Programming and timing semantics
-@ spec/interval.yaml tools/omega.py src/host.v docs/architecture.md
+@ spec/interval.yaml tools/omega.py src/host.v src/engine.v docs/architecture.md verification/priority3/timeout.sv reports/competition/priority3/timeout.log
 
-## 4.1   Loading a bounded image
+## 4.1   Loading a program
 
-A host transaction contains 48 bits in SPI mode 0, most significant first. The high four bits encode a command. A two-bit lane and a ten-bit index address the object. The low 32 bits carry data. MISO supplies the signature 0x4F4D and a previous reply, so reading a result requires another transaction.
+The host uses mode 0 SPI and sends 48 bits most significant first. Four command bits, a two-bit engine number and a ten-bit index precede 32 data bits. The reply carries the signature 0x4F4D and the previous result. A read therefore needs a second transaction to clock out its answer.
 
-The host appends words at sequential indices, configures resources and seals the stream with CRC-32/MPEG-2. The receiver commits a valid write on selection release. A malformed transfer, forbidden write or incorrect digest latches an error. The check detects accidental corruption of a load. It provides no identity or authorization for the host.
+The loader accepts sequential instruction addresses within each engine. It commits a valid frame when chip select rises. Before RUN, the host supplies a CRC-32/MPEG-2 over the ordered code and configuration frames. A bad CRC, illegal write or malformed frame latches a loader error. This checks the incoming stream. It neither reads SRAM back nor authenticates the sender.
 
-|122 382
-|Operation|Timing consequence|
-|PIN, IN, OUT|A pin operation includes its programmed duration. A run length of 40 clocks consumes 40 clocks including issue.|
-|WAIT, SEEK|A match is tested on core cycles. The sampling divider governs elapsed-time accounting and timeout progression.|
-|MARK, SCALE|Establish a measurement origin or change the time unit by a power of two.|
-|ANCHOR, TICK|Schedule against an epoch. Code between deadlines consumes part of the available interval.|
-|PUT, GET|A blocked queue operation stalls the lane. The finite wait budget is 65,536 blocked clocks.|
-|IF, LOOP|A taken branch incurs two additional refill clocks. Untaken and taken paths can have different costs.|
+|120 384
+|Operation|Timing rule|
+|PIN, IN, OUT|The encoded duration includes issue. A duration of 40 holds the operation for 40 clocks.|
+|WAIT, SEEK|The engine checks the selected input on eligible cycles. A divider sets the time unit for interval and timeout accounting. SEEK preserves the earlier measurement.|
+|MARK, SCALE|Set a measurement origin or select a power-of-two time unit.|
+|ANCHOR, TICK|Start an epoch or wait for a deadline. A late TICK faults.|
+|PUT, GET|A grant on the last eligible attempt succeeds. Refusal on blocked attempt 65,536 faults. Paused cycles without a step do not consume attempts.|
+|IF, LOOP|A taken transfer adds two fetch clocks to the issue clock.|
 
-The 16-bit encoding also imposes a placement constraint. A conditional target occupies seven bits, whereas an unconditional jump can address the entire store. The assembler checks both the field width and the program extent. A long conditional path may require a local branch followed by a jump. Its extra cycles belong in the timing analysis.
+Conditional branches encode seven address bits. A jump can reach any of the 256 words. A distant conditional target may require a nearby branch and a second jump. The assembler checks the address fields, but the program still has to budget the extra clocks.
 
 ## 4.2   A worked timing budget
 
-At 60 MHz, a 500 kbit/s bit occupies 120 cycles. At 36 MHz it occupies 72. A point midway through the bit leaves roughly half a cell for a decision that must precede the next boundary. The cost of reading the sample, selecting a branch and issuing an output all draw from that same budget.
+At 60 MHz, a 500 kbit/s CAN bit occupies 120 cycles. At 36 MHz the same bit occupies 72. Sampling at the midpoint leaves roughly 60 or 36 cycles, respectively, to decide what to drive at the next boundary.
 
-As a contrasting example, an intended 40-clock half-cell followed by an uncompensated three-clock taken control transfer lasts 43 clocks. Repeating the mistake nine times moves a reference edge by 27 clocks. Section 9 describes how that effect compromised a grading window. A correct time budget has to include the branch and its refill on each path.
+For a different example, a program that delays 40 clocks and then takes a branch spends 43 clocks between samples. Nine repetitions shift the final sample 27 clocks past its intended phase. Section 9 traces a grading error to this exact difference.
 
 # 5   Hardware-enforced containment
-@ src/guard.v src/project.v src/engine.v reports/competition/concurrency.log
+@ src/guard.v src/project.v src/engine.v formal/bounds/edge.sv formal/bounds/results.txt formal/temporal.sv
 
-## 5.1   A decision before the output register
+## 5.1   The deciding edge
 
-Each output selector has an owner, a mode and timing fields. A request contains a destination and an action. The guard checks each lane's request and the current duration state. It forms a veto per engine. At the clock edge a veto takes priority over a new drive on every output owned by that engine. An unrelated owner retains its own update rule.
+The host assigns an owner, mode and timing fields to each of 14 selectors. For each engine, the guard evaluates its requested action and the current duration counters. A veto takes priority over all writes to selectors belonging to that engine. An output owned by another engine follows its own update rule.
 
-|64 167 273
-|Code|Condition|Observable consequence|
-|1|Ownership or mode|A lane targeting an unavailable pad cannot update it.|
-|2|Active high on open drain|The owner releases its outputs. An external pull-up may then supply a high level.|
-|3|Excessive low interval|The guard can act even without a new write. A timely release ends the low condition.|
-|4|Short active pulse|A prohibited early change can trigger release. Safety release has priority.|
-|5|Turnaround|A new drive before the idle interval expires is denied.|
-|6|Masked policy action|A matching rule may abort several lanes, depending on its configured mask.|
+|56 158 290
+|Code|Cause|Effect or test condition|
+|1|Ownership or mode|A request targeting an unavailable selector is denied.|
+|2|Open-drain high|The owner attempted to source a high level on a line it may only pull low or release.|
+|3|Excessive low time|An expired low interval can trigger a veto without another write. A timely release ends the interval.|
+|4|Minimum active time|Changing a drive too soon can trigger release. A safety release takes priority over the minimum.|
+|5|Turnaround|The owner attempted to resume driving before the required idle time.|
+|6|Policy abort|A matching rule can stop several engines through its mask.|
 
-## 5.2   Attribution and timing
+## 5.2   What the proof establishes
 
-The hardware prioritizes a policy abort before local causes and orders local causes deterministically. A trace entry encodes cause, engine and instruction address in its upper fields. The host reads the most recent written word relative to the ring pointer. A wrapped ring can still contain a valid last event. The wrap indicator alone does not imply a fault.
+Suppose an engine owns a pin that is enabled just before edge n. If the guard has decided to veto that engine at n, the pin's registered drive and enable are both zero immediately after n. There is no further enabled cycle. In a transition model this update takes one step. A reachable enabled starting state makes the bound exact.
 
-A prohibited open-drain high request from E3 illustrates the boundary. An observer should see no enabled high output on the forbidden pin. The IRQ and trace then establish that the denial occurred for the intended reason. Observing a high voltage on a pulled-up line would not by itself distinguish active drive from release.
+Yosys translates the guard RTL to a transition model. Z3 checks the initial states and the induction step for release. Six cover witnesses exercise the six causes with a second owner's pin still enabled. A separate two-execution proof fixes one owner's requests, actions, target, abort and release inputs. Under equal static rules, that owner's outputs, duration state and veto remain equal as other engines vary.
 
-This distinction also limits what a guard can enforce. Its input is a digital request and its state describes prior drive decisions. It does not sense an external short circuit or guarantee a rise time on a capacitive bus.
+## 5.3   How to read the recorder
 
-## 5.3   Separate latency definitions
-
-An input trigger may pass through synchronization, instruction execution and a branch before reaching the guard. A local veto and a later exception triggered by an engine halt also have different release semantics. We distinguish request-to-register timing, external-trigger-to-IRQ timing and the board peer's counter at IRQ. The three numbers answer different questions.
+In a fault record, bits 31–28 identify the cause, 27–26 select the engine and 25–18 give the instruction address. The host reads relative to the ring's next write pointer. Wrap alone does not indicate a fault. Trigger detection, synchronization and instruction execution can precede the guard decision. Interrupt and board counter measurements therefore have different time origins from the bound above.
 
 # 6   Translation under a concurrent fault
-@ tools/multibus.py reports/competition/concurrent.csv reports/competition/concurrency.log reports/competition/stream.log
+@ tools/multibus.py firmware/autobaud.asm firmware/uart_i2c.asm verification/bench/concurrency.py reports/competition/concurrent.csv reports/competition/concurrency.log reports/competition/stream.log
 
-!workload Figure 2. Assignment of the four lanes in the concurrent demonstration. Only the UART receiver and the I2C controller form a data pipeline. The SPI target and the P7 test run alongside them.
+!workload Figure 2. RTL simulation at 97 clocks per UART bit. P7 is enabled low for eight samples. Its enable falls at sample 2,197 as IRQ rises. The SPI select remains active. The horizontal axis counts core clocks. SPI select is active low.
 
-## 6.1   What the comparison holds fixed
+## 6.1   What the control holds fixed
 
-The first lane measures a training pulse and samples a byte. Another lane issues a write to target address 0x52. The target can stretch the clock. In the same run an SPI controller clocks the target while the fourth lane requests a prohibited drive. The paired control substitutes a benign instruction. All other inputs and the remaining programs stay the same.
+E0 measures a training pulse, samples a UART byte and passes it to E1. E1 writes the byte to I2C address 0x52 and waits out clock stretching. E2 answers an SPI controller. E3 waits for both transfers to start, pulls P7 low, then attempts to drive it high. Its open-drain rule forbids that action. The control releases P7 at the same instruction instead.
 
-The RTL comparison covers four UART periods and both target ACK decisions. The observer compares P0 through P6 on every cycle, including drive data and enable. A change-only CSV retains one representative trace. This is a stricter comparison than matching the final bytes, because it can detect a phase change later compensated before the end of a transaction.
+The bench uses four UART periods with both ACK and NACK from the I2C target. In all eight pairs the resolved levels, output values and enables on P0 through P6 agree every cycle. The check can detect a delayed edge even if the eventual bytes match. The CSV stores one representative run at changes of state.
 
-|153 351
-|Recorded case|Observation at a 97-clock UART period|
-|Translation|Receiver obtained 0xC7. The I2C target accepted address and data.|
-|Concurrent query|The three returned SPI bytes were A5, C3 and 25.|
-|Fault attribution|IRQ at sample 2,197. The trace word 0x2C100575 identifies cause 2, E3 and program counter 4.|
+|133 371
+|Selected observation|Result in the illustrated run|
+|I2C write|The target acknowledged the address octet 0xA4 and byte 0xC7.|
+|SPI response|The controller read A5 C3 25 in hexadecimal.|
+|Recorded event|0x2C100575 identifies cause 2, engine 3, instruction address 4.|
 
-## 6.2   A separate experiment for longer bursts
+## 6.2   Longer transfers use a different program
 
-For the UART-to-SPI burst test, the last two lanes instead compute a source CRC and a pin-readback CRC. The host supplies length at assembly time. The longest image across all compiled lengths used 75, 69, 58 and 61 words by lane. A length of 256 bytes therefore does not imply a 256-byte instruction literal array.
+In the UART-to-SPI burst test, two engines compute CRCs on the source and pin readback. The host chooses length at assembly time. Across lengths 1 through 256, the maximum instruction counts by engine were 75, 69, 58 and 61.
 
-Thirty-five simulated bursts covered eight sizes. Four reached 256 bytes, including a case with a maximum bit-width change of six clocks about a nominal 120. The training method assumes a usable preamble. It does not establish arbitrary within-frame drift tolerance.
+Thirty-five simulated bursts covered eight lengths. Four reached 256 bytes. One of those varied the bit width by up to six clocks around a nominal 120. The receiver relies on a usable training pulse. These trials give no general bound for drift within a frame.
 
-# 7   Verification method and denominators
-@ reports/competition/reference-timers.log reports/competition/fabric.log reports/competition/spi.log reports/competition/formal.log reports/formal.txt
+# 7   Verification methods and proof boundaries
+@ reports/competition/reference-timers.log reports/competition/fabric.log reports/competition/spi.log reports/competition/formal.log reports/formal.txt formal/bounds/fabric.py formal/bounds/results.txt verification/reference.py
 
-## 7.1   Multiple observation boundaries
+## 7.1   What each test observes
 
-The pin driver loads real host frames into the RTL model and samples the pad outputs at each rising edge. The software instruction model instead compares the engine state against a separately implemented interpreter. A third test compares the token fabric to four software queues. Combining these counts into a single number of tests would obscure what each comparison can detect.
+The pin driver sends ordinary host frames and observes the RTL at rising edges. An interpreter checks individual engine state. A separate software scoreboard follows four queues. A cycle, a program and a transaction are different units, so the table keeps their counts separate.
 
-|119 154 231
-|Campaign|Measured scale|Comparison boundary|
-|Instruction model|10,049 programs and 3,223,000 cycles|33 operations, 10,000 seeded and 49 directed programs. One lane, fixed input, ready queues.|
-|Queue model|100,005 cycles and 16 routes|Grants, valid heads and occupancy. Full queues stalled 72,306 times.|
-|SPI transactions|100,000 selections and 800,000 bits each way|Five clock half-periods in 30,547,008 cycles. A separate timeout checks release.|
-|Policy and codec|Depth 6 base, induction and cover runs|Selected transition masks, CRC updates and codec startup or kill.|
+|109 155 240
+|Campaign|Scale|Comparison|
+|Instruction model|10,049 programs and 3,223,000 cycles|33 operations across 10,000 seeded and 49 directed programs. One engine with fixed inputs and ready queues.|
+|Queue model|100,005 cycles, 16 routes|Grants, occupancy and each valid head. The model counted 72,306 stalls at full queues.|
+|SPI mode 0|100,000 selections, 800,000 bits each way|Five clock half-periods in 30,547,008 cycles. A separate missing-clock case checked release.|
+|Policy and codec|Base, induction and cover runs|Selected policy transitions, CRC updates and codec start and kill behavior.|
 
-Queue accounting supplies an additional consistency check. The test accepted 133,758 tokens and received 133,352. Exactly 406 were discarded at reset. The difference is therefore explained without assuming that the queue drains across a reset. Comparing an uninitialized head on an empty queue would produce a meaningless disagreement.
+The fabric accepted 133,758 tokens. Consumers received 133,352 and resets discarded the remaining 406. The scoreboard ignores data on an invalid head. This avoids assigning meaning to uninitialized storage.
 
-## 7.2   Formal assumptions
+## 7.2   Conditional independence of a queue
 
-The FIFO scoreboard tracks an arbitrary bit of accepted data through delivery. Selection of an arbitrary bit lets the same argument cover each position. The host property starts at synchronized inputs. It does not model the probability or resolution time of metastability at a package pin.
+For each destination, compare two executions after reset. Each sender must present the same request to that destination and the same word when requesting it. Pop decisions must also agree. Other traffic may differ. The relation compares read and write pointers, occupancy, rotating priority and the contents of occupied entries.
 
-Induction establishes preservation of a specified relation under the transition assumptions. A cover witness separately shows that a target state is reachable. The two checks serve different purposes. In particular, a reachable fault does not by itself show that the implementation releases every relevant pad.
+The Yosys and Z3 checks use the transition function extracted from the RTL. They establish the relation at reset and preserve it for one arbitrary step, including the destination's observable behavior. A witness allows traffic elsewhere to differ. Removing the equal-traffic premise permits a counterexample. A consumer that never makes space admits no unconditional delivery deadline.
 
-## 7.3   Dependence between checkers
+## 7.3   Shared assumptions
 
-Agents assisted with the RTL, models and checkers. They can share mistaken assumptions. We use negative controls, a record of failed grades and explicit observation boundaries to expose some of that dependence. Independent code paths are not evidence of independent human replication.
+Agents assisted with the design, models and checkers. A shared interpretation error could survive comparisons between them. We therefore report broken controls and a case where the grading method itself failed. No unaffiliated laboratory replicated the experiments for this report.
 
-# 8   Mutations and tests of the tests
-@ reports/competition/priority3/summary.log reports/competition/priority3/equivalence.csv reports/competition/priority3/module-equivalence.csv reports/competition/priority3/README.md reports/meta-check.txt
+# 8   Mutation testing and checker controls
+@ reports/competition/priority3/summary.log reports/competition/priority3/equivalence.csv reports/competition/priority3/module-equivalence.csv reports/competition/priority3/README.md reports/meta-check.txt verification/meta_check.py verification/priority3/results.py
 
-## 8.1   Accounting for surviving edits
+## 8.1   Where the tests missed changes
 
-A deterministic campaign changed selected assignments in temporary copies. Each row represents one variant. A simulation kill means at least one checked output or state disagreed with its expected value. A surviving variant remains in the raw data even after a formal comparison explains why the observed interface cannot distinguish it.
+Hardware mutation testing can use a formal comparison to decide whether a test could observe a change. MCY applies this principle to netlist mutations [3]. Our campaign changed selected Verilog assignments and expressions in temporary copies. A test detected a variant if it exposed a discrepancy in checked state or output. Different mutation operators prevent a direct comparison of module quality.
 
-|110 84 94 114 102
-|Module|Variants|Killed|Equivalent|Unresolved|
+|119 83 86 113 103
+|Module|Variants|Detected|Equivalent|Unresolved|
 |Engine|2,002|1,959|43|0|
 |Guard|94|93|1|0|
 |Fabric|93|93|0|0|
@@ -189,106 +187,102 @@ A deterministic campaign changed selected assignments in temporary copies. Each 
 |Host|467|380|87|0|
 |Total|2,873|2,725|148|0|
 
-The engine timer suite initially detected 1,673 of 2,002 variants. The remaining 329 exposed gaps in deadline age, sampling, program fetch and divider boundaries. Directed tests added 286 detections. They included high program addresses, paused deadlines and stalls with credit arriving on the final available cycle.
+The first engine suite detected 1,673 variants and left 329. Directed tests caught another 286. They reached high instruction addresses, paused a deadline close to counter wrap and supplied queue credit on the last eligible attempt. The final 43 engine survivors went to formal comparison.
 
-## 8.2   Conditions on equivalence
+## 8.2   Why 148 variants survived simulation
 
-Each comparison reconstructs a mutant by digest and drives both instances with shared symbolic inputs. The reset case establishes a relation. An arbitrary transition must preserve that relation and output equality. Premises are checked for satisfiability.
+Each proof reconstructs a change by digest and drives two instances from common symbolic inputs. It checks the initial relation and whether one arbitrary step preserves that relation and equal observable outputs. The proof scripts also check that the assumptions admit a solution.
 
-The guard relation assumes static rules. Engine copies share the initial contents of unreset storage. The codec may differ in inactive phase data overwritten on launch. The host relation permits obsolete shift state while deselected. With these restrictions all 148 survivors have an explanation. The sample excludes unselected edits and cannot estimate the probability of an unknown failure.
+The guard comparison fixes the rules. The engines share the initial values of storage that reset leaves unspecified. For the codec, inactive phase data can differ until the next launch overwrites it. The host comparison permits stale shift data during deselection. Under the recorded assumptions, all 148 undetected variants were equivalent. This finding covers the selected changes only.
 
-## 8.3   Can a checker silently pass?
+## 8.3   Would an always-passing checker escape?
 
-Eight probes replaced a checker with an accepting stub in isolation. The outer tests detected all eight. The probes covered challenge timing, burst readback, board CRCs, the contract audit, an SRAM address swap, a metal short, an equivalence certificate and a negative hold margin. A failure to execute the unmodified control is a separate error. Passing these probes only establishes sensitivity to the specific substitutions.
+Eight isolated probes replaced one check at a time with unconditional acceptance. Each baseline had to run correctly first. Outer tests exposed all eight substitutions, including a false metal match and acceptance of negative hold slack. The physical probes use small fixtures. Passing these controls does not validate every decision made by the physical flow.
 
-# 9   A failed grading oracle
-@ reports/blind30/raw_summary.csv reports/blind30/comparison.jsonl reports/blind30/spec_audit/summary.csv reports/blind30/spec_audit/controls.jsonl reports/blind30/README.md
+# 9   Blind-30 and the timing reference
+@ reports/blind30/raw_summary.csv reports/blind30/comparison.jsonl reports/blind30/spec_audit/summary.csv reports/blind30/spec_audit/controls.jsonl reports/blind30/README.md reports/blind30/attempt1/manifest.sha256 verification/blind30/spec_audit.py
 
-## 9.1   Sealed inputs and separate results
+## 9.1   Two questions, one set of replies
 
-Thirty newly authored synthetic protocol briefs were supplied to an implementation agent. Replies consisted of firmware and configuration for the same frozen hardware. The first submission was hashed before the examiner's hidden vectors and reference programs were disclosed. The original evaluator graded captured edges against windows built from its reference implementation.
+An examiner agent wrote 30 synthetic interface briefs and withheld the reference programs and input vectors. An implementation agent received the public briefs and supplied firmware and configuration for the frozen processor. The replies were hashed before disclosure. The original scorer tested their output edges against windows derived from the reference programs.
 
-|177 104 223
-|Procedure|Result|What was available|
-|Sealed first run|15/30 tasks, 89/123 cases|Original windows and hidden stimuli. First-attempt replies were fixed.|
-|Public-contract audit|30/30 tasks, 123/123 cases|Same replies, disclosed stimuli and explicit interpretations of the public timing rules.|
-|Broken-program controls|39/39 rejected|Targeted changes to the programs used by the second evaluation.|
+|151 116 237
+|Procedure|Outcome|Interpretation|
+|Original sealed run|15/30 tasks and 89/123 cases|The submitted programs matched every scoring window on half of the tasks.|
+|Audit after disclosure|30/30 tasks and 123/123 cases|The same replies met the public contracts under the audit's stated timing conventions.|
+|Negative controls|39/39 rejected|Each deliberate program change failed at least one check in the second evaluation.|
 
-## 9.2   Why the grades diverged
+## 9.2   Reconstructing three discrepancies
 
-The Manchester preamble task b08 illustrates a timing error in the reference. Its 40-clock delay was followed by a taken branch that added three more clocks. At a phase-sensitive point the expected reference edge had drifted by 27 clocks. The reference rejected a valid example and accepted a wrong command. The sealed program instead used a 39-clock delay with a one-clock fall-through comparison on the matching path.
+In b08 the reference inspected a Manchester preamble at 43-clock intervals. A 40-clock delay and a taken branch accumulated 27 extra clocks over nine intervals. The submitted program used a 39-clock delay and a one-clock comparison on the matching path. The reference rejected the intended command and accepted a different one. The submitted program used 39 clocks of delay and a one-clock fall-through comparison on the matching path.
 
-The strobed-nibble task b13 also required a bit-order correction in the initial manual interpretation. Reading the actual stimulus before reversing it yields A and 3. A separate issue in b19 was the absence of a uniquely specified absolute start time. The audit documents its centering convention and the lower clamp of 40 clocks.
+In b13 both programs returned the nibbles A, 3, F and 0. An initial manual interpretation reversed the bit order incorrectly. The sealed failure had a different cause. One edge appeared at clock 272. The scoring window began at 275, even though the public brief allowed a wider tolerance.
 
-## 9.3   Interpretation
+In b19 the brief left the absolute reply start unspecified. The later audit centered its stop sample using the measured period, subject to a 40-clock lower bound. At a 64-clock period that bound moves the sample from 32 to 40 clocks. Another choice of time origin can change the verdict.
 
-The original task score was 50 percent. The original vector score was 89 of 123, or 72.4 percent. Task aggregation treats one missed case as a failure regardless of the number of valid cases in that task.
+## 9.3   What the revised grade supports
 
-The revised procedure checks payloads, timing and negative responses directly. It also checks release, absence of unexpected dedicated outputs and the terminal status. These checks reduce reliance on a particular reference schedule. They do not restore the blindness of the initial evaluation.
-
-The archive keeps both outcomes. The later result supports expressiveness on these synthetic briefs under the recorded interpretation. It is neither a second sealed attempt nor a comparison to a commercial device. A stronger follow-up would publish a tolerance model before sealing and use separately administered stimuli.
+The second check decodes payloads, timing and required silence. It checks output release, dedicated outputs and final status. It supports the ability to program these specific tasks under disclosed interpretations. It cannot restore the secrecy of the vectors or establish performance on an independent future exam. The original score remains 15/30. A repeat study could publish the tolerances before collecting replies and use a separate team to administer the test.
 
 # 10   Physical implementation
-@ reports/final-checks.json reports/final-metal.txt reports/final-boundary.txt reports/final-precheck.xml reports/final-layout.png
+@ reports/final-checks.json reports/final-metal.txt reports/final-boundary.txt reports/final-precheck.xml reports/final-layout.png NOTICE src/config.json
 
-!layout Figure 3. Filled layout of the four-engine design. The reported electrical and geometric results refer to the same GDS, identified by the digest below. The FPGA peers are absent from this layout.
+!layout Figure 3. Filled layout of the 8 × 4 tile design. Four program memories and one trace memory are part of this checkpoint. The Arty measurement wrappers are separate FPGA logic.
 
-## 10.1   A common physical checkpoint
+## 10.1   One physical checkpoint
 
-The implementation occupies an 8 × 4 Tiny Tapeout allocation in IHP SG13CMOS5L. The physical archive binds the layout, netlists, extracted parasitics and delay data. Freezing those files before adding firmware avoids crediting later workloads with an unmeasured placement or a different route.
+Omega targets IHP SG13CMOS5L. The project records hashes of the layout, netlists, parasitics and delay files together. The firmware experiments use the frozen core at 554737d. We did not change its physical implementation for each protocol.
 
-$ GDS SHA-256
+$ Filled GDS   SHA-256
 70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2
 
-|145 359
-|Check|Result at the filled checkpoint|
-|Detailed route|Zero final DRC markers and zero antenna violations.|
-|Shuttle precheck|10 checks passed.|
-|Metal connectivity|45,078 DEF nets, 45,078 GDS clusters and 322,307 probe points. Zero unresolved points, split nets or shared clusters.|
-|Boundary comparison|Matched with SRAM interiors excluded. Swapping two address wires in the negative control was detected.|
+|138 366
+|Check|Result on the filled design|
+|Routing and antenna|Zero final routing markers and zero antenna violations after fill.|
+|Shuttle precheck|All ten checks passed.|
+|Metal connectivity|45,078 nets and 45,078 clusters across 322,307 probes. No unresolved point, split net or shared cluster.|
+|Boundary LVS|57 circuits matched with SRAM interiors excluded. Swapping two address wires on the first instruction memory broke the match.|
 
-## 10.2   Why the boundaries matter
+## 10.2   Scope and attribution
 
-The connectivity audit asks whether named nets reach the expected metal components. Device comparison asks a different question about extracted elements and their terminals. Supply integrity depends on still other information, including current demand and grid resistance. A clean connectivity count cannot substitute for either of the latter checks. Section 11 records the outstanding physical failures explicitly.
+The project adapted the power-grid plugin and stripe extension from Tiny Tapeout's SRAM example, which credits Ken Pettit [4]. Omega uses a five-memory floorplan. The comparison above checks their connections at the boundary. The strict device comparison includes their interiors and failed. Section 11 separates that result from routing and timing.
 
 # 11   Extracted timing and open checks
-@ reports/extracted.csv reports/board/sta_derate_check/README.md reports/competition/timed.log reports/sram-controls.json reports/power-warnings.log reports/final-lvs.json
+@ reports/extracted.csv reports/final-checks.json reports/board/sta_derate_check/README.md reports/competition/timed.log reports/sram-controls.json reports/power-warnings.log reports/final-lvs.json reports/board/sta_derate_check/check_fast.tcl
 
-## 11.1   Three corners and one clock target
+## 11.1   Three corners at 16.666 ns
 
-The baseline uses a 16.666 ns period, 0.250 ns clock uncertainty and early and late timing derates of 0.95 and 1.05. The derates were already present in the resolved constraints. Applying them twice would change the experiment. A read-only analysis reproduced baseline slack to six decimal places.
+The final static timing analysis uses nominal extracted parasitics at three voltage, temperature and process corners. The constraints already include early and late derates of 0.95 and 1.05 with 0.250 ns uncertainty for both setup and hold. The final column is a sensitivity check. It reduces hold uncertainty alone to 0.100 ns.
 
-|175 100 108 121
-|Corner|Setup ns|Hold ns|Hold at 0.100 ns|
+|176 101 102 125
+|Corner|Setup (ns)|Hold (ns)|Hold, relaxed (ns)|
 |Slow, 1.08 V, 125 °C|+1.206608|+0.420016|+0.570016|
 |Typical, 1.20 V, 25 °C|+5.986198|+0.172049|+0.322049|
 |Fast, 1.32 V, -40 °C|+8.527636|+0.016895|+0.166895|
 
-The earlier first route had slow-corner setup slack of -7.405454 ns with 2,732 setup violations. The final value is 8.612062 ns higher. Multiple implementation changes separate these checkpoints. The difference cannot be credited to one routing or synthesis parameter.
+All three baseline rows have zero setup, hold, slew, capacitance and fanout violations. The smallest hold margin is 16.895 ps. Relaxing uncertainty adds 150 ps on paper without changing the circuit. The archived OpenSTA summary reports agreement to six decimal places and zero maximum-slew warnings. The fast script's last command failed after the values printed. The archive retains the scripts and summary without the console transcripts.
 
-At all three corners the baseline violation counts for setup, hold, maximum slew, capacitance and fanout were zero. The last column changes only hold uncertainty. Its 0.150 ns increase in margin is an accounting effect. The fast baseline margin remains 16.895 ps. The audit reported zero maximum-slew warnings. A trailing unsupported command in a separate fast-corner experiment failed after the reported values were printed.
+The first route had 2,732 setup violations at the slow corner. Worst slack was -7.405454 ns. The final slack improved by 8.612062 ns across several implementation changes. The records do not isolate the contribution of any one change.
 
-An instrumented SPI mode 0 replay checked 257 frames per extracted corner and all 256 previous-byte replies. It tests propagation through one scenario. Static timing supplies the setup and hold results. No corresponding gate-level campaign is claimed for the three newer protocol images.
+The gate-level replay exercised one SPI mode 0 scenario. It checked 257 frames and 256 previous-byte responses at each extracted corner. It gives no gate-level coverage of the later CAN, USB or Ethernet programs.
 
-## 11.2   Unresolved physical failures
+## 11.2   Two unresolved failures
 
-The positive supply grid check failed. The analysis identified 49 reported obstruction regions around SRAMs and found zero intersections with source Metal4 drawing geometry. VGND passed. The obstruction comparison does not establish a continuous, adequately sized VPWR network. IR drop remains unverified.
+The ground grid passed and the positive supply grid failed. None of the 49 reported VPWR obstruction regions intersected the source SRAM Metal4 drawing geometry in the separate geometry audit. This leaves power connectivity and current capacity unresolved. IR drop has not been verified.
 
-Strict device LVS also failed. Isolated SRAM controls reproduce a resistor-class mismatch in RSC_IHPSG13_CDLYX1_DUMMY. The strict run skipped higher-level comparisons after the macro failure. Issue 239 in the IHP open PDK concerns a related case in another process variant [8]. It does not establish equivalence or provide a waiver for this layout.
+Strict layout versus schematic comparison failed. Isolated SRAM tests reproduced a resistor-class mismatch in RSC_IHPSG13_CDLYX1_DUMMY. The run skipped higher-level comparisons. IHP issue 239 describes a related problem in SG13G2 [5]. The process variant differs, so the issue cannot establish equivalence for this layout.
 
-> The timing result is positive. Full physical approval remains open pending the supply and device-level checks.
+# 12   FPGA timing and evidence provenance
+@ reports/board_60mhz/README.md reports/board_60mhz/evidence.sha256 reports/board_60mhz/bitstreams.sha256 reports/board_links/evidence.sha256 reports/board/README.md reports/competition/arty-bus.json reports/arty-link.json fpga/arty_clock.v
 
-# 12   FPGA implementation and provenance
-@ reports/board_60mhz/README.md reports/board_60mhz/evidence.sha256 reports/board_60mhz/bitstreams.sha256 reports/board_links/README.md reports/board/README.md reports/competition/arty-bus.json
+## 12.1   Six implementations on one FPGA type
 
-## 12.1   Clocks and test fixtures
+The pi3 records identify an Arty A7-35T with an XC7A35T-CSG324-1. The test wrappers use FPGA memories in place of ASIC macros. With a 100 MHz input the PLL produces 25 MHz by dividing 1 GHz by 40. Dividing 900 MHz by 25 or 15 gives 36 or 60 MHz.
 
-The board was an Arty A7-35T on pi3 with an XC7A35T-CSG324-1 and recorded IDCODE 0x362d093. The 100 MHz oscillator feeds a PLL. A 1 GHz VCO divided by 40 supplies the original 25 MHz design. The later builds use a 900 MHz VCO divided by 25 or 15, giving 36 or 60 MHz. The core uses FPGA RAM adapters in place of ASIC macros.
+The openXC7 targets were 25 MHz for link and veto and 36 MHz for the other wrappers. The Vivado 2026.1 reports target 60 MHz throughout. The experiment record identifies an Enterprise 60-day evaluation license. The final columns give worst reported internal slacks after routing.
 
-The lower-rate builds used openXC7. The 60 MHz builds used Vivado 2026.1 Enterprise under a 60-day evaluation license. Both columns below give tool projections in MHz. Only the 60 MHz builds supply the setup and hold slack in the final columns. The implementations include different observation logic and clock constraints. Their difference cannot be attributed solely to a tool choice.
-
-|96 99 94 102 113
-|Wrapper|openXC7|Vivado|Setup ns|Hold ns|
+|87 119 114 90 94
+|Wrapper|openXC7 est. (MHz)|Vivado est. (MHz)|Setup (ns)|Hold (ns)|
 |Bus|47.83|60.08|+0.021|+0.036|
 |Link|50.05|60.50|+0.138|+0.015|
 |CAN|48.89|60.63|+0.174|+0.061|
@@ -296,163 +290,191 @@ The lower-rate builds used openXC7. The 60 MHz builds used Vivado 2026.1 Enterpr
 |ARP|41.99|61.81|+0.487|+0.021|
 |USB|41.77|62.21|+0.591|+0.024|
 
-For a target period T and setup slack S, the approximation 1 / (T - S) gives a projected clock limit when the critical constraint scales with that clock. This conversion does not re-run placement or timing at the higher rate. The achieved board experiment uses the fixed PLL ratio.
+The estimate columns reproduce the respective build summaries. A slack-based estimate uses the reciprocal of the target period less setup slack. It is a projection. No experiment ran at 62.21 MHz. Differences in constraints and fixtures prevent attributing the entire change to the implementation tool.
 
-## 12.2   Reading the reports
+## 12.2   What the reports establish
 
-All six builds met internal clock timing. The 60 MHz reports flag missing input and output delays. The earlier open-source router reports an incomplete clock-delay model. Neither observation provides an off-board timing guarantee. The generic bus wrapper was timing-only because the JD connector lacked an attached peer.
+The earlier router warned of incomplete clock-delay modeling. All six Vivado builds met internal timing, but every report flags missing input and output delays. Connector setup and hold times remain unverified. Five wrappers have transaction logs. The bus build has timing evidence only because JD had no attached peer.
 
-The new archives include timing reports, scripts, captures and programming logs. The 36 MHz summaries give full image hashes. Despite its filename, bitstreams.sha256 in the 60 MHz archive lists six names without digests. The README gives short prefixes only. Verification of that archive proves consistency of the retained files. It cannot prove the identity of an absent binary or bind it to a particular programming event.
+The 36 MHz summaries include image digests. The 60 MHz file named bitstreams.sha256 contains six filenames without hashes. Short prefixes in the archive notes cannot authenticate a binary. The retained reports, scripts and captures can be checked for consistency, but a reviewer cannot bind each capture to its exact programmed image from those files alone.
 
 # 13   UART rate boundary
-@ reports/board/pi3-cliff-fine.jsonl reports/board/pi3-extended.jsonl reports/board_60mhz/pi3-link-60mhz.jsonl verification/board_audit.py
+@ reports/board_60mhz/pi3-link-60mhz.jsonl reports/board/evidence.sha256 reports/board_60mhz/scripts/pi3_link_60.py reports/board_60mhz/wrappers/arty_link_60.v verification/board_audit.py tools/stream.py tools/demo.py
 
-!uart Figure 4. The upper axis includes the full set of requested rates. The lower axis enlarges the final accepted and first rejected requests. The threshold is computed from the minimum programmed half-period.
+!uart Figure 4. Requested UART rates on the 60 MHz build. The sweep changes from a valid transfer at 1.260 Mbaud to rejection at 1.275 Mbaud. The vertical marker gives the programmed limit.
 
-## 13.1   Transport and comparisons
+## 13.1   Where the checks run
 
-The Pi sent commands over JA1–4 and UART data through the FT2232H. The 25 MHz image accepted 1,309 eight-byte bursts and rejected 27 requests. Logs retain full CRC evidence for 1,306 accepted and 26 rejected cases. Status summaries cover the remaining four. At 25 MHz the observed boundary was 520,000 to 525,000 baud, bracketing the nominal 520,833.33 baud limit.
+The Pi sent host commands over JA1–4 and serial data over the board's FT2232H UART [6]. Omega generated SPI on JD and sampled its own I/O buffers. No external SPI device acknowledged the data. The injection option flips a return sample at bit index 19. The checker expects a specific changed CRC for that input.
 
-The 60 MHz experiment recorded 30 outcomes. Thirteen sweep requests passed. Four produced 0x9BBD0050. Twelve clean or injected pattern trials passed at 1 Mbaud, followed by recovery at 115,200. Injection changes a sampled return bit. Correct detection requires the specific CRC predicted for the altered stream.
+At 25 MHz the board accepted 1,309 eight-byte bursts and rejected 27. Records include both CRC fields for 1,306 accepts and 26 rejections. Four results retain status alone. The last accepted and first rejected rate requests were 520,000 and 525,000 baud.
 
-## 13.2   A discrepancy worth measuring
+At 60 MHz all 12 sweep requests through 1.25 Mbaud passed. For five higher requests the test allowed either valid CRCs or rejection with status 0x9BBD0050. One passed and four were rejected. Six patterns with and without injection at 1 Mbaud and a final transfer at 115,200 baud complete the 30 records.
 
-Two half-periods of 24 clocks imply 60 MHz / 48 = 1.25 Mbaud. The highest accepted request exceeds that value by 0.8%. The archived account suggests a 3 MHz divisor model. The high-speed driver path in [7] instead rounds 96 MHz divided by requested baud to an integer. Divisors 76 and 75 imply about 1.263 and 1.280 Mbaud respectively. Both exceed the nominal bound.
+## 13.2   Requested baud and wire timing
 
-The exact driver configuration and bit widths at the receiver were not recorded. Receiver quantization and the actual divisor remain open variables. A logic-analyzer measurement of the training pulse and serial data would distinguish these explanations.
+Two half-periods of at least 24 clocks imply a nominal limit of 60 MHz / 48 = 1.25 Mbaud. The archive suggests divisor rounding. The high-speed Linux driver path [7] rounds 96 MHz divided by requested baud to an integer. For the two boundary requests, divisors 76 and 75 imply about 1.263 and 1.280 Mbaud. Both exceed the limit. The actual driver settings and pulse widths are unknown. A scope trace of training and data would test this explanation.
 
-# 14   Fault during ongoing transfers
-@ reports/board/pi3-concurrent-veto.jsonl reports/board_60mhz/pi3-veto-60mhz.jsonl reports/board_60mhz/wrappers/arty_veto_60.v reports/competition/containment-0.log reports/competition/containment-2500.log reports/competition/containment-5000.log reports/competition/containment-7500.log
+# 14   A veto during two transfers
+@ reports/board_60mhz/pi3-veto-60mhz.jsonl reports/board/pi3-concurrent-veto.jsonl reports/board_60mhz/wrappers/arty_veto_60.v reports/board_60mhz/scripts/pi3_veto_60.py verification/bench/containment.py reports/competition/evidence.sha256
 
-!veto Figure 5. Time is relative to I2C activity in the board peer. The link flags establish overlap at IRQ. This figure does not infer an SPI start time from the event record.
+!veto Figure 5. Each line ends at the first IRQ in a fault trial. The counter advances during I2C activity. The peer latched two activity flags at IRQ. It did not record the issue time of the offending instruction.
 
-## 14.1   Matched runs and board observations
+## 14.1   Six rates, three trials per rate
 
-A separate paired simulation campaign covered five fault causes, 2,000 pairs each. Across 120,871,301 compared cycles the trigger-to-IRQ counts were nine or twelve clocks. That experiment starts at an external trigger and includes firmware execution. It does not measure just the guard logic.
+The 25 MHz board run covered four UART rates. At 60 MHz the Pi used six rates from 57,600 to 1,000,000 baud. Each group contains a clean case, a veto and a successful transfer after re-arming. The script disarms the wrapper between cases. The last transfer tests restart. The strongest evidence for containment comes from the bytes delivered during the fault itself.
 
-At 25 MHz the board received a clean transfer, a veto and a recovery at each of four UART rates. The 60 MHz trial extended the set to six rates. All 18 recorded cases matched their intended outcomes. The Pi drove the host SPI and UART. The I2C target, separate SPI controller and P7 monitor resided in the FPGA.
+The Pi drove host SPI and UART. The I2C target, SPI controller and P7 monitor shared the FPGA with Omega. At all six vetoes the peer recorded both transfers active. SPI returned A5 C3 25. I2C carried address octet A4 and the specified data byte. Both ACK samples were low. The longest recorded SCL rise-to-rise interval was 303 clocks.
 
-## 14.2   Interpreting the event word
+## 14.2   Three timing origins
 
-Each 60 MHz veto returned status 0x20000054 and trace 0x2C180613. The trace identifies cause 2, engine 3 and PC 6. The peer observed no prohibited drive. It recorded SPI response A5 C3 25, address octet A4 and the expected byte on I2C. A zero in each ACK sample means the target pulled the line low.
+Each fault produced status 0x20000054 and trace 0x2C180613. The trace identifies cause 2, engine 3 and instruction address 6. The monitor saw no enabled high on P7. The IRQ counter read 82 each time.
 
-The maximum SCL rise-to-rise interval was 303 clocks. The IRQ counter was 82 in all six fault cases. The common counter value supports repeatability within this setup. It cannot establish a bound from the first illegal instruction without observing the request itself.
+A separate UART-to-SPI simulation compared 10,000 pairs over 120,871,301 cycles. Five causes had 2,000 pairs each. From an external trigger, IRQ took nine cycles in 8,000 pairs and twelve in 2,000. That interval includes firmware execution. The guard proof begins only when the decision is present at the output register. Neither interval can be inferred from the board counter.
 
 # 15   CAN receive and acknowledgment
-@ reports/board_60mhz/pi3-can-60mhz.jsonl reports/board_links/pi3-can-mode1.jsonl reports/board_links/pi3-can-mode1-sweep.jsonl reports/board_60mhz/wrappers/arty_can_60.v tools/can_rx.py
+@ reports/board_60mhz/pi3-can-60mhz.jsonl reports/board_links/pi3-can-mode1.jsonl reports/board_links/pi3-can-mode1-sweep.jsonl reports/board_60mhz/wrappers/arty_can_60.v reports/board_60mhz/xdc/arty_can.xdc tools/can_rx.py reports/release-check.md
 
-!can Figure 6. A segment of the captured standard data frame. The sender releases the bus in the ACK slot. The receiver pulls low. Both recorded return values observe the same conductor.
+!can Figure 6. A high ACK mask requests a low bus level. Both return fields sample the same conductor. The steps join cell samples. The independent width counter locates the pulse edges more precisely.
 
-## 15.1   Loopback through the host connector
+## 15.1   A real conductor and one clock source
 
-At 500 kbit/s the receiver has 120 clocks per cell at 60 MHz and 72 at 36 MHz. E2 supplies a precomputed frame. E0 removes stuffed bits and maintains sample deadlines. E1 validates the frame format and DLC and checks the CRC-15 remainder [3]. The ACK decision is made by the program on the core.
+E2 sends a prepared base-format data frame. E0 removes stuffed bits and manages the sample schedule. E1 checks the format, data length and CRC-15 remainder. The firmware decides whether to acknowledge the frame using the rules for this subset of classical CAN [8].
 
-The fixture combines the sender and receiver at logic level before driving JA3. The signal traverses the Pmod HAT through BCM9, configured as an input, and re-enters at JB3 [6]. The capture exposes the sender, ACK mask, returned bits and de-stuffed stream. Bitwise agreement is tested against sender AND inverse ACK mask. The 60 MHz monitor samples once per bit and measures the asserted duration with a separate counter.
+The fixture combines the two logic levels before driving JA3. A conductor shared with Pi GPIO9 returns the signal on JB3 [6]. The Pi configures that GPIO as an input. Both monitor fields read this same return. For every sampled bit the observed level matched the sender bit AND the inverse of the ACK mask.
 
-## 15.2   Result and exclusions
+## 15.2   Timing and negative controls
 
-At 60 MHz all 16 positive cases produced a 120-clock ACK. All 23 negative cases were silent, including each individual CRC-15 bit flip. At 36 MHz the counts were 16 ACKs of 72 clocks and 26 silent cases. Each width corresponds to two microseconds. The observed return in the example changes only at the expected ACK cell.
+At 500 kbit/s one bit spans 120 clocks at 60 MHz. Each of the 16 positive cases asserted ACK four clocks into the nominal slot and held it for 120 clocks. Relative to the sender counter, the pulse extended four clocks into the delimiter. The sampled delimiter was recessive. The other 23 cases stayed silent, including all 15 individual CRC-bit inversions.
 
-The two engines and the sender use a common oscillator. No SN65HVD230, differential CAN_H/CAN_L pair, independent oscillator or vehicle network was present. Arbitration, phase resynchronization, error confinement and general controller compliance remain outside the experiment.
+At 36 MHz there were 16 pulses of 72 clocks and 26 silent cases. For the illustrated frame's 36 MHz counterpart, the wrapper simulation started ACK at count 5,617 and the board at 5,618. The one-clock offset remains unexplained.
+
+The shared clock and single-ended return leave differential transceivers, independent clocks, resynchronization, arbitration and error confinement untested. Pulse width alone cannot establish full CAN conformance.
 
 # 16   Low-speed USB interrupt IN
-@ reports/board_60mhz/pi3-usb-60mhz.jsonl reports/board_links/pi3-usb-ls.jsonl reports/board_60mhz/wrappers/arty_usb_peer_60.v tools/usb_in.py
+@ reports/board_60mhz/pi3-usb-60mhz.jsonl reports/board_links/pi3-usb-ls.jsonl reports/board_60mhz/wrappers/arty_usb_peer_60.v reports/board_60mhz/scripts/pi3_usb_60.py tools/usb_in.py reports/competition/links.log
 
-!usb Figure 7. Three actual device responses decoded from packed peer cells. K and J are differential logic states. SE0 denotes both lines low. The captures retain cell states rather than analog edge shapes.
+!usb Figure 7. Three responses from one preconfigured endpoint. Each row begins at its first response cell. J and K denote logic states and SE0 denotes both lines low. Timing counts below the plot cover all four images.
 
-## 16.1   A deliberately small endpoint
+## 16.1   A bounded endpoint
 
-The program starts configured with a device address, endpoint number and two reports. The compiler constructs a wire comparator for the complete IN token, including its CRC5 and stuffed bits. Two lanes generate output states simultaneously. A dispatcher and a handshake observer control progression between reports. This division fits within four instruction memories.
+The program starts with an address, an endpoint number and two reports. The generator compiles the complete expected IN token, including CRC5 and stuffed bits, into a sequence of comparisons. Two lanes drive the two output levels. A dispatcher selects the response, and a fourth lane watches for a handshake.
 
-A missing or corrupted ACK should leave the same report available. A valid ACK advances the sequence from DATA0 to DATA1. After both reports are acknowledged, later polls return NAK. These tests exercise the data toggle and retry behavior of a narrow transaction subset [4].
+A missing or damaged ACK leaves the first report available. Once the host acknowledges DATA0, the endpoint offers DATA1. After the second acknowledgment it returns NAK. This tests a subset of interrupt transaction and retry behavior [9]. The endpoint recognizes one configured token.
 
-## 16.2   Decode from the captured cells
+## 16.2   What the peer returned
 
-For each clock configuration the four images produced 44 silent cases and 28 replies. The observer recovered synchronization, decoded NRZI, checked stuffing, verified the PID complement and checked a CRC-16 residue of 0x800D on data packets. The 60 MHz replies began after 141 to 143 clocks. At 36 MHz the range was 85 to 87. There were no recorded glitches or cell alignment errors.
+At each clock setting, four images produced 44 silent cases and 28 responses. The response counts were 12 DATA0, eight DATA1 and eight NAK. The Pi decoded the packed cells, removed stuffed bits and checked the complement in each packet identifier. With the decoder's shift convention, the data CRC leaves residue 0x800D.
 
-The FPGA host peer supplies cell sequences over an internal digital path. Its transaction log verifies responses to the supplied traffic. It cannot establish behavior during reset, address assignment, descriptor requests, enumeration or host operating-system interaction. A physical USB transceiver and connector were absent.
+At 1.5 Mb/s a cell lasts 40 clocks on the 60 MHz build. The peer measured 141 to 143 clocks from the end-of-packet SE0-to-J transition to a response. On the 36 MHz build the counts were 85 to 87. The records show no sampled glitches or cell alignment errors.
+
+All of these cells traveled between Omega and a digital host in the same FPGA. The setup bypassed the USB physical interface. It did not test reset handling, descriptors, address assignment, host enumeration or an operating-system driver.
 
 # 17   Ethernet address resolution
-@ reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl reports/board_links/pi3-arp-36mhz.jsonl reports/board_60mhz/wrappers/arty_arp_peer_60.v tools/arp10.py
+@ reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl reports/board_links/pi3-arp-36mhz.jsonl reports/board_60mhz/wrappers/arty_arp_peer_60.v tools/arp10.py reports/competition/links.log verification/bench/links.py
 
-!arp Figure 8. The first request and reply in the 60 MHz record. The target fields in the reply depend on the incoming sender. The four transmitted FCS octets are shown in wire order.
+!arp Figure 8. The first request and reply for network A. The sender's addresses in the request become the target's addresses in the reply. The last four bytes are the frame check sequence in transmitted octet order.
 
-## 17.1   A response generated from the request
+## 17.1   Building a reply from the request
 
-For a minimum-size broadcast IPv4 ARP request [5], the program retains the sender hardware address and queues the sender IPv4 address. The receive codec checks the CRC residue. Two lanes filter the preamble and protocol fields and subsequently serialize the reply. An XOR in the fixture combines NRZ data and phase. The transmit path generates a fresh FCS.
+The receiver accepts a minimum-size broadcast request for an IPv4 address [10]. It saves the sender's hardware address locally and places the four sender IP octets in a queue. Other lanes check fields and coordinate transmission. The receive codec checks the incoming residue and the transmit program generates a new frame check sequence (FCS).
 
-Each run supplied two local identities and produced six valid replies. All 17 unmatched, malformed or length-altered inputs were suppressed. The decoder recomputed the FCS over the 60 octets after the preamble and before the check sequence. A response lasted 576 bits or 3,456 clocks. The hardware peer measured a 641-clock gap. The RTL bench reports 640 clocks using its own index convention.
+A record contains 72 octets. Eight are preamble and start delimiter, followed by a 64-octet MAC frame [11]. The checker recomputes the Ethernet CRC over the 60 octets from the destination address through padding. Each response occupied 576 bits or 3,456 clocks. The FPGA peer recorded a gap of 641 clocks. The RTL bench reported 640 using a different observation point. The measurements are reported separately.
 
-## 17.2   Rate provenance
+## 17.2   Rate and coverage
 
-A six-clock bit cell corresponds to 10 Mb/s at 60 MHz and 6 Mb/s at 36 MHz. The two JSONL files are byte-identical. Counts expressed in clocks cannot demonstrate which oscillator rate was in use. The rate attribution depends on the clock wrappers, programming records and timing reports. The logs do not constitute independent physical rate measurements.
+Across two configured MAC and IP address pairs, six requests produced replies. Seventeen malformed, unmatched or length-altered requests produced none. At six clocks per bit the nominal rates are 10 Mb/s at 60 MHz and 6 Mb/s at 36 MHz. The two files are byte-identical. The clock assignments come from build records. The bytes cannot distinguish the rates or establish two independent replications.
 
-The peer provides an aligned, framed Manchester signal. The receiver samples the second half of each bit. This does not test clock recovery, every Manchester transition, an Ethernet PHY, magnetics, RJ45 transmission or a general IP stack.
+An FPGA peer presents aligned Manchester cells and a frame-valid signal. The program samples the second half of each cell. An XOR outside the core combines transmit data with its phase signal. This experiment leaves clock recovery, general Manchester validation, a physical Ethernet link and higher-layer networking untested.
 
-# 18   Limitations and future work
-@ BUGS.md reports/board_60mhz/evidence.sha256 reports/board_links/evidence.sha256 reports/competition/README.md AI_USE.md
+# 18   Flexibility and remaining limits
+@ reports/extensions/peers.txt reports/extensions/concurrent.txt reports/extensions/README.md reports/board_60mhz/evidence.sha256 reports/board_links/evidence.sha256 verification/bench/extra_concurrent.py BUGS.md
 
-## 18.1   What counts as a hardware result
+## 18.1   What the board totals count
 
-At 36 MHz there were 137 expected outcomes across three workloads. At 60 MHz there were 182 across five. These totals count individual requests, negative controls and recovery cases. They are not independent samples from a population of devices. A small number of images and one FPGA board supply the evidence.
+On one Arty A7-35T the 36 MHz campaign recorded 137 cases across three workloads. The 60 MHz campaign below recorded 182 across five. Each row combines positive and negative cases. The UART sweep includes five points where the test accepted either of two outcomes. The total counts records satisfying the scripts, so it cannot estimate a field failure rate.
 
-|139 54 141 170
-|60 MHz workload|Cases|Expected output|Negative or fault behavior|
-|UART to SPI|30|26 accepted|4 deliberate rejections|
-|Concurrent veto|18|6 clean, 6 recovery|6 vetoes during transfers|
-|CAN base data|39|16 ACKs|23 silent cases|
-|USB interrupt IN|72|28 responses|44 silent cases|
-|Ethernet ARP|23|6 replies|17 drops|
+|126 51 152 175
+|60 MHz workload|Cases|Recorded outcomes|Peer or observation point|
+|UART to SPI|30|26 accepts, 4 rejections|Pi UART and FPGA pad readback|
+|Concurrent veto|18|6 clean, 6 veto, 6 restart|Pi input, FPGA I2C and SPI peers|
+|CAN base frame|39|16 ACKs, 23 silent|One off-chip logic-level return|
+|USB interrupt IN|72|28 responses, 44 silent|Digital host in the FPGA|
+|Ethernet ARP|23|6 replies, 17 drops|Digital peer in the FPGA|
 
-## 18.2   Experiments that could change the conclusion
+## 18.2   Applying the same core to later tasks
 
-A two-node CAN bench should use separate clocks and transceivers, with a third observer recording both bus levels and TXD. The decision point is whether the ACK still lands in its slot under rate mismatch. The present loop shares the clock and cannot answer that question.
+Three additional programs fit in one engine each. The 269 pin-level simulations below test selected operations. They establish neither full standards compliance nor operation on a board.
 
-USB testing needs a control endpoint and descriptor sequence before an external host can enumerate a device. Ethernet testing needs an interface to a physical transceiver and a peer that can vary arrival phase independently. In both cases, testing malformed signaling separately from address matching would distinguish physical reception failures from intentional silence.
+|133 65 68 238
+|RTL workload|Words|Sessions|Checks|
+|HDLC framing [12]|127|104|Fixed-length frames, stuffing, FCS and abort|
+|1553B terminal [13]|241|93|Two transmit commands, parity and response gap|
+|SWD read [14]|126|72|Synthetic ID read, parity and one bounded retry
 
-For the ASIC, the next evidence should include supply continuity, current assumptions, a grid analysis and a successful device-level comparison. FPGA activity cannot resolve these items. A positive timing margin at a nominal extraction also leaves uncertainty about effects outside the analyzed corners.
-
-Finally, an independently administered challenge should separate test authorship from implementation and preserve both specifications and executable tolerances before the first submission. This would address the largest procedural limitation of Section 9.
+The three programs also ran together. While E1 drove P7 low, E3 tried to force it high. Replacing the attempt with a no-op gave identical drive and enable samples on all eight pins for 8,680 clocks in each of eight pairs. The fault runs additionally produced the expected interrupt and trace. This tests an ownership violation, distinct from the open-drain violation in Section 14.
 
 ## 18.3   Conclusion
 
-Within static ownership rules, Omega can deny a prohibited drive while independent digital activity continues. The strongest direct evidence is the combination of cycle-matched traces and captures that retain both the output decision and the concurrent payload. The experiments establish specific protocol operations with explicit peer boundaries. The remaining risks concern dependencies across lanes, external electrical behavior and incomplete physical verification.
+The guard can deny a drive while independent transfers finish. The proof identifies which inputs must remain equal, and the recorded payloads show what continued in these workloads. The next discriminating tests would introduce a separately clocked CAN node, USB enumeration and a physical Ethernet peer. ASIC release also depends on resolving the power grid and device comparison.
 
-# 19   Reproducibility and references
-@ docs/competition.md verification/bench/run.sh docs/figures/pi3.py reports/design.sha256 reports/competition/evidence.sha256
+# 19   Reproduction and attribution
+@ AI_USE.md NOTICE reports/design.sha256 reports/competition/evidence.sha256 reports/blind30/evidence.sha256 reports/extensions/evidence.sha256 docs/figures/pi3.py
 
-## 19.1   Reproduction order
+## 19.1   Checking a local copy
 
-The core and archived sign-off summary are pinned to 554737d. The two board archives were integrated at 0696f2c. Figure generation was committed at f58524c. Run these checks in the repository root. The archive paths for the three board manifests are relative to the directory holding each manifest.
+The RTL and original sign-off summary are pinned to 554737d. The 25 MHz records entered at 150d8b2 and the 36 and 60 MHz records at 0696f2c. The figure code dates to f58524c. The guard and queue proofs are at 172ecfe and the later firmware comparisons at 3379fd4 and eb93fda. This revision audits the records through c0653c1.
 
-$ shasum -a 256 -c paper/sources.sha256
-for d in board board_links board_60mhz; do
-  (cd reports/$d && shasum -a 256 -c evidence.sha256) || exit 1
-done
+From the repository root, first verify the files, then rebuild the report. Use Python 3.11 or later, ReportLab 4.4.10, pypdf and Make. The build is offline. Each footer identifies one supporting file by path and the first 16 hexadecimal digits of its SHA-256. The source lists the other files used on that page. The check compares the rendered document with a temporary rebuild and runs record-level checks. The claim index in paper/AUDIT.md explains which results come from raw captures and which depend on summaries.
+
+$ git diff --exit-code 554737d -- src spec reports/final-checks.json
+shasum -a 256 -c paper/sources.sha256
 python3 docs/figures/pi3.py --check
-python3 verification/priority3/results.py
-make competition
+make -C paper check
 
-The full digital suite requires Python 3.11, Verilator 5.054 or later, a C++20 compiler, Icarus Verilog and Make. See docs/competition.md for replay prerequisites. The report can be rebuilt independently from the retained files. Each page gives short identifiers for key local sources. The full SHA-256 list in paper/sources.sha256 includes the drawing inputs and generator.
+To reproduce the digital experiments separately, see docs/competition.md and formal/bounds/README.md. The archived FPGA logs can be decoded without the board. The five 60 MHz scripts reference JSON inputs absent from the checkout. Exact hardware replay also requires those inputs and authenticated binaries. Physical analysis requires the external layout database and PDK.
 
 ## 19.2   Development disclosure
 
-The author directed the design and co-authored the implementation with agents. Agents assisted with RTL, models, trials, analysis and writing. The examiner and implementation roles were separated for the sealed exercise. The results have not undergone independent human replication or external peer review.
+I set the architecture, verification goals and release criteria. I co-authored the implementation with agents and reviewed failures and test results. Agents assisted with RTL, firmware, reference models, proofs, FPGA wrappers, board automation, analysis and writing. Separate agents took the examiner and implementation roles in Blind-30. I retained the original grade after reviewing the disagreement. The second audit used disclosed cases. The report has not undergone independent peer review.
 
-## References
+## 19.3   Reused engineering work
 
-[1] Raspberry Pi, Hardware APIs, Programmable I/O, Pico SDK documentation. https://www.raspberrypi.com/documentation/pico-sdk/hardware.html
+The Tiny Tapeout template supplied the interface, workflow and test scaffold. The SRAM example supplied a starting point for power distribution, macro declarations and flow settings. The behavioral SRAM models come from IHP. The Arty pin assignments follow Digilent and the lab wiring guide [6]. NOTICE lists the revisions, credited contributors and licenses. The tests and their assumptions are documented alongside the recorded results.
 
-[2] YosysHQ, Mutation Cover with Yosys, overview and equivalence checking. https://yosyshq.readthedocs.io/projects/mcy/en/latest/
+# References
+@ NOTICE AI_USE.md docs/links.md reports/board_60mhz/evidence.sha256
 
-[3] Robert Bosch GmbH, CAN Specification, version 2.0, part A, 1991. https://esd.cs.ucr.edu/webres/can20.pdf
+## Architecture and verification
 
-[4] USB Implementers Forum, Universal Serial Bus Specification, revision 2.0, chapters 7 and 8. https://www.usb.org/document-library/usb-20-specification
+[1] Raspberry Pi. RP2040 Datasheet, section 3.1, figure 38. PIO block diagram. | https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
 
-[5] D. Plummer, An Ethernet Address Resolution Protocol, RFC 826, 1982. https://www.rfc-editor.org/rfc/rfc826.html
+[2] XMOS. The XMOS XS3 Architecture, section 15.7, The Port Timer, pp. 25–26. | https://www.xmos.com/download/The-XMOS-XS3-Architecture%286%29.pdf#page=25
 
-[6] FPGAs Online, Arty A7 wiring to a Raspberry Pi, Pmod HAT mapping. https://docs.fpgas.online/en/latest/boards/arty-a7/setup/wiring.html
+[3] YosysHQ. Mutation Cover with Yosys, Writing the equivalence check. | https://yosyshq.readthedocs.io/projects/mcy/en/latest/eqsetup.html
 
-[7] Linux kernel, drivers/usb/serial/ftdi_sio.c, high-speed rate selection. https://github.com/torvalds/linux/blob/master/drivers/usb/serial/ftdi_sio.c
+## Implementation and instrumentation
 
-[8] IHP Open PDK, SRAM macros failing LVS, issue 239. https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239
+[4] Tiny Tapeout B.V. CMOS5L SRAM example. See the power stripe extension and attribution. | https://github.com/TinyTapeout/ttihp-cmos5l-sram-example
+
+[5] IHP Open PDK. SRAM macros failing LVS, issue 239, 2024. | https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239
+
+[6] FPGAs Online. Arty A7 wiring to a Raspberry Pi. UART and HAT tables, JA and JB pin 3. | https://docs.fpgas.online/en/latest/boards/arty-a7/setup/wiring.html
+
+[7] Linux kernel contributors. FTDI serial driver, ftdi_sio.c, 2232H high-speed divisor routines. | https://codebrowser.dev/linux/linux/drivers/usb/serial/ftdi_sio.c.html#1167
+
+## Protocol definitions
+
+[8] Robert Bosch GmbH. CAN Specification, version 2.0, September 1991, Part A. Data frame, CRC and ACK fields, and bit stream coding. Archived copy. | https://www.newelec.co.za/wp-content/uploads/2017/05/CAN-specifications-v2_00.pdf
+
+[9] USB Implementers Forum. Universal Serial Bus Specification, revision 2.0, April 2000. Chapter 7 and sections 8.3, 8.5.4 and 8.6 cover signaling, packets, interrupt transfers and retries. | https://www.usb.org/document-library/usb-20-specification
+
+[10] D. C. Plummer. An Ethernet Address Resolution Protocol. RFC 826, November 1982. | https://www.rfc-editor.org/rfc/rfc826.html
+
+[11] IEEE. IEEE Standard for Ethernet. IEEE Std 802.3-2022, clause 3, MAC frame format. | https://standards.ieee.org/ieee/802.3/10422/
+
+[12] W. Simpson, ed. PPP in HDLC-like Framing. RFC 1662, July 1994, section 5 and appendix C. | https://www.rfc-editor.org/rfc/rfc1662.html
+
+[13] US Department of Defense. MIL-STD-1553B, 21 September 1978. Word and message formats, section 4.3.3. NASA archive. | https://nepp.nasa.gov/docuploads/43745C0A-323E-4346-A434F4342178CD0E/MIL-STD-1553.pdf
+
+[14] Arm. Debug Interface Architecture Specification, ADIv5.0 to ADIv5.2, IHI 0031G, section B4.2, SWD protocol operation. | https://documentation-service.arm.com/static/622222b2e6f58973271ebc21

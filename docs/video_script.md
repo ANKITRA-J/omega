@@ -53,7 +53,7 @@ python3 docs/figures/pi3.py --check
 
 Open [can.svg](figures/can.svg). Point to the ACK interval and the resolved bus level.
 
-> At 500 kilobits per second, the CAN logic level left JA3 and returned through BCM9 to JB3. The receiver acknowledged sixteen frames for exactly 120 clocks each. It stayed silent in twenty-three cases, including every single CRC-bit flip. This was single-ended copper loopback. Differential CAN remains untested.
+> At 500 kilobits per second, the CAN logic level left JA3 and returned through BCM9 to JB3. The receiver acknowledged sixteen frames for 120 clocks each, starting four clocks into the nominal slot. It stayed silent in twenty-three cases, including every single CRC-bit flip. This was single-ended copper loopback. Differential CAN remains untested.
 
 ### 2:04–2:36 · Two digital peers
 
@@ -81,8 +81,8 @@ tail -n 1 reports/meta-check.txt
 
 ### 3:35–4:15 · Physical limits and reproduction
 
-Switch to **extracted ASIC analysis**. Show page 11 and the [timing table](../README.md#asic-timing-and-layout). End on page 19 and the [reproduction commands](../README.md#reproduction).
+Switch to **extracted ASIC analysis**. Show page 11 and the [timing table](../README.md#asic-timing-and-layout). Show the references on page 20, then end on page 19 and the [reproduction commands](../README.md#reproduction).
 
 > Extracted timing passed at 60 MHz across three corners with five percent derating and 250 picoseconds of clock uncertainty. The smallest hold margin was about seventeen picoseconds. Routing and antenna checks were clean. Strict device LVS failed at the SRAM comparison, VPWR still failed its grid check, and IR drop is unverified. The archive preserves the measurements and scripts. The 60 MHz bitstream list lacks full digests, so it cannot authenticate the programmed binaries. You can rerun these digital tests and rebuild the figures and paper locally.
 
-Leave the final frame visible for three seconds. Keep the post-paper simulation and proof results clearly dated by their local commits in the description.
+Leave the final frame visible for three seconds. Identify the local revision in the description and label archived board captures separately from simulations and proofs.

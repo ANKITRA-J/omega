@@ -22,6 +22,8 @@ These three firmware images run separately on the [frozen four-engine core](arch
 
 The [CAN fixture](../fpga/arty_can.v) uses engine 2 as sender. The FPGA combines the recessive and dominant levels before driving JA3. The return passes over the HAT through BCM9, held as input, to JB3. Both monitor fields sample that same wire. Neither is a second independent bus probe. Both match the sender AND the inverse ACK mask. Mode 1 has no SN65HVD230 transceiver or differential CAN_H/CAN_L pair.
 
+The recorded CAN ACK starts two clocks after the nominal slot boundary at 36 MHz and four clocks after it at 60 MHz. Its one-bit width therefore overlaps the nominal delimiter, which samples recessive. Both endpoints share a clock. See the [evidence review](../paper/AUDIT.md) for the counter convention.
+
 The Pi supplies USB host cells and ARP frames by SPI. FPGA peers serialize those inputs and capture replies. Each USB run has 44 silent negatives and 28 replies, including retries and NAK. The DATA residue is `0x800d`. Each ARP run has six replies and 17 drops. The peer counted a 641-clock gap, while the RTL bench counted 640 clocks with its own sampling convention. The two ARP logs share the same digest. Do not infer a physical line rate from those logs. There was no PC enumeration, cable PHY or RJ45 transaction.
 
 ## Reproduce and export
@@ -93,6 +95,7 @@ These commands only print the SPI image metadata. On a verified Pi setup with th
 
 ## Protocol references
 
-- [Bosch CAN specification, Part A](https://esd.cs.ucr.edu/webres/can20.pdf)
-- [USB 2.0 specification, chapters 7 and 8](https://www.seriesten.org/docs/protocols/USB_2.0_Specification.pdf)
+- [Bosch CAN specification, Part A](https://www.newelec.co.za/wp-content/uploads/2017/05/CAN-specifications-v2_00.pdf)
+- [USB 2.0 specification, chapters 7 and 8](https://www.usb.org/document-library/usb-20-specification)
+- [IEEE Std 802.3-2022, clause 3, Ethernet MAC frame format](https://standards.ieee.org/ieee/802.3/10422/)
 - [RFC 826, Ethernet Address Resolution Protocol](https://www.rfc-editor.org/rfc/rfc826.html)

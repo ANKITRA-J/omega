@@ -1,20 +1,29 @@
 # Omega technical report
 
-[Omega.pdf](Omega.pdf) is a 19-page engineering report with eight figures. The report uses the evidence available at the figure commit `f58524c`. It predates subsequent optional extensions. It is an author report with agent assistance and has no independent peer review.
+[Omega.pdf](Omega.pdf) is a 20-page author report with eight figures. The [claim index](AUDIT.md) links each page to the archived observations, assumptions and open checks. The [development disclosure](../AI_USE.md) describes agent assistance. There has been no independent peer review.
 
 ## Offline build
 
-Use Python 3.11 or newer with ReportLab 4.4.10 and pypdf. From the repository root run the following commands.
+Use Python 3.11 or newer, ReportLab 4.4.10 and pypdf (tested with 6.21.4). Run from the repository root.
 
 ```sh
 make -C paper
 make -C paper check
 ```
 
-The [render entry point](render.py) runs the pinned renderer from the repository root with a relative image path. This keeps the PDF image identifier stable across checkout locations. Use the Makefile or this entry point for releases. Running the original renderer directly includes a path-dependent identifier. The comparison builds in a temporary directory and leaves the release PDF untouched.
+The first command uses [the manuscript](text.md), the archived layout, an RTL trace and [five board plots](../docs/figures/). The second checks the [input hashes](sources.sha256), runs the [offline audit](audit.py), verifies page labels, bookmarks and citation targets, and rebuilds into a temporary directory for a byte comparison. To check the distributed PDF before replacing it, run the second command first. No network, board, simulator or physical design tools are required.
 
-The first command builds the PDF using [text.md](text.md), the local vector renderer and the [five board plots](../docs/figures/). The second verifies the inputs, embedded hash prefixes, section count and a second byte-identical build with the same runtime. The build aborts on mismatched inputs or overflowing pages. No network, board, GDS or EDA application is required.
+The audit can also run by itself with `python3 paper/audit.py`. It checks recorded results. For fresh simulation and proof runs see the [verification guide](../docs/competition.md) and [formal bounds](../formal/bounds/). The [hardware guide](../docs/arty.md) lists missing inputs for exact board replay. The [historical checkout log](../reports/release-check.md) records the earlier 19-page edition and its digest.
 
-The [source inventory](sources.sha256) binds every page to named local files. Pages that cite an archive manifest rely on the checks inside that directory. Use the six manifest commands in the [root guide](../README.md#reproduction) before relying on their contents. Archived timing tools, interfaces and assumptions differ across experiments. See sections 11–12 before interpreting clock margins.
+## Editing
 
-The source format uses a heading per page, an evidence line beginning with `@`, and table widths in points. For an intentional revision, review the relevant artifacts and renew their entries in the paper inventory. Leave historical archive manifests unchanged.
+Each top-level heading starts a page. The following `@` line names its evidence in repository-relative paths. Each footer gives the first file and a 16-digit SHA-256 prefix. The inventory lists the complete hashes. Table widths are in points. Bracketed citations link to the final page, where each entry links to its source.
+
+After reviewing deliberate changes, regenerate only the paper inventory and inspect its diff before rebuilding. Preserve the original archive inventories.
+
+```sh
+PYTHONPATH=paper python3 -c 'import build; print(build.inventory()[2], end="")' > paper/sources.sha256
+git diff -- paper/sources.sha256
+make -C paper
+make -C paper check
+```

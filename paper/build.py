@@ -1,6 +1,7 @@
 """Build the paper offline from its checked sources. Run with Python 3.11+."""
 from hashlib import sha256
 from pathlib import Path
+import csv
 import re
 import subprocess
 import sys
@@ -30,10 +31,20 @@ def text(x,y,msg,font=SANS,size=10,col=INK,side="left"):
     C.setFillColor(HexColor(col))
     C.setFont(font,size)
     fn={"left":C.drawString,"mid":C.drawCentredString,"right":C.drawRightString}
+    width = stringWidth(msg, font, size)
+    left = x - {"left": 0, "mid": width/2, "right": width}[side]
+    if left < L-1 or left+width > R+1 or y > H-15:
+        raise ValueError(f"Text outside margins: {msg}")
     fn[side](x,H-y,msg)
+    if msg.startswith("[") and msg.endswith("]"):
+        return
+    for ref in re.finditer(r"\[(\d+)\]", msg):
+        start = left + stringWidth(msg[:ref.start()], font, size)
+        rect = (start, H-y-2, start+stringWidth(ref[0],font,size), H-y+size)
+        C.linkRect("", "ref"+ref[1], rect, thickness=0)
 
 
-def paragraph(msg,y,font=BODY,size=11.6,lead=15.0,col=INK):
+def paragraph(msg,y,font=BODY,size=11.6,lead=15.5,col=INK):
     for row in simpleSplit(msg,font,size,R-L):
         text(L,y+size,row,font,size,col)
         y+=lead
@@ -58,35 +69,85 @@ def table(block,y):
             for n,s in enumerate(cell):
                 if stringWidth(s,f,9.7)>w-10:
                     raise ValueError(s)
-                text(x+7,y+13+n*12,s,f,9.7,"#ffffff" if not i else INK)
+                numeric = j and (len(cells)==5 or (len(cells)==4 and widths[0]==176))
+                text(x+w-7 if numeric else x+7,y+13+n*12,s,f,9.7,
+                     "#ffffff" if not i else INK,"right" if numeric else "left")
             x+=w
         y+=height
     box(L,y,R-L,.7,LINE)
     return y+9
 
 
-def diagram(y,tag):
-    if tag=="architecture":
-        labels=[("Host SPI","48-bit command","CRC + seal"),("Engines 0–3","4 × 256 words","local schedules"),
-                ("Output guard","14 selectors","owner + timing"),("Peripherals","8 bidirectional","6 dedicated")]
-        sub=[("Token fabric","4 queues, depth 4"),("Two codecs","bit operations"),("Trace RAM","512 × 32 bits")]
-    else:
-        labels=[("E0   Acquire","UART training","byte + interval"),("E1   Translate","I2C controller","clock stretch"),
-                ("E2   Respond","SPI target","A5 C3 25"),("E3   Inject","P7 high request","open-drain rule")]
-        sub=[("Source check","Payload preserved"),("Overlap check","Both links active"),("Containment","No illegal drive")]
-    for i,(name,b,d) in enumerate(labels):
-        x=L+i*128
-        box(x,y,120,65,PALE if i%2==0 else "#ebf0f8")
-        box(x,y,120,2.5,TEAL if i%2==0 else NAVY)
-        text(x+60,y+20,name,BOLD,10.6,NAVY,"mid")
-        text(x+60,y+38,b,SANS,10,INK,"mid")
-        text(x+60,y+52,d,SANS,10,INK,"mid")
-    for i,(name,b) in enumerate(sub):
-        x=L+i*170
-        box(x,y+72,164,43,NAVY)
-        text(x+82,y+89,name,BOLD,10,"#ffffff","mid")
-        text(x+82,y+104,b,SANS,9.6,"#e1f4f1","mid")
-    return y+121
+def stroke(x1, y1, x2, y2, color=LINE, width=0.8):
+    C.setLineWidth(width)
+    C.setStrokeColor(HexColor(color))
+    C.line(x1, H-y1, x2, H-y2)
+
+
+def diagram(y, tag):
+    if tag == "architecture":
+        stages = [("Host SPI", "Load and seal"), ("Four engines", "256 words each"),
+                  ("Guard", "Check request"), ("Outputs", "8 UIO + 6 fixed")]
+        for i, (label, note) in enumerate(stages):
+            x = L + i*130
+            box(x, y+4, 114, 48, PALE if i == 2 else "#eff3f6")
+            text(x+57, y+23, label, BOLD, 11, NAVY, "mid")
+            text(x+57, y+39, note, SANS, 9.8, INK, "mid")
+            if i:
+                stroke(x-16,y+28,x-2,y+28,TEAL,1.25)
+                for dy in (-3, 3):
+                    stroke(x-6,y+28+dy,x-2,y+28,TEAL,1.25)
+        for i, (name, note) in enumerate([("4 FIFOs","4 tokens each"),
+                                           ("2 codecs","CRC and encoding"),
+                                           ("Trace SRAM","512 × 32 bits")]):
+            x = L + 170*i
+            box(x,y+64,164,42,NAVY)
+            text(x+82,y+81,name,BOLD,10,"#ffffff","mid")
+            text(x+82,y+96,note,SANS,9.6,"#e1f4f1","mid")
+        return y+115
+
+    # The CSV is change-only. Carry each observed level to the next sample.
+    with (ROOT/"reports/competition/concurrent.csv").open() as f:
+        records = [{k:int(v) for k,v in r.items()} for r in csv.DictReader(f)]
+    first, last = 2178, 2310
+    def at(t):
+        return L+99+394*(t-first)/(last-first)
+    for t in (2189,2197,2210,2234,2253,2282,2306):
+        stroke(at(t),y+17,at(t),y+138,TEAL if t==2197 else LINE)
+        text(at(t), y+11, str(t), BOLD if t==2197 else SANS, 9,
+             TEAL if t==2197 else GREY, "mid")
+    for j,(name,key,bit) in enumerate([("P7 enable","oe",7),("IRQ","irq",0),
+                                      ("SPI select","pads",3),("SPI clock","pads",1),
+                                      ("I2C clock","pads",6)]):
+        low = y+36+j*24
+        color = TEAL if j<2 else NAVY
+        text(L+5,low-2,name,BOLD,9.9,color)
+        def level(t):
+            rec = next(r for r in reversed(records) if r["cycle"]<=t)
+            return low-13*((rec[key]>>bit)&1)
+        prev = level(first)
+        for t in range(first, last):
+            curr = level(t+1)
+            stroke(at(t),prev,at(t+1),prev,color,1.4)
+            if prev != curr:
+                stroke(at(t+1),prev,at(t+1),curr,color,1.4)
+            prev = curr
+    return y+145
+
+
+def reference(block, y):
+    label, rest = block.split(" ",1)
+    description, url = rest.split(" | ")
+    C.bookmarkPage("ref"+label[1:-1], fit="FitH", top=H-y+10)
+    text(L,y+11,label,BOLD,10.5,TEAL)
+    for row in simpleSplit(description,BODY,11.4,473):
+        text(L+29,y+11,row,BODY,11.4)
+        y+=14
+    # A short clickable source avoids copying a long URL across a line break.
+    host=url.split("/")[2]
+    text(L+29,y+10,host,SANS,9.5,TEAL)
+    C.linkURL(url,(L+29,H-y-13,L+31+stringWidth(host,SANS,9.5),H-y+1),relative=0)
+    return y+18
 
 
 def page(num,total,part,pins):
@@ -99,7 +160,7 @@ def page(num,total,part,pins):
     box(L,43,504,.8,LINE)
     if num==1:
         text(L,87,"Omega",BOLD,40,NAVY)
-        text(L,118,title,BOLD,20,NAVY)
+        text(L,118,title,BOLD,19.8,NAVY)
         text(L,141,"ANKITRA-J    /    Tiny Tapeout    /    IHP SG13CMOS5L",SANS,10.8,TEAL)
         y=150
     else:
@@ -108,8 +169,8 @@ def page(num,total,part,pins):
         y=94
     for block in body.strip().split("\n\n"):
         if block.startswith("## "):
-            text(L,y+15,block[3:],BOLD,12.4,TEAL)
-            y+=22
+            text(L,y+17,block[3:],BOLD,12.5,TEAL)
+            y+=25
         elif block.startswith("|"):
             y=table(block,y)
         elif block.startswith("!"):
@@ -123,7 +184,7 @@ def page(num,total,part,pins):
             else:
                 vector(C,ROOT/"docs/figures"/(name+".svg"),L,H-y-224,504)
                 y+=232
-            y=paragraph(caption,y,"Times-Italic",10.5,12.5,GREY)
+            y=paragraph(caption,y,"Times-Italic",10.9,13.3,GREY)
         elif block.startswith("> "):
             y=paragraph(block[2:],y,BOLD,10.8,14,NAVY)
         elif block.startswith("$ "):
@@ -132,32 +193,44 @@ def page(num,total,part,pins):
                 y+=14
             y+=6
         elif block.startswith("["):
-            y=paragraph(block,y,BODY,10.5,13)
+            y=reference(block,y)
         else:
             y=paragraph(block,y)
-    start=739-10*len(keys)
+    start=734
     print(f"{num:2} {start-y:5.0f} pt spare   {title}")
     box(L,start,504,.7,LINE)
-    text(L,start+12,"LOCAL EVIDENCE     /     SHA-256 PREFIXES     /     FULL DIGESTS IN PAPER/SOURCES.SHA256",BOLD,7.5,GREY)
-    for i,key in enumerate(keys):
-        text(L,start+24+i*10,key,CODE,8.2,GREY)
-        text(R,start+24+i*10,pins[key][:16],CODE,8.2,TEAL,"right")
-    text(L,769,"OMEGA    /    DESIGN, VERIFICATION AND HARDWARE MEASUREMENTS",SANS,7.6,GREY)
-    text(R,769,f"{num:02}    /    {total}",BOLD,8.8,NAVY,"right")
+    text(L,start+14,"Evidence",BOLD,8.8,TEAL)
+    text(L+48,start+14,keys[0],CODE,8.5,GREY)
+    text(R,start+14,"SHA-256  "+pins[keys[0]][:16],CODE,8.6,GREY,"right")
+    text(L,767,"Full sources and checks    /    paper/AUDIT.md",SANS,8.8,GREY)
+    text(R,767,f"{num:02}    /    {total}",BOLD,9.3,NAVY,"right")
     C.showPage()
-    return y<=start+1
+    return y<=start-2
+
+
+def inventory():
+    parts=re.split(r"^# ",(HERE/"text.md").read_text(),flags=re.M)[1:]
+    sources={s for part in parts for s in part.splitlines()[1][2:].split()}
+    sources.update("docs/figures/"+s+".svg" for s in ["arp","uart","usb","can","veto"])
+    sources.update(["docs/figures/pi3.py","reports/final-layout.png","paper/text.md",
+                    "paper/build.py","paper/vector.py","verification/board_audit.py",
+                    "paper/check.py","paper/render.py","paper/Makefile","paper/audit.py",
+                    "paper/AUDIT.md","paper/README.md","docs/arty.md",
+                    "verification/bench/audit_results.py",
+                    "verification/priority3/results.py","reports/board_links/README.md",
+                    "reports/board/evidence.sha256","reports/board_60mhz/xdc/arty_link.xdc",
+                    "reports/board_60mhz/scripts/pi3_can_60.py","reports/board_60mhz/scripts/pi3_arp_60.py"])
+    sources.update(str(f.relative_to(ROOT)) for f in (ROOT/"reports/board_60mhz/timing").glob("*_timing_*.rpt"))
+    sources.update(str(f.relative_to(ROOT)) for f in (ROOT/"reports/competition").glob("containment-*.log"))
+    pins={s:sha256((ROOT/s).read_bytes()).hexdigest() for s in sorted(sources)}
+    manifest="".join(f"{v}  {s}\n" for s,v in pins.items())
+    return parts,pins,manifest
 
 
 def main():
     global C
     subprocess.run([sys.executable,"docs/figures/pi3.py","--check"],cwd=ROOT,check=True)
-    parts=re.split(r"^# ",(HERE/"text.md").read_text(),flags=re.M)[1:]
-    sources={s for part in parts for s in part.splitlines()[1][2:].split()}
-    sources.update("docs/figures/"+s+".svg" for s in ["arp","uart","usb","can","veto"])
-    sources.update(["docs/figures/pi3.py","reports/final-layout.png","paper/text.md",
-                    "paper/build.py","paper/vector.py","verification/board_audit.py"])
-    pins={s:sha256((ROOT/s).read_bytes()).hexdigest() for s in sorted(sources)}
-    manifest="".join(f"{v}  {s}\n" for s,v in pins.items())
+    parts,pins,manifest = inventory()
     if (HERE/"sources.sha256").read_text()!=manifest:
         raise ValueError("Source digest mismatch, review changed evidence")
     import io
@@ -174,4 +247,7 @@ def main():
 
 
 if __name__=="__main__":
+    import os
+    os.chdir(ROOT)
+    ROOT = Path(".")
     main()

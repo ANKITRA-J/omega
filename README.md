@@ -2,9 +2,9 @@
 
 Omega is a programmable I/O processor for peripherals whose timing is learned from the wire. Four engines exchange data and timing measurements through queues. A hardware guard can block a program's illegal pin drive while other engines continue a transfer.
 
-The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On an Arty A7-35T, the archived experiments recorded **182/182 expected outcomes at 60 MHz**, [137/137 at 36 MHz](reports/board_links/) and [1,309 valid bursts plus 27 expected rejections at 25 MHz](reports/board/). These totals include tests of deliberate faults. [Physical paths and simulated peers](#hardware-experiments) differ by experiment. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
+The [filled ASIC layout](reports/final-checks.json) met **60 MHz** at three extracted corners with ±5% timing derating. On an Arty A7-35T, the archived experiments recorded **182/182 records meeting the test scripts’ criteria at 60 MHz**, [137/137 at 36 MHz](reports/board_links/) and [1,309 valid bursts plus 27 expected rejections at 25 MHz](reports/board/). These totals include tests of deliberate faults. [Physical paths and FPGA peers](#hardware-experiments) differ by experiment. **Strict device LVS and the VPWR grid check failed. IR drop remains unverified.**
 
-[Technical paper (19 pages)](paper/Omega.pdf) · [Rebuild](paper/) · [Four-minute demo script](docs/video_script.md) · [Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
+[Technical paper (20 pages)](paper/Omega.pdf) · [Claim index](paper/AUDIT.md) · [Rebuild](paper/) · [Four-minute demo script](docs/video_script.md) · [Design](#design) · [Hardware experiments](#hardware-experiments) · [ASIC timing](#asic-timing-and-layout) · [Verification](#verification) · [Limitations](#limitations-and-open-issues) · [Reproduction](#reproduction)
 
 ![Simulated UART, I²C, SPI and P7 output enable around the guard interrupt](reports/competition/concurrent.svg)
 
@@ -32,7 +32,7 @@ The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapp
 
 ### Additional firmware experiments
 
-[Three single-engine programs](reports/extensions/) check HDLC frames, answer two MIL-STD-1553B transmit commands and read a synthetic SWD target with parity and bounded retry. In [eight matched simulations](reports/extensions/concurrent.txt), all three ran together while E3 attempted to override a driven output. Each of the eight pad values and enables matched its control for all 8,680 samples per pair. These Verilator experiments followed the paper and are excluded from board totals.
+[Three single-engine programs](reports/extensions/) check HDLC frames, answer two MIL-STD-1553B transmit commands and read a synthetic SWD target with parity and bounded retry. In [eight matched simulations](reports/extensions/concurrent.txt), all three ran together while E3 attempted to override a driven output. Each of the eight pad values and enables matched its control for all 8,680 samples per pair. The revised paper covers these Verilator experiments separately from the board totals.
 
 ## Hardware experiments
 
@@ -42,13 +42,15 @@ The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapp
 
 The [60 MHz archive](reports/board_60mhz/) records five experiments using the same frozen core with different test wrappers. Each row counts test cases. The sixth build, `arty_bus`, has timing evidence only because JD was unconnected.
 
-| Workload | Expected outcomes | What crossed the board boundary |
+| Workload | Cases meeting criteria | What crossed the board boundary |
 |---|---:|---|
 | [UART to SPI](reports/board_60mhz/pi3-link-60mhz.jsonl) | 30/30 | Physical UART and JA host SPI. 26 accepted including 12 pattern and fault trials at 1 Mbaud and recovery at 115,200. Four requests from 1.275 to 2 Mbaud rejected with `0x9bbd0050`. |
 | [CAN Mode 1](reports/board_60mhz/pi3-can-60mhz.jsonl) | 39/39 | At 500 kbit/s the resolved logic level left JA3 and returned via BCM9 and JB3. Sixteen 120-clock ACKs and 23 silent cases including all 15 single CRC bit flips. |
-| [Concurrent veto](reports/board_60mhz/pi3-veto-60mhz.jsonl) | 18/18 | UART and JA host SPI were physical. Six clean, veto and recovery triples from 57,600 to 1 Mbaud. Every veto raised IRQ at counter 82 during both on-chip transfers, status `0x20000054`, cause 2, engine 3, maximum SCL gap 303 and no forbidden drive. |
+| [Concurrent veto](reports/board_60mhz/pi3-veto-60mhz.jsonl) | 18/18 | UART and JA host SPI were physical. Six clean, veto and re-armed transfer triples from 57,600 to 1 Mbaud. Every veto raised IRQ at counter 82 during both on-chip transfers, status `0x20000054`, cause 2, engine 3, maximum SCL gap 303 and no forbidden drive. |
 | [USB low-speed IN](reports/board_60mhz/pi3-usb-60mhz.jsonl) | 72/72 | FPGA host peer at 1.5 Mb/s. 44 silent cases and 28 replies with retry, DATA0, DATA1 and NAK. Turnaround 141–143 clocks and zero recorded glitches. |
 | [Ethernet ARP](reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl) | 23/23 | FPGA wire peer at 10 Mb/s. Six 72-byte replies with checked FCS and 17 drops. Each reply began after 641 clocks and lasted 3,456 clocks. |
+
+The [UART script](reports/board_60mhz/scripts/pi3_link_60.py) allowed either a valid transfer or a specific rejection for five requests above 1.25 Mbaud. The CAN ACK began four clocks into the nominal slot and extended four clocks into the delimiter. The veto counter starts with I²C activity. See the [claim index](paper/AUDIT.md) for the timing conventions.
 
 The [36 MHz runs](reports/board_links/) covered 42 CAN, 72 USB and 23 ARP cases. The ARP logs are byte-identical across clocks. The wrappers and timing reports establish the intended rates. The packet data alone cannot distinguish the runs. No differential CAN transceivers, USB PHY or PC enumeration, Ethernet PHY or RJ45 link were tested.
 
@@ -65,7 +67,7 @@ The [36 MHz runs](reports/board_links/) covered 42 CAN, 72 USB and 23 ARP cases.
 | ARP | 41.99 | 61.81 | +0.487 | +0.021 |
 | USB | 41.77 | 62.21 | +0.591 | +0.024 |
 
-All six met internal setup and hold constraints. External input and output delays are missing from the reports, so this does not establish connector timing. The [60 MHz filename list](reports/board_60mhz/bitstreams.sha256) contains no digest values. The archive covers the logs and reports. It omits the bitstreams.
+All six met internal setup and hold constraints. External input and output delays are missing from the reports, so this does not establish connector timing. The [60 MHz filename list](reports/board_60mhz/bitstreams.sha256) contains no digest values. The archive covers the logs and reports. It omits the bitstreams and [five inputs required by the board scripts](docs/arty.md#hardware-replay-limits).
 
 ### Pi to Arty burst transfer at 25 MHz
 
@@ -166,4 +168,4 @@ python3 verification/blind30/spec_audit.py
 python3 verification/meta_check.py
 ```
 
-The [clean checkout results](reports/release-check.md) separate the original measurement logs from the simulations run here. The [reproduction guide](docs/competition.md) covers the demonstration, negative controls and extended verification commands. See the [board guide](docs/arty.md), [physical build](docs/build.md), [firmware interface](docs/info.md) and [development disclosure](AI_USE.md). Large physical databases and FPGA bitstreams remain local.
+The [earlier clean checkout results](reports/release-check.md) separate the original measurement logs from the simulations run here. The [reproduction guide](docs/competition.md) covers the demonstration, negative controls and extended verification commands. See the [board guide](docs/arty.md), [physical build](docs/build.md), [firmware interface](docs/info.md) and [development disclosure](AI_USE.md). Large physical databases and FPGA bitstreams remain local.
