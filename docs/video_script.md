@@ -83,6 +83,6 @@ tail -n 1 reports/meta-check.txt
 
 Switch to **extracted ASIC analysis**. Show page 11 and the [timing table](../README.md#asic-timing-and-layout). Show the references on page 20, then end on page 19 and the [reproduction commands](../README.md#reproduction).
 
-> Extracted timing passed at 60 MHz across three corners with five percent derating and 250 picoseconds of clock uncertainty. The smallest hold margin was about seventeen picoseconds. Routing and antenna checks were clean. Strict device LVS failed at the SRAM comparison, VPWR still failed its grid check, and IR drop is unverified. The archive preserves the measurements and scripts. The 60 MHz bitstream list lacks full digests, so it cannot authenticate the programmed binaries. You can rerun these digital tests and rebuild the figures and paper locally.
+> Extracted timing passed at 60 MHz across three corners with five percent derating and 250 picoseconds of clock uncertainty. The smallest hold margin was about seventeen picoseconds. Routing and antenna checks were clean. Strict device LVS failed at the SRAM comparison, VPWR still failed its grid check, and IR drop is unverified. The archive includes the measurements, scripts, five runner inputs and six full bitstream hashes. The FPGA binaries stay outside Git. You can rerun these digital tests and rebuild the figures and paper locally.
 
 Leave the final frame visible for three seconds. Identify the local revision in the description and label archived board captures separately from simulations and proofs.

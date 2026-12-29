@@ -8,7 +8,9 @@ The older 25 MHz probe in build/arty_a7 applied a 40 ns constraint directly to E
 
 ## Additional board builds
 
-See the [timing and results tables](../README.md#hardware-experiments). The [36 MHz archive](../reports/board_links/) includes build summaries, scripts, wrappers and captures. Use `python3 tools/arty_build.py arty_can` for the 36 MHz [CAN fixture](../fpga/arty_can.v). With JA8 low before arming, the sender and ACK merge on JA3 and return on JB3 through BCM9. Keep BCM9 configured as an input. The [60 MHz wrappers](../reports/board_60mhz/wrappers/) instead use the 100 MHz source multiplied by nine and divided by 15. Vivado 2026.1 Enterprise ran under a 60-day evaluation license. The [timing summaries](../reports/board_60mhz/timing/) omit external port delays. The generic bus variant was timing-only at 60 MHz.
+See the [timing and results tables](../README.md#hardware-experiments). The [36 MHz archive](../reports/board_links/) includes build summaries, scripts, wrappers and captures. Use `python3 tools/arty_build.py arty_can` for the 36 MHz [CAN fixture](../fpga/arty_can.v). With JA8 low before arming, the sender and ACK merge on JA3 and return on JB3 through BCM9. Keep BCM9 configured as an input. The [60 MHz wrappers](../reports/board_60mhz/wrappers/) instead use the 100 MHz source multiplied by nine and divided by 15. Vivado 2026.1 Enterprise ran under a 60-day evaluation license. All five workloads in this campaign ran with the PLL set to 60.0 MHz. The USB estimate of 62.21 MHz follows from setup slack. JD was unconnected on pi3, so the generic bus build has timing evidence only.
+
+All six [timing summaries](../reports/board_60mhz/timing/) meet setup and hold. Each reports zero missing or constant clocks, pulse-width clock findings, unconstrained internal endpoints, combinational loops and latch loops. The [per-build counts](../reports/board_60mhz/#timing) show 5–10 inputs and 5–9 outputs without external delay constraints. These are Pmod, A9 UART and LED ports where fitted. The [core](../src/project.v) samples host and data inputs through two flip-flops. Some [wrapper enables](../reports/board_60mhz/wrappers/arty_link_60.v) also use raw arm and chip-select signals. External connector timing remains unverified.
 
 For link and veto, the Pi used physical JA1–4 SPI and `/dev/ttyUSB1`. The veto I²C target, SPI controller and P7 monitor resided on the FPGA. At 60 MHz the configured lower bound gives 60 MHz / 48 = 1.25 Mbaud. The highest accepted request was 1.26 Mbaud and the lowest rejected request was 1.275 Mbaud. The [high-speed FT2232H divisor model](figures/) does not explain the crossing by itself. The actual UART baud was not independently scoped.
 
@@ -16,9 +18,9 @@ The [link script](../reports/board_60mhz/scripts/pi3_link_60.py) allowed either 
 
 ## Hardware replay limits
 
-The archives contain no bitstream binaries. The 36 MHz build summaries include full file hashes. Despite its name, the 60 MHz [bitstream inventory](../reports/board_60mhz/bitstreams.sha256) contains filenames only. The prefixes in its README cannot authenticate a binary.
+The 36 MHz build summaries include file hashes. The [60 MHz inventory](../reports/board_60mhz/bitstreams.sha256) contains all six full SHA-256 digests. The approximately 2.1 MB images remain outside Git. Use the [archive verification commands](../reports/board_60mhz/#archive-and-replay) to match local copies before hardware use.
 
-The [60 MHz runners](../reports/board_60mhz/scripts/) reference five inputs absent from the checkout. These are `arp_cases.json`, `can_cases_60.json`, `link60_frames.json`, `usb_cases_60.json` and `veto60_frames.json`. The [paper audit](../paper/AUDIT.md) checks the recorded outcomes offline. Exact replay needs the corresponding inputs and the original images with verified hashes.
+The [five input files](../reports/board_60mhz/inputs/) are `arp_cases.json`, `can_cases_60.json`, `link60_frames.json`, `usb_cases_60.json` and `veto60_frames.json`. The [runners](../reports/board_60mhz/scripts/) read and write relative to the working directory. Copy the JSON files to a new run directory on the configured Pi so new captures stay separate from archived logs. The [offline audit](../paper/AUDIT.md) checks the inputs and recorded results without board access.
 
 ## Recorded hardware runs at 25 MHz
 

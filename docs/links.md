@@ -10,7 +10,7 @@ These three firmware images run separately on the [frozen four-engine core](arch
 | USB low-speed interrupt IN | 91 polls across 13 images. 39 DATA0, 26 DATA1, 26 NAK | 143 invalid or unmatched tokens drew no reply | Up to 209, 203, 122, 80 in these images |
 | Ethernet ARP | 24 requests, each with a requester-specific 72-byte reply including preamble and FCS | 72 cases with no TX enable | 194, 148, 158, 211 |
 
-[Verilator results and packet hex](../reports/competition/links.log) use behavioral IHP memories. CAN and USB counts are **per clock configuration**. The same cases passed at 60 MHz for the ASIC and 36 MHz for the FPGA adapter. Ethernet uses only 60 MHz. Each engine has 256 words. No propagation delays or external analog effects are modeled. The [Icarus board test](../reports/competition/bus.log) separately exercises the Arty wrapper with FPGA memory models.
+[Verilator results and packet hex](../reports/competition/links.log) use behavioral IHP memories. CAN and USB counts are **per clock configuration**. The simulation ran the same cases at the 60 MHz ASIC target and the 36 MHz FPGA adapter target. Ethernet uses only 60 MHz. Each engine has 256 words. No propagation delays or external analog effects are modeled. The [Icarus board test](../reports/competition/bus.log) separately exercises the Arty wrapper with FPGA memory models.
 
 ## Live experiments on pi3
 
@@ -22,9 +22,13 @@ These three firmware images run separately on the [frozen four-engine core](arch
 
 The [CAN fixture](../fpga/arty_can.v) uses engine 2 as sender. The FPGA combines the recessive and dominant levels before driving JA3. The return passes over the HAT through BCM9, held as input, to JB3. Both monitor fields sample that same wire. Neither is a second independent bus probe. Both match the sender AND the inverse ACK mask. Mode 1 has no SN65HVD230 transceiver or differential CAN_H/CAN_L pair.
 
-The recorded CAN ACK starts two clocks after the nominal slot boundary at 36 MHz and four clocks after it at 60 MHz. Its one-bit width therefore overlaps the nominal delimiter, which samples recessive. Both endpoints share a clock. See the [evidence review](../paper/AUDIT.md) for the counter convention.
+The recorded CAN ACK starts two clocks after the nominal slot boundary at 36 MHz and four clocks after it at 60 MHz. Four 60 MHz clocks equal 66.7 ns, or 3.3% of the 2 µs bit. That scale is consistent with input synchronization and registered output latency. The one-bit ACK overlaps the nominal delimiter, which sampled recessive. Both endpoints share a clock. See the [evidence review](../paper/AUDIT.md) for the counter convention.
 
-The Pi supplies USB host cells and ARP frames by SPI. FPGA peers serialize those inputs and capture replies. Each USB run has 44 silent negatives and 28 replies, including retries and NAK. The DATA residue is `0x800d`. Each ARP run has six replies and 17 drops. The peer counted a 641-clock gap, while the RTL bench counted 640 clocks with its own sampling convention. The two ARP logs share the same digest. Do not infer a physical line rate from those logs. There was no PC enumeration, cable PHY or RJ45 transaction.
+The Pi supplies USB host cells and ARP frames by SPI. FPGA peers serialize those inputs and capture replies. Each USB run has 44 silent negatives and 28 replies, including retries and NAK. The DATA residue is `0x800d`. Each ARP run has six replies and 17 drops. The peer counted a 641-clock gap, while the RTL bench counted 640 clocks with its own sampling convention. The USB host and ARP wire peer were on the FPGA. JD was unconnected on pi3. USB enumeration, external PHYs and RJ45 operation remain untested.
+
+The [openXC7 ARP report](../reports/board_links/builds/arty_arp_peer_result.json) gives 36 MHz and the [Vivado ARP report](../reports/board_60mhz/timing/arty_arp_timing_setup.rpt) gives 60 MHz. At six clocks per bit these yield 6 and 10 Mb/s respectively. Byte-identical ARP logs confirm invariant replies, drops and cycle counts in the tested cases. The build reports supply the rates.
+
+The [60 MHz archive](../reports/board_60mhz/) includes all [five JSON inputs](../reports/board_60mhz/inputs/) and [six bitstream SHA-256 digests](../reports/board_60mhz/bitstreams.sha256). The `.bit` files stay outside Git. See the [hardware guide](arty.md#hardware-replay-limits) for replay requirements.
 
 ## Reproduce and export
 

@@ -29,6 +29,7 @@ def check_manifest(path, count, base=ROOT):
         assert name not in names and sha256((base/name).read_bytes()).hexdigest() == digest, name
         names.add(name)
     assert len(names) == count, path
+    return names
 
 
 def rows(path):
@@ -44,9 +45,69 @@ def require_row(*items):
     assert row in TEXT.splitlines(), row
 
 
+def board_inputs(names):
+    """Validate released metadata, loader streams and the peer cases against the logs."""
+    sys.path.insert(0, str(ROOT/"tools"))
+    try:
+        from omega import crc32
+    finally:
+        sys.path.pop(0)
+
+    assert "bitstreams.sha256" in names
+    lines = (BOARD/"bitstreams.sha256").read_text().splitlines()
+    targets = {"arty_" + name + "_60mhz.bit" for name in ("bus", "can", "usb", "arp", "link", "veto")}
+    assert len(lines) == 6 and all(re.fullmatch(r"[0-9a-f]{64}  arty_[a-z]+_60mhz\.bit", x)
+                                   for x in lines), "invalid bitstream digest row"
+    assert {x[66:] for x in lines} == targets and len({x[:64] for x in lines}) == 6
+
+    files = {"arp": "arp_cases.json", "can": "can_cases_60.json", "usb": "usb_cases_60.json",
+             "link": "link60_frames.json", "veto": "veto60_frames.json"}
+    assert {n for n in names if n.startswith("inputs/")} == {"inputs/" + f for f in files.values()}
+    data = {}
+    for key, filename in files.items():
+        runner = (BOARD/"scripts"/f"pi3_{key}_60.py").read_text()
+        assert f'Path("{filename}")' in runner, key
+        data[key] = json.loads((BOARD/"inputs"/filename).read_text())
+
+    assert set(data["veto"]) == {"clean", "fault"}
+    streams = [data["link"], *data["veto"].values()]
+    assert [len(batch) for batch in streams] == [142, 108, 108]
+    for key, count in (("arp", 23), ("can", 39), ("usb", 4)):
+        assert len(data[key]) == count, key
+        streams.extend(c["frames"] for c in data[key])
+    for stream in streams:
+        assert all(re.fullmatch(r"[0-9a-f]{12}", h) for h in stream)
+        assert stream[0] == "500000000000" and stream[-1] in ("400000000007", "40000000000f")
+        assert all(h[0] in "12" for h in stream[1:-2])
+        assert stream[-2] == "3000%08x" % crc32(int(h, 16) for h in stream[1:-2])
+
+    arp = rows(BOARD/"pi3-arp-60mhz-10mbps.jsonl")
+    assert len(arp) == len(data["arp"])
+    for case, record in zip(data["arp"], arp):
+        assert all(case[k] == record[k] for k in ("name", "local_mac", "local_ip", "stretch", "req_hex"))
+        assert case["expect_reply_hex"] == record["reply_hex"], case["name"]
+    can = rows(BOARD/"pi3-can-60mhz.jsonl")
+    assert len(can) == len(data["can"])
+    for case, record in zip(data["can"], can):
+        assert all(case[k] == record[k] for k in ("name", "dlc", "expected_ack"))
+        assert case["id"] == int(record["id"], 16)
+        assert int(case["seq"], 2) == int(record["record"]["sent"], 16), case["name"]
+    usb = rows(BOARD/"pi3-usb-60mhz.jsonl")
+    polls = [(img, tx) for img in data["usb"] for tx in img["txns"]]
+    assert len(usb) == len(polls) == 72
+    for (img, tx), record in zip(polls, usb):
+        assert (img["name"], img["addr"], img["ep"]) == (record["image"], record["addr"], record["ep"])
+        assert tx["name"] == record["txn"]
+        pid = tx["expect_pid"]
+        expected = None if pid is None else {"pid": f"0x{pid:02x}", "data_hex": tx["expect_data_hex"]}
+        assert expected == record["decoded"], record["txn"]
+    print(f"PASS six digest entries, five input files, {len(streams)} loader CRCs and peer case comparisons")
+
+
 def archive():
-    for folder, count in (("board", 21), ("board_links", 22), ("board_60mhz", 47)):
+    for folder, count in (("board", 21), ("board_links", 22)):
         check_manifest(R/folder/"evidence.sha256", count, R/folder)
+    board_inputs(check_manifest(BOARD/"evidence.sha256", 52, BOARD))
     for folder, count in (("competition", 65), ("blind30", 160), ("extensions", 11)):
         check_manifest(R/folder/"evidence.sha256", count)
     check_manifest(R/"design.sha256", 185)
@@ -105,7 +166,8 @@ def physical():
     labels = ("Slow, 1.08 V, 125 °C", "Typical, 1.20 V, 25 °C", "Fast, 1.32 V, -40 °C")
     derate=(R/"board/sta_derate_check/README.md").read_text()
     last=table(R/"extracted.csv")[-3:]
-    for label, record, original in zip(labels,final["extracted"],last,strict=True):
+    assert len(labels) == len(final["extracted"]) == len(last) == 3
+    for label, record, original in zip(labels, final["extracted"], last):
         _,period,corner,setup,hold,*violations=record
         assert period==16.666 and not any(violations)
         assert original["corner"]==corner and float(original["setup_ns"])==setup
@@ -123,7 +185,20 @@ def fpga():
     records={"Bus":C/"arty-bus.json", "Link":R/"arty-link.json",
              "CAN":OLD/"builds/arty_can_result.json", "ARP":OLD/"builds/arty_arp_peer_result.json",
              "USB":OLD/"builds/arty_usb_peer_result.json", "Veto":None}
+    io_counts = {"Bus": (7, 9), "Link": (10, 9), "CAN": (8, 7),
+                 "Veto": (6, 5), "ARP": (5, 5), "USB": (5, 5)}
+    zero_checks = ("no_clock", "constant_clock", "pulse_width_clock",
+                   "unconstrained_internal_endpoints", "multiple_clock", "generated_clocks",
+                   "loops", "partial_input_delay", "partial_output_delay", "latch_loops")
     for name, path in records.items():
+        inputs, outputs = io_counts[name]
+        expected = dict.fromkeys(zero_checks, 0)
+        expected.update(no_input_delay=inputs, no_output_delay=outputs)
+        suffix = "_peer" if name in ("ARP", "USB") else ""
+        wrapper = (BOARD/"wrappers"/f"arty_{name.lower()}{suffix}_60.v").read_text()
+        assert ".MULT(9),.DIVIDE(15)" in re.sub(r"\s+", "", wrapper)
+        if name == "ARP":
+            assert json.loads(path.read_text())["target_MHz"] == 36
         if path:
             freq=json.loads(path.read_text())["fmax_MHz"]["clk"]["achieved"]
         else:
@@ -135,14 +210,17 @@ def fpga():
             file=BOARD/"timing"/f"arty_{name.lower()}_timing_{check.lower()}.rpt"
             report=file.read_text()
             assert "Vivado v.2026.1" in report and "16.667" in report and "60.000" in report
-            for io in ("input","output"):
-                assert re.search(r"checking no_"+io+r"_delay \([1-9]\d*\)",report)
+            assert re.search(r"^ +raw +\{[^}]+\} +16\.667 +60\.000 *$", report, re.M), file
+            # Both the contents and the detailed check_timing section report each count.
+            checks = Counter((k, int(n)) for k, n in re.findall(r"checking (\w+) \((\d+)\)", report))
+            assert checks == Counter({item: 2 for item in expected.items()}), file
             match=re.search(r"^"+check+r" +: +0 +Failing Endpoints, +Worst Slack +([0-9.]+)ns",report,re.M)
             assert match,file
             slacks.append(float(match[1]))
         estimate=1000/(1000/60-slacks[0])
-        require_row(name,f"{freq:.2f}",f"{estimate:.2f}",*(f"{x:+.3f}" for x in slacks))
-    print("PASS all 12 post-route slack reports, projections and missing I/O delay flags")
+        require_row(name, f"{freq:.2f}", f"{estimate:.2f}", *(f"{x:+.3f}" for x in slacks),
+                    f"{inputs} / {outputs}")
+    print("PASS all 12 post-route reports, clock targets, slacks, projections and check_timing counts")
 
 
 def transactions():
@@ -165,6 +243,8 @@ def transactions():
             if row["expected_ack"]:
                 assert c["first"]==(c["cells"]-10)*clock+offset
                 assert c["last"]-c["first"]+1==clock
+                assert int(c["ack"], 16) == 1 << 9
+                assert int(c["returned_a"], 16) & (1 << 8), "ACK delimiter sampled dominant"
         usb=rows(next(folder.glob("pi3-usb-*.jsonl")))
         assert len({r["image"] for r in usb})==4
         assert Counter((r["decoded"] or {}).get("pid") for r in usb)=={None:44,"0xc3":12,"0x4b":8,"0x5a":8}

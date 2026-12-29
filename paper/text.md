@@ -1,15 +1,13 @@
 # Timing and fault containment in programmable I/O
-@ reports/final-checks.json reports/board/README.md reports/board_links/evidence.sha256 reports/board_60mhz/evidence.sha256 reports/competition/concurrency.log formal/bounds/results.txt
+@ reports/final-checks.json reports/board/README.md reports/board_links/evidence.sha256 reports/board_60mhz/evidence.sha256 reports/competition/concurrency.log formal/bounds/results.txt reports/competition/priority3/summary.log reports/extensions/concurrent.txt reports/board_60mhz/pi3-veto-60mhz.jsonl
 
 ## Abstract
 
-Can a programmable I/O engine reject a faulty instruction without disturbing a transfer on another pin? Omega checks ownership, drive mode and timing before each output update. Four engines share this guard and exchange bytes and measured intervals through queues. We show when a veto takes effect, then test whether useful work continues.
+Omega is a four-engine programmable I/O processor. Its filled ASIC layout met 60.0 MHz at three extracted corners with ±5% timing derating. On an Arty A7-35T at 60.0 MHz, all 182 records across five workloads met the test criteria. In six fault trials the guard blocked an illegal drive while two other transfers delivered their expected payloads.
 
-In eight paired RTL simulations, a prohibited drive on one pin left the other seven pins unchanged cycle by cycle. On an Arty A7-35T at 60 MHz, all six injected faults in a concurrent workload raised an interrupt during both transfers. The FPGA recorded the expected payloads and no forbidden high drive. The transfers used a physical UART input and digital peers inside the FPGA.
+Formal proofs establish release on the deciding edge and queue isolation under equal traffic to the protected destination. Of 2,873 selected mutations, tests detected 2,725 and proofs classified 148 as equivalent under stated assumptions, leaving zero unexplained survivors. In eight paired RTL simulations, HDLC, MIL-STD-1553B and SWD ran together while a fourth engine violated pin ownership. All eight pins matched the control on every cycle.
 
-The board archive covers 137 cases at 36 MHz and 182 at 60 MHz. CAN used a single-ended copper return. USB interrupt IN and Ethernet address resolution used FPGA peers. The UART sweep records requested rates, with no independent measurement of bit width.
-
-The filled ASIC layout met a 16.666 ns period at three extracted corners. Minimum hold slack was 16.895 ps. Strict device comparison and the positive supply grid check failed. IR drop remains unverified.
+The board tests used physical UART and host SPI, a single-ended CAN return and FPGA peers for USB, Ethernet and the concurrent I2C and SPI transfers. Strict device LVS and the VPWR check failed, and IR drop remains unverified.
 
 ## 1   Introduction
 
@@ -21,7 +19,7 @@ Consider a sensor that sends a byte at an initially unknown rate. A controller m
 |Does useful work continue?|Compare every unaffected pin with a control and decode the returned bytes.|
 |What leaves the FPGA?|Identify the physical wire, the stimulus source and the observer for each workload.|
 
-The experiments use one frozen core. The same instruction memories hold a two-engine CAN receiver in one experiment and a four-engine USB responder in another. Programs change through the host port. Board wrappers supply clocks, memory adapters and different peers. We report their timing separately from the ASIC and distinguish the outputs we measured from properties proved for every input satisfying a stated condition.
+The host loads a two-engine CAN receiver or a four-engine USB responder into the same instruction memories. The core stays fixed. FPGA wrappers provide the clock, adapt the memories and connect each test peer. We report FPGA timing separately from ASIC timing.
 
 # 2   Related work and fault model
 @ docs/architecture.md src/guard.v src/fabric.v verification/bench/containment.py formal/bounds/README.md reports/competition/links.log
@@ -214,7 +212,7 @@ An examiner agent wrote 30 synthetic interface briefs and withheld the reference
 
 ## 9.2   Reconstructing three discrepancies
 
-In b08 the reference inspected a Manchester preamble at 43-clock intervals. A 40-clock delay and a taken branch accumulated 27 extra clocks over nine intervals. The submitted program used a 39-clock delay and a one-clock comparison on the matching path. The reference rejected the intended command and accepted a different one. The submitted program used 39 clocks of delay and a one-clock fall-through comparison on the matching path.
+In b08 the reference sampled each Manchester half-bit after a 40-clock delay and a three-clock taken branch. Sampling every 43 clocks added 27 clocks over nine intervals. The reference rejected the intended command and accepted a different one. The submitted program used a 39-clock delay and a one-clock fall-through comparison to sample every 40 clocks on the matching path.
 
 In b13 both programs returned the nibbles A, 3, F and 0. An initial manual interpretation reversed the bit order incorrectly. The sealed failure had a different cause. One edge appeared at clock 272. The scoring window began at 275, even though the public brief allowed a wider tolerance.
 
@@ -273,30 +271,32 @@ The ground grid passed and the positive supply grid failed. None of the 49 repor
 Strict layout versus schematic comparison failed. Isolated SRAM tests reproduced a resistor-class mismatch in RSC_IHPSG13_CDLYX1_DUMMY. The run skipped higher-level comparisons. IHP issue 239 describes a related problem in SG13G2 [5]. The process variant differs, so the issue cannot establish equivalence for this layout.
 
 # 12   FPGA timing and evidence provenance
-@ reports/board_60mhz/README.md reports/board_60mhz/evidence.sha256 reports/board_60mhz/bitstreams.sha256 reports/board_links/evidence.sha256 reports/board/README.md reports/competition/arty-bus.json reports/arty-link.json fpga/arty_clock.v
+@ reports/board_60mhz/README.md reports/board_60mhz/evidence.sha256 reports/board_60mhz/bitstreams.sha256 reports/board_links/evidence.sha256 reports/board/README.md reports/competition/arty-bus.json reports/arty-link.json fpga/arty_clock.v src/project.v reports/board_60mhz/xdc/arty_bus.xdc reports/board_60mhz/xdc/arty_peer.xdc reports/board_60mhz/wrappers/arty_bus_60.v reports/board_60mhz/wrappers/build_60.tcl reports/board_60mhz/wrappers/build_60b.tcl
 
 ## 12.1   Six implementations on one FPGA type
 
-The pi3 records identify an Arty A7-35T with an XC7A35T-CSG324-1. The test wrappers use FPGA memories in place of ASIC macros. With a 100 MHz input the PLL produces 25 MHz by dividing 1 GHz by 40. Dividing 900 MHz by 25 or 15 gives 36 or 60 MHz.
+The Arty A7-35T on pi3 uses an XC7A35T-CSG324-1. The wrappers map ASIC memories to FPGA storage. The openXC7 experiments used 25 MHz for link and veto and 36 MHz for CAN, ARP and USB. The earlier router warned of incomplete clock-delay modeling.
 
-The openXC7 targets were 25 MHz for link and veto and 36 MHz for the other wrappers. The Vivado 2026.1 reports target 60 MHz throughout. The experiment record identifies an Enterprise 60-day evaluation license. The final columns give worst reported internal slacks after routing.
+All five live workloads in the Vivado campaign ran at the same 60.0 MHz setting. The PLL multiplies the 100 MHz input by nine and divides by 15. Vivado 2026.1 Enterprise ran under a 60-day evaluation license. The table gives frequency estimates, post-route setup and hold margins, and counts of ports without external delays (inputs / outputs).
 
-|87 119 114 90 94
-|Wrapper|openXC7 est. (MHz)|Vivado est. (MHz)|Setup (ns)|Hold (ns)|
-|Bus|47.83|60.08|+0.021|+0.036|
-|Link|50.05|60.50|+0.138|+0.015|
-|CAN|48.89|60.63|+0.174|+0.061|
-|Veto|44.42|61.37|+0.372|+0.024|
-|ARP|41.99|61.81|+0.487|+0.021|
-|USB|41.77|62.21|+0.591|+0.024|
+|65 110 104 76 70 79
+|Wrapper|openXC7 est. (MHz)|Vivado est. (MHz)|Setup (ns)|Hold (ns)|I/O counts|
+|Bus|47.83|60.08|+0.021|+0.036|7 / 9|
+|Link|50.05|60.50|+0.138|+0.015|10 / 9|
+|CAN|48.89|60.63|+0.174|+0.061|8 / 7|
+|Veto|44.42|61.37|+0.372|+0.024|6 / 5|
+|ARP|41.99|61.81|+0.487|+0.021|5 / 5|
+|USB|41.77|62.21|+0.591|+0.024|5 / 5|
 
-The estimate columns reproduce the respective build summaries. A slack-based estimate uses the reciprocal of the target period less setup slack. It is a projection. No experiment ran at 62.21 MHz. Differences in constraints and fixtures prevent attributing the entire change to the implementation tool.
+The Vivado estimates use the reciprocal of the clock period less setup slack. For USB, +0.591 ns implies a 62.21 MHz ceiling for this implementation. The bus wrapper has timing results only because JD was unconnected on pi3.
 
-## 12.2   What the reports establish
+## 12.2   Internal timing and the board boundary
 
-The earlier router warned of incomplete clock-delay modeling. All six Vivado builds met internal timing, but every report flags missing input and output delays. Connector setup and hold times remain unverified. Five wrappers have transaction logs. The bus build has timing evidence only because JD had no attached peer.
+All six builds met setup and hold constraints. Each check_timing report returned zero for no_clock, constant_clock, pulse_width_clock, unconstrained_internal_endpoints, loops and latch_loops. The reports also show zero multiple-clock, generated-clock and partial-delay findings.
 
-The 36 MHz summaries include image digests. The 60 MHz file named bitstreams.sha256 contains six filenames without hashes. Short prefixes in the archive notes cannot authenticate a binary. The retained reports, scripts and captures can be checked for consistency, but a reviewer cannot bind each capture to its exact programmed image from those files alone.
+The XDC files constrain the source clock. They omit board delays for Pmod signals, the A9 UART input and LEDs where present. Omega samples external data and host inputs through two flip-flops. Some wrapper enables also use raw arm or chip-select signals. Connector setup and hold remain outside the timing model.
+
+The archive records all six full SHA-256 digests in reports/board_60mhz/bitstreams.sha256. Each digest identifies an external bitstream of about 2.1 MB. The binaries stay outside Git.
 
 # 13   UART rate boundary
 @ reports/board_60mhz/pi3-link-60mhz.jsonl reports/board/evidence.sha256 reports/board_60mhz/scripts/pi3_link_60.py reports/board_60mhz/wrappers/arty_link_60.v verification/board_audit.py tools/stream.py tools/demo.py
@@ -313,7 +313,7 @@ At 60 MHz all 12 sweep requests through 1.25 Mbaud passed. For five higher reque
 
 ## 13.2   Requested baud and wire timing
 
-Two half-periods of at least 24 clocks imply a nominal limit of 60 MHz / 48 = 1.25 Mbaud. The archive suggests divisor rounding. The high-speed Linux driver path [7] rounds 96 MHz divided by requested baud to an integer. For the two boundary requests, divisors 76 and 75 imply about 1.263 and 1.280 Mbaud. Both exceed the limit. The actual driver settings and pulse widths are unknown. A scope trace of training and data would test this explanation.
+Two half-periods of at least 24 clocks imply a nominal limit of 60 MHz / 48 = 1.25 Mbaud. Divisor rounding alone does not explain the transition. The high-speed Linux driver path [7] rounds 96 MHz divided by requested baud to an integer. For the two boundary requests, divisors 76 and 75 imply about 1.263 and 1.280 Mbaud. Both exceed the limit. The actual driver settings and pulse widths are unknown. A scope trace of training and data would test this explanation.
 
 # 14   A veto during two transfers
 @ reports/board_60mhz/pi3-veto-60mhz.jsonl reports/board/pi3-concurrent-veto.jsonl reports/board_60mhz/wrappers/arty_veto_60.v reports/board_60mhz/scripts/pi3_veto_60.py verification/bench/containment.py reports/competition/evidence.sha256
@@ -345,11 +345,11 @@ The fixture combines the two logic levels before driving JA3. A conductor shared
 
 ## 15.2   Timing and negative controls
 
-At 500 kbit/s one bit spans 120 clocks at 60 MHz. Each of the 16 positive cases asserted ACK four clocks into the nominal slot and held it for 120 clocks. Relative to the sender counter, the pulse extended four clocks into the delimiter. The sampled delimiter was recessive. The other 23 cases stayed silent, including all 15 individual CRC-bit inversions.
+At 500 kbit/s each bit lasts 2 µs. At 60 MHz all 16 ACKs began four clocks into the slot and lasted 120 clocks. The offset is 66.7 ns, or 3.3% of a bit, consistent with input synchronization and registered output latency. The pulse extended four clocks into the nominal delimiter, which sampled recessive. All 23 negative cases were silent, including 15 individual CRC-bit flips.
 
-At 36 MHz there were 16 pulses of 72 clocks and 26 silent cases. For the illustrated frame's 36 MHz counterpart, the wrapper simulation started ACK at count 5,617 and the board at 5,618. The one-clock offset remains unexplained.
+At 36 MHz all 16 ACKs began two clocks into the slot and lasted 72 clocks. All 26 negative cases were silent. For the illustrated frame at 36 MHz, simulation reported the first ACK at count 5,617 and the board at 5,618. The one-clock difference remains unexplained.
 
-The shared clock and single-ended return leave differential transceivers, independent clocks, resynchronization, arbitration and error confinement untested. Pulse width alone cannot establish full CAN conformance.
+The shared clock and single-ended return leave differential transceivers, independent clocks, resynchronization, arbitration and error confinement untested.
 
 # 16   Low-speed USB interrupt IN
 @ reports/board_60mhz/pi3-usb-60mhz.jsonl reports/board_links/pi3-usb-ls.jsonl reports/board_60mhz/wrappers/arty_usb_peer_60.v reports/board_60mhz/scripts/pi3_usb_60.py tools/usb_in.py reports/competition/links.log
@@ -371,7 +371,7 @@ At 1.5 Mb/s a cell lasts 40 clocks on the 60 MHz build. The peer measured 141 to
 All of these cells traveled between Omega and a digital host in the same FPGA. The setup bypassed the USB physical interface. It did not test reset handling, descriptors, address assignment, host enumeration or an operating-system driver.
 
 # 17   Ethernet address resolution
-@ reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl reports/board_links/pi3-arp-36mhz.jsonl reports/board_60mhz/wrappers/arty_arp_peer_60.v tools/arp10.py reports/competition/links.log verification/bench/links.py
+@ reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl reports/board_links/pi3-arp-36mhz.jsonl reports/board_60mhz/wrappers/arty_arp_peer_60.v reports/board_links/builds/arty_arp_peer_result.json reports/board_60mhz/timing/arty_arp_timing_setup.rpt tools/arp10.py reports/competition/links.log verification/bench/links.py
 
 !arp Figure 8. The first request and reply for network A. The sender's addresses in the request become the target's addresses in the reply. The last four bytes are the frame check sequence in transmitted octet order.
 
@@ -383,7 +383,7 @@ A record contains 72 octets. Eight are preamble and start delimiter, followed by
 
 ## 17.2   Rate and coverage
 
-Across two configured MAC and IP address pairs, six requests produced replies. Seventeen malformed, unmatched or length-altered requests produced none. At six clocks per bit the nominal rates are 10 Mb/s at 60 MHz and 6 Mb/s at 36 MHz. The two files are byte-identical. The clock assignments come from build records. The bytes cannot distinguish the rates or establish two independent replications.
+For two MAC and IP address pairs, six requests elicited replies and 17 received none. The openXC7 build specifies 36 MHz (6 Mb/s) and the Vivado report specifies 60 MHz (10 Mb/s). Both use six clocks per bit. The byte-identical logs confirm that replies, drops and cycle counts stayed invariant at this ratio for all 23 cases. The build reports establish the clock settings. The logs contain no independent wire-rate measurement.
 
 An FPGA peer presents aligned Manchester cells and a frame-valid signal. The program samples the second half of each cell. An XOR outside the core combines transmit data with its phase signal. This experiment leaves clock recovery, general Manchester validation, a physical Ethernet link and higher-layer networking untested.
 
@@ -404,13 +404,13 @@ On one Arty A7-35T the 36 MHz campaign recorded 137 cases across three workloads
 
 ## 18.2   Applying the same core to later tasks
 
-Three additional programs fit in one engine each. The 269 pin-level simulations below test selected operations. They establish neither full standards compliance nor operation on a board.
+Each program fits in one engine. These 269 RTL simulations cover the operations listed below. Board operation and full standards compliance remain untested for these programs.
 
 |133 65 68 238
 |RTL workload|Words|Sessions|Checks|
 |HDLC framing [12]|127|104|Fixed-length frames, stuffing, FCS and abort|
 |1553B terminal [13]|241|93|Two transmit commands, parity and response gap|
-|SWD read [14]|126|72|Synthetic ID read, parity and one bounded retry
+|SWD read [14]|126|72|Synthetic ID read, parity and one bounded retry|
 
 The three programs also ran together. While E1 drove P7 low, E3 tried to force it high. Replacing the attempt with a no-op gave identical drive and enable samples on all eight pins for 8,680 clocks in each of eight pairs. The fault runs additionally produced the expected interrupt and trace. This tests an ownership violation, distinct from the open-drain violation in Section 14.
 
@@ -419,11 +419,11 @@ The three programs also ran together. While E1 drove P7 low, E3 tried to force i
 The guard can deny a drive while independent transfers finish. The proof identifies which inputs must remain equal, and the recorded payloads show what continued in these workloads. The next discriminating tests would introduce a separately clocked CAN node, USB enumeration and a physical Ethernet peer. ASIC release also depends on resolving the power grid and device comparison.
 
 # 19   Reproduction and attribution
-@ AI_USE.md NOTICE reports/design.sha256 reports/competition/evidence.sha256 reports/blind30/evidence.sha256 reports/extensions/evidence.sha256 docs/figures/pi3.py
+@ AI_USE.md NOTICE reports/board_60mhz/inputs/arp_cases.json reports/board_60mhz/inputs/can_cases_60.json reports/board_60mhz/inputs/link60_frames.json reports/board_60mhz/inputs/usb_cases_60.json reports/board_60mhz/inputs/veto60_frames.json reports/design.sha256 reports/competition/evidence.sha256 reports/blind30/evidence.sha256 reports/extensions/evidence.sha256 docs/figures/pi3.py
 
 ## 19.1   Checking a local copy
 
-The RTL and original sign-off summary are pinned to 554737d. The 25 MHz records entered at 150d8b2 and the 36 and 60 MHz records at 0696f2c. The figure code dates to f58524c. The guard and queue proofs are at 172ecfe and the later firmware comparisons at 3379fd4 and eb93fda. This revision audits the records through c0653c1.
+The RTL and original sign-off summary are pinned to 554737d. The 25 MHz records entered at 150d8b2 and the 36 and 60 MHz records at 0696f2c. The figure code dates to f58524c. The guard and queue proofs are at 172ecfe and the later firmware comparisons at 3379fd4 and eb93fda. Commit 550ac78 restored the bitstream digests and test inputs.
 
 From the repository root, first verify the files, then rebuild the report. Use Python 3.11 or later, ReportLab 4.4.10, pypdf and Make. The build is offline. Each footer identifies one supporting file by path and the first 16 hexadecimal digits of its SHA-256. The source lists the other files used on that page. The check compares the rendered document with a temporary rebuild and runs record-level checks. The claim index in paper/AUDIT.md explains which results come from raw captures and which depend on summaries.
 
@@ -432,7 +432,7 @@ shasum -a 256 -c paper/sources.sha256
 python3 docs/figures/pi3.py --check
 make -C paper check
 
-To reproduce the digital experiments separately, see docs/competition.md and formal/bounds/README.md. The archived FPGA logs can be decoded without the board. The five 60 MHz scripts reference JSON inputs absent from the checkout. Exact hardware replay also requires those inputs and authenticated binaries. Physical analysis requires the external layout database and PDK.
+All five JSON files for the 60 MHz hardware scripts are in reports/board_60mhz/inputs/. The offline audit checks the digest entries, loader CRCs and recorded peer responses. Hardware replay requires matching external bitstreams and the board setup in docs/arty.md. Physical analysis requires the layout database and PDK. For simulation and proof runs see docs/competition.md and formal/bounds/README.md.
 
 ## 19.2   Development disclosure
 

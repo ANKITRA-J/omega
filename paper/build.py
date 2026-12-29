@@ -57,6 +57,8 @@ def table(block,y):
     if sum(widths)!=504:
         raise ValueError(widths)
     for i,line in enumerate(lines[1:]):
+        if not line.endswith("|"):
+            raise ValueError(f"Missing table delimiter in {line}")
         cells=[s.strip() for s in line.strip("|").split("|")]
         if len(cells)!=len(widths):
             raise ValueError(line)
@@ -69,7 +71,7 @@ def table(block,y):
             for n,s in enumerate(cell):
                 if stringWidth(s,f,9.7)>w-10:
                     raise ValueError(s)
-                numeric = j and (len(cells)==5 or (len(cells)==4 and widths[0]==176))
+                numeric = j and (len(cells) in (5, 6) or (len(cells)==4 and widths[0]==176))
                 text(x+w-7 if numeric else x+7,y+13+n*12,s,f,9.7,
                      "#ffffff" if not i else INK,"right" if numeric else "left")
             x+=w

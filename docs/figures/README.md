@@ -1,6 +1,6 @@
 # Recorded 60 MHz Arty transactions
 
-Run `python3 docs/figures/pi3.py --check` at the root. Omit the flag to regenerate. The script checks each JSONL digest against the [board archive](../../reports/board_60mhz/evidence.sha256), verifies selected numerical invariants and compares the output bytes. It only needs the standard library. A matching digest establishes consistency with that archive. It cannot identify the programmed binary.
+Run `python3 docs/figures/pi3.py --check` at the root. Omit the flag to regenerate. The script checks each JSONL digest against the [board archive](../../reports/board_60mhz/evidence.sha256), verifies selected numerical invariants and compares the output bytes. It only needs the standard library. The [six bitstream hashes](../../reports/board_60mhz/bitstreams.sha256) identify the external images. The [runner inputs](../../reports/board_60mhz/inputs/) are archived separately from the recorded transactions.
 
 ![CAN sender, ACK and copper loopback](can.svg)
 
@@ -16,7 +16,7 @@ The byte map is the first netA exchange. The packet fields are identical in the 
 
 ![UART boundary](uart.svg)
 
-The rate axis shows requests. The archive's 3 MHz divisor explanation is unconfirmed. The [Linux high-speed FTDI driver](https://github.com/torvalds/linux/blob/master/drivers/usb/serial/ftdi_sio.c) uses a 120 MHz base with tenfold sampling and eighth-step divisors. Under that model 1.260 and 1.275 Mbaud map to approximately 1.263 and 1.280 Mbaud. Neither value is below 1.25 Mbaud. Driver version, sample rounding and wire rate must be measured before assigning a cause.
+The rate axis shows requests. Divisor rounding alone does not explain the observed transition. The [Linux high-speed FTDI driver](https://github.com/torvalds/linux/blob/master/drivers/usb/serial/ftdi_sio.c) uses a 120 MHz base with tenfold sampling and eighth-step divisors. Under that model 1.260 and 1.275 Mbaud map to approximately 1.263 and 1.280 Mbaud. Neither value is below 1.25 Mbaud. Driver version, sample rounding and wire rate must be measured before assigning a cause.
 
 ![IRQ counter and overlap flags](veto.svg)
 

@@ -12,11 +12,11 @@ A detached local checkout at `eb93fda` supplied the source for the digital suite
 | [Archived campaign audit](../verification/bench/audit_results.py) and [follow-up](../verification/priority3/results.py) | The early 329 survivors are historical. The later result across five modules is 2,725 killed and 148 classified equivalent out of 2,873. No new mutation sweep was performed. |
 | [Checker controls](meta-check.txt) | Eight forced passes detected in isolated copies, zero escapes or infrastructure errors. |
 | [25 MHz board audit](../verification/board_audit.py) | 1,309 accepted bursts, 27 rejected, 12 concurrent packets. Three accepts and one rejection have status only. |
-| [60 MHz figures](../docs/figures/) | All 182 records checked and five SVGs reproduced. The filename list in the archive lacks the six bitstream digests. |
+| [60 MHz figures](../docs/figures/) | All 182 records checked and five SVGs reproduced. See the restored archive below for the six image hashes and runner inputs. |
 
 ## Cross-directory PDF check
 
-The initial rebuild in a different directory failed byte comparison. The PDF renderer used the absolute layout filename in an image identifier. At `a58a048`, the [build entry point](../paper/render.py) supplied a stable relative filename. Both directories then produced the same 19-page [paper](../paper/Omega.pdf), SHA-256 `d1f8a697ebaf102bfd4111d102bb8328cda8cde1c7aa3aa63ade5b7e724342c2`. Poppler rendered the original and corrected versions at 100 dpi. All 19 page rasters were byte-identical. The paper describes evidence through `f58524c`. The subsequent proof and firmware experiments have separate records.
+The initial rebuild in a different directory failed byte comparison. The PDF renderer used the absolute layout filename in an image identifier. At `a58a048`, the [build entry point](../paper/render.py) supplied a stable relative filename. Both directories then produced the same 19-page paper, SHA-256 `d1f8a697ebaf102bfd4111d102bb8328cda8cde1c7aa3aa63ade5b7e724342c2`. Poppler rendered the original and corrected versions at 100 dpi. All 19 page rasters were byte-identical. That edition described evidence through `f58524c`. The current 20-page edition incorporates the subsequent proof and firmware records. Run `make -C paper check` to verify the current PDF against a temporary rebuild.
 
 ## Additional 36 MHz check
 
@@ -24,6 +24,14 @@ Run `python3 verification/board_links_audit.py` from the root with Python 3.11 a
 
 The same command reconstructs the transmitted bits of two archived CAN frames, loads a fresh sender and receiver through the host port and runs the archived wrapper bench. No recorded ACK or returned bus level enters the programs. For `valid_hello`, simulated ACK starts at counter 5617 and the board reports 5618. Both are in the same bit cell and last 72 clocks. The source of the one-clock difference is unresolved. Both stay silent for `bad_crc_bit0`. The bench models the loopback as a digital connection.
 
+## Restored 60 MHz archive
+
+Commit `550ac78` restored the [full SHA-256 digests](board_60mhz/bitstreams.sha256) of six external images and [all five JSON inputs](board_60mhz/inputs/) for the [board runners](board_60mhz/scripts/). The archive has 52 entries. The [offline audit](../paper/audit.py) checks input filenames, 69 firmware CRCs, CAN transmissions, USB polls and ARP requests and replies against the saved records. The `.bit` binaries remain outside Git. See the [optional image check](board_60mhz/#archive-and-replay).
+
+All six [post-route timing summaries](board_60mhz/#timing) satisfy the internal 60.0 MHz constraints, with zero unconstrained internal endpoints. External Pmod, UART and LED port delays remain unspecified. Five wrappers ran on pi3. JD was unconnected and the generic bus wrapper has timing evidence only.
+
 ## Integrity and scope
 
-Use the [root commands](../README.md#reproduction) and `make -C paper check`. Six release manifests cover 500 entries. The paper inventory adds 87 and the extension inventory adds 11, with overlap between inventories. In the original workspace, `python3 verification/bench/freeze.py` separately confirmed the filled GDS digest beginning `70f155b9`. The file itself remains outside Git. See the [open checks](../README.md#limitations-and-open-issues) for the failed strict LVS and VPWR checks and the unresolved IR drop.
+The [root commands](../README.md#reproduction) cover seven inventories with 516 entries including extensions. The separate [paper inventory](../paper/sources.sha256) overlaps with these sources. The publication check validates the [current report](../paper/Omega.pdf), its citations and a deterministic rebuild.
+
+In the original workspace, `python3 verification/bench/freeze.py` separately confirmed the filled GDS digest beginning `70f155b9`. The file itself remains outside Git. See the [open checks](../README.md#limitations-and-open-issues) for the failed strict LVS and VPWR checks and the unresolved IR drop.

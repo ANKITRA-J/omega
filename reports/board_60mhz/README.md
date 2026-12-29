@@ -1,48 +1,60 @@
-# Physical Arty A7-35T Runs at Full 60.0 MHz (Vivado 2026.1)
+# Arty A7-35T at 60.0 MHz
 
-These logs record live **60.0 MHz** execution of the unmodified frozen Omega core (`554737d`) on `xc7a35tcsg324-1` (`idcode 0x362d093`) on `ps1.fpgas.online` node `pi3` (SSH port `10322`).
+The frozen Omega core (`554737d`) ran five workloads on the Arty A7-35T at `ps1.fpgas.online`, node `pi3`. All **182 records met the runner criteria**, including rejection and fault tests. The sixth build, `arty_bus`, has timing evidence only. JD was unconnected on pi3.
 
-Whereas `openXC7` topped out at `41.77–50.05 MHz` (requiring `25 MHz` for `reports/board/` and `36 MHz` for `reports/board_links/`), **AMD Vivado 2026.1** (Enterprise 60-day evaluation license on an ephemeral Ubuntu 24.04 `x86_64` host) closed **all six** wrappers above **60.0 MHz** using the 100 MHz E3 oscillator with a 900 MHz PLL VCO divided by 15 (`MULT=9, DIVIDE=15`, exact **`60.0 MHz`**). Zero RTL files under `src/` or `spec/` were modified. An AI agent assisted with wrapper adaptation, build automation, board scripting, and offline verification.
+## Timing
 
-## Timing closure (Vivado 2026.1, `xc7a35tcsg324-1`, 60.0 MHz target)
+The target was an XC7A35T-CSG324-1 (IDCODE `0x362d093`). Vivado 2026.1 Enterprise ran on an Ubuntu 24.04 x86-64 host under a 60-day evaluation license. The [wrappers](wrappers/) multiply the board's 100 MHz clock by nine and divide by 15. This gives **60.0 MHz for every run in this archive**. Some wrapper comments retain the earlier clock values. The PLL parameters and [clock summaries](timing/) give the implemented settings.
 
-| Build | `openXC7` Fmax (comparison) | Vivado 2026.1 Fmax | Setup WNS | Hold WHS | Bitstream SHA-256 (in `bitstreams.sha256`) |
-|---|---:|---:|---:|---:|---|
-| `arty_bus` (`wrappers/arty_bus_60.v`) | 47.83 MHz | **60.08 MHz** | `+0.021 ns` | `+0.036 ns` | `44f692a8…` (timing-only; `JD` unconnected on `pi3`) |
-| `arty_link` (`wrappers/arty_link_60.v`) | 50.05 MHz | **60.50 MHz** | `+0.138 ns` | `+0.015 ns` | `7d90197d…` |
-| `arty_can` (`wrappers/arty_can_60.v`, Mode 1) | 48.89 MHz | **60.63 MHz** | `+0.174 ns` | `+0.061 ns` | `01254803…` |
-| `arty_veto` (`wrappers/arty_veto_60.v`) | 44.42 MHz | **61.37 MHz** | `+0.372 ns` | `+0.024 ns` | `b6cfada8…` |
-| `arty_arp` (`wrappers/arty_arp_60.v`) | 41.99 MHz | **61.81 MHz** | `+0.487 ns` | `+0.021 ns` | `9c240994…` |
-| `arty_usb` (`wrappers/arty_usb_60.v`) | 41.77 MHz | **62.21 MHz** | `+0.591 ns` | `+0.024 ns` | `91646232…` |
+| Build | Earlier openXC7 estimate (MHz) | Vivado estimate (MHz) | Setup (ns) | Hold (ns) | Inputs / outputs without delays |
+|---|---:|---:|---:|---:|---:|
+| [Bus](timing/arty_bus_timing_setup.rpt) | 47.83 | 60.08 | +0.021 | +0.036 | 7 / 9 |
+| [Link](timing/arty_link_timing_setup.rpt) | 50.05 | 60.50 | +0.138 | +0.015 | 10 / 9 |
+| [CAN](timing/arty_can_timing_setup.rpt) | 48.89 | 60.63 | +0.174 | +0.061 | 8 / 7 |
+| [Veto](timing/arty_veto_timing_setup.rpt) | 44.42 | 61.37 | +0.372 | +0.024 | 6 / 5 |
+| [ARP](timing/arty_arp_timing_setup.rpt) | 41.99 | 61.81 | +0.487 | +0.021 | 5 / 5 |
+| [USB](timing/arty_usb_timing_setup.rpt) | 41.77 | 62.21 | +0.591 | +0.024 | 5 / 5 |
 
-All six builds finished with `0` errors and `0` critical warnings. Full setup, hold, and utilization reports are archived in `timing/`.
+The earlier builds targeted [25 MHz](../board/) for link and veto and [36 MHz](../board_links/) for the other fixtures. The Vivado frequency estimates use `1000 / (1000/60 − setup slack in ns)`. The 62.21 MHz USB figure is a projection. The build record reports zero errors and zero critical warnings.
 
-## Live `pi3` hardware results (182/182 OK, 0 failures)
+All six builds met internal timing. Each `check_timing` summary reports zero for `no_clock`, `constant_clock`, `pulse_width_clock`, `unconstrained_internal_endpoints`, `multiple_clock`, `generated_clocks`, `loops`, `partial_input_delay`, `partial_output_delay` and `latch_loops`.
 
-| Workload | Clock & line rate | Signal path on `pi3` | Cases | Result | Raw log |
-|---|---|---|---:|---|---|
-| UART→SPI burst & cliff | **60.0 MHz**, `57.6k–2.0M` baud (1.0 Mbaud fault patterns) | Real `/dev/ttyUSB1` (`A9`) + `JA1–4` (`JD` unconnected on `pi3`) | 30 | **30/30 OK** (`26` PASS + `4` expected `0x9bbd0050` REJECT) | `pi3-link-60mhz.jsonl` |
-| 4-engine concurrent veto | **60.0 MHz**, `57.6k–1.0M` baud | Real `/dev/ttyUSB1` + `JA1–4`, on-FPGA I²C/SPI/P7 peer | 18 | **18/18 PASS** (`clean`, `veto`, `recovery` × 6 rates) | `pi3-veto-60mhz.jsonl` |
-| CAN 2.0A RX+ACK | **60.0 MHz**, `500 kbit/s` (`120` clk/bit) | Off-chip HAT wire loopback: `JA3` (`A11`) → `BCM 9` → `JB3` (`D15`), `BCM 9` kept input | 39 | **39/39 PASS** | `pi3-can-60mhz.jsonl` |
-| USB LS interrupt IN | **60.0 MHz**, `1.5 Mb/s` (`40` clk/bit) | On-FPGA digital host peer (`JD` unconnected on `pi3`); raw NRZI cells decoded on Pi | 72 (4 images) | **72/72 PASS** | `pi3-usb-60mhz.jsonl` |
-| Ethernet ARP | **60.0 MHz**, **full `10.0 Mb/s`** (`6` clk/bit) | On-FPGA digital wire peer (`JD` unconnected on `pi3`); full 72-byte frame loaded/captured via Pi | 23 (2 MAC/IPs) | **23/23 PASS** | `pi3-arp-60mhz-10mbps.jsonl` |
+The last column gives `no_input_delay` and `no_output_delay`. The [constraints](xdc/) cover the source clock and pin assignments. External delays for Pmod I/O, A9 UART and LED pins are unspecified. The [core](../../src/project.v) samples external data and host signals through two flip-flops. Some wrappers use raw arm or chip-select for output gating. These internal results leave connector timing unverified.
 
-Note: `pi3-arp-60mhz-10mbps.jsonl` matches `reports/board_links/pi3-arp-36mhz.jsonl` byte-for-byte (`dd130f9e…`) because the unmodified `tools/arp10.py` state machine emits identical cycle counts (`gap=641`, `txclk=3456`, `bits=576`) and identical 72-byte replies — now running at full **`10.0 Mb/s`** (`60.0 MHz`) instead of scaled `6.0 Mb/s` (`36.0 MHz`).
+## Measurements
 
-## Honest scope and limitations
+| Workload and raw log | Cases | Observations |
+|---|---:|---|
+| [UART to SPI](pi3-link-60mhz.jsonl) | 30/30 | 26 accepted, four rejected with `0x9bbd0050`. Pi UART on A9 via `/dev/ttyUSB1` and host SPI on JA1–4. The FPGA read back its JD pads. |
+| [Concurrent veto](pi3-veto-60mhz.jsonl) | 18/18 | Clean, veto and re-armed transfer at six rates from 57.6 kbaud to 1 Mbaud. The Pi drove UART and host SPI. The I²C target, SPI controller and P7 monitor shared the FPGA. |
+| [CAN Mode 1](pi3-can-60mhz.jsonl) | 39/39 | 16 ACKs and 23 silent cases at 500 kbit/s, including all 15 single CRC-bit inversions. Single-ended JA3 → BCM9 → JB3 copper return. |
+| [USB low-speed interrupt IN](pi3-usb-60mhz.jsonl) | 72/72 | Four images at 1.5 Mb/s, 44 silent inputs, 12 DATA0, eight DATA1 and eight NAK responses. Turnaround 141–143 clocks with zero sampled glitches or alignment errors. |
+| [Ethernet ARP](pi3-arp-60mhz-10mbps.jsonl) | 23/23 | Six 72-byte replies with verified FCS across two MAC/IP identities, 17 silent cases. Gap 641 clocks, output 576 bits in 3,456 clocks. |
 
-- **UART→SPI burst & 1.25 Mbaud cliff (`arty_link_60.v`):** Theoretical `E1` bound is `60 MHz / 48 = 1,250,000` baud. Requested `1,260,000` passed while `1,275,000–2,000,000` rejected with `0x9bbd0050` — consistent with Linux `ftdi_sio` FT2232H fractional baud quantization (`3 MHz / (n + m/8)` snaps `1.26M` below and `1.275M` above `1.25M`, though the actual wire baud was not independently scoped). All 12 pattern/fault-injection trials at `1,000,000` baud and `115,200` recovery passed.
-- **4-engine concurrent veto (`arty_veto_60.v`):** Across `57.6k, 115.2k, 230.4k, 460.8k, 921.6k, 1.0M` baud, all 6 vetoes asserted `st=0x20000054`, `cause=2, eng=3`, `irq=1` at `cyc=82`, `conc=(1,1)`, `spi=0xa5c325`, exact I²C payload, `gap=303`, and `forb=0`. I²C/SPI/P7 peers reside in the same FPGA fabric.
-- **CAN 2.0A Mode 1 (`arty_can_60.v`):** Real off-chip copper path `JA3` → `BCM 9` → `JB3` on `pi3`, `width = 120` clocks exact on all 16 valid frames (DLC 0–8, both stuff polarities, tail stuff bit after CRC, `0x123 "hello"`, `0x000`, `0x7ff`, `0x457` DLC 8, and 2 recoveries), silent (`width = 0`) on all 23 negative cases (all 15 CRC-15 flips, bad stuff bits, dominant delimiter, format bits `001`/`010`/`100`, DLC 9 and 15), wired-AND confirmed (`returned_a == returned_b == sent & ~ack`). No external CAN transceiver (`SN65HVD230`), differential `CAN_H`/`CAN_L` wiring, or vehicle network was used.
-- **USB LS interrupt IN (`arty_usb_peer_60.v`):** On-FPGA digital host peer (`JD` unconnected on `pi3`). 44 silent invalid/unmatched tokens and 28 valid `DATA0`/`DATA1`/`NAK` polls incl. bad-ACK `0xc2` retry, turnaround `141–143` clocks, `0` glitches, `0` alignment errors, CRC-16 residue `0x800d`. No USB PHY, connector, or PC enumeration was tested.
-- **10.0 Mb/s Ethernet ARP (`arty_arp_peer_60.v`):** On-FPGA digital wire peer (`JD` unconnected on `pi3`). All 6 valid replies across 2 MAC/IP identities match expected headers and `zlib.crc32` FCS (`gap = 641`, `tx_clk = 3456`, `tx_bits = 576`, `phase_err = 0`, `manch_err = 0`); all 17 negative cases stay silent. No Ethernet PHY, RJ45 magnetics, or clock recovery was tested.
-- **Toolchain & cleanup:** Bitstreams were compiled with Vivado 2026.1 (Enterprise 60-day evaluation license; `openXC7` cannot close 60 MHz on `xc7a35t-1`). `pi3` was restored afterward (`~/omega60` and `~/omega60b` deleted, `BCM 8,9,10,11,19,21` returned to input).
+**UART.** The [runner](scripts/pi3_link_60.py) accepted either a valid CRC pair or the specified rejection for five requests above the nominal 1.25 Mbaud bound. It observed acceptance at 1.260 Mbaud and rejection at 1.275–2.0 Mbaud. FT2232H wire baud was not independently scoped. Divisor rounding alone does not explain the crossing. All 12 pattern and injection trials at 1 Mbaud and the final 115,200 baud transfer passed.
 
-## Verify checksums
+**Veto.** All six faults gave `0x20000054` and trace `0x2c180613` (cause 2, engine 3, PC 6). Both transfers were active at IRQ count 82 on the I²C-active counter. SPI returned `0xa5c325` and I²C delivered the expected byte. The maximum SCL gap was 303 clocks. P7 never drove a forbidden high. The runner disarmed between trials.
+
+**CAN.** The FPGA resolved the sender and ACK before driving JA3. BCM9 remained an input. Both return fields sampled the same conductor and matched `sent & ~ack`. ACK lasted 120 clocks and began four clocks into the slot (66.7 ns, 3.3% of a 2 µs bit). It overlapped the nominal delimiter, which sampled recessive. Both endpoints shared a clock. No differential CAN transceiver or CAN_H/CAN_L link was used.
+
+**USB and ARP.** Both used digital peers inside the FPGA. The Pi decoded USB line cells, including retry after a bad ACK and data CRC residue `0x800d`. USB PHY, PC enumeration, Ethernet PHY, RJ45 and clock recovery were outside these experiments. At six clocks per bit, the [36 MHz build](../board_links/builds/arty_arp_peer_result.json) gives 6 Mb/s and the [60 MHz build](timing/arty_arp_timing_setup.rpt) gives 10 Mb/s. The [earlier ARP log](../board_links/pi3-arp-36mhz.jsonl) and this one are byte-identical. The recorded outputs and cycle counts were invariant at this ratio. Clock settings come from the reports.
+
+## Archive and replay
+
+- [bitstreams.sha256](bitstreams.sha256) records full SHA-256 digests for all six images. The roughly 2.1 MB `.bit` files stay outside Git. The five [programming logs](flash/) record 100% SRAM loading and DONE on the XC7A35.
+- [inputs/](inputs/) contains the five JSON files read by the [runners](scripts/). Each runner opens its input and writes a new log relative to its working directory. For hardware replay, use a separate working directory with copies of these inputs and verify the external images first. Never run a writer in this archive.
+- The [offline audit](../../paper/audit.py) checks the manifest, digest syntax and filenames, 69 firmware stream CRCs, the peer cases and timing reports. It does not program hardware. An agent assisted with wrapper adaptation, build automation, board scripting and verification. The operator restored the node and returned the GPIO lines to input after the runs.
+
+Run from the repository root.
 
 ```sh
-cd reports/board_60mhz
-shasum -a 256 -c evidence.sha256
+(cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
+python3 paper/audit.py
 ```
 
-All five `flash/*.log` files confirm `Load SRAM: 100.00%` and `ir: 1 isc_done 1 isc_ena 0 init 1 done 1` on `xc7a35`.
+If all six external images are available, run the following from the repository root with `BIT_DIR` set to their directory.
+
+```sh
+manifest="$PWD/reports/board_60mhz/bitstreams.sha256"
+(cd "${BIT_DIR:?set BIT_DIR to the image directory}" && shasum -a 256 -c "$manifest")
+```
