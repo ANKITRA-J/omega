@@ -11,7 +11,7 @@
 
 ## CI reproduction
 
-The [local replay](docs/ci-replay.md) reproduced the Icarus 12 parser error and three units of Metal3 overflow during post-route repair. Commit `30b8c79` fixed the testbench exit. Commit `2f61b1e` applied the 12.5% final-guide reserve to both CI repair steps. The controlled rerun cleared the earlier routing failure. Fresh sign-off remains a separate requirement.
+The [local replay](docs/ci-replay.md) reproduced the Icarus 12 parser error and three units of Metal3 overflow during post-route repair. Commit `30b8c79` fixed the testbench exit. Commit `2f61b1e` applied the 12.5% final-guide reserve to both CI repair steps. In CI only, `librelane_plugin_placement.py` now also trims only the bridged `VDD!`/`VDDARRAY!` column spans from copied SRAM `Metal4` `OBS` gap rectangles (`16` cuts / `275.1552 µm²` on `256×16`, `32` cuts / `550.3104 µm²` on `512×32`, preserving all `PIN` sections, other layers, the PDK, and native defaults) so `OpenROAD.IRDropReport` executes instead of halting on `PSM-0043`. Hosted CI confirmation requires pushing these commits; fresh sign-off and library-owner confirmation remain separate requirements.
 
 ## Closed on the filled 60 MHz route
 

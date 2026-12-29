@@ -259,6 +259,37 @@ python tools/boundary_lvs.py "$OUT/strict/compare/$top.lvsdb" --negative-control
 python tools/direct_lvs.py --sram-controls "$OUT/controls"
 ```
 
+### CI-only SRAM `OBS` gap trim (why older builds passed and what stays open)
+
+The official Tiny Tapeout CMOS5L SRAM example passed `gds` on 5 November 2026 before
+OpenROAD 26Q4 (`LibreLane 3.1.0.dev6+`) began flagging power stripes against every master
+`OBS` rectangle minus pins (`PSM-0043` -> `PSM-0069`). In addition, the default Tiny
+Tapeout `gds` workflow runs Netgen (black-boxing SRAM macros, matching our boundary LVS
+result of 57 circuits and 45,151 nets with the address-swap negative control), not strict
+KLayout device-level LVS inside the unmodified SRAM macros.
+
+To keep `OpenROAD.IRDropReport` enabled in CI rather than disabling the check,
+`librelane_plugin_placement.py::cut_supply_gap_obs()` runs only via `activate_ci_profile()`
+in `.github/workflows/gds.yaml`. In generated copies under `runs/.../ci_lef/`, it subtracts
+only the horizontal `x` span of `USE POWER` pin columns (`VDD!` ending at `38.825 µm` and
+`VDDARRAY!` starting at `45.465 µm`) from `Metal4` `OBS` rectangles bridging that gap
+(`y = 39.085..45.205 µm`, zero `Metal4` drawing, pin or `Via3` underneath). Verified locally
+against the PDK abstracts at `e73adb4045731ddec21634146d536380057f6a26`:
+
+* `RM_IHPSG13_1P_256x16_c2_bm_bist.lef`: `16` cuts, `275.1552 µm²` (`16 × 2.81 × 6.12 µm`).
+* `RM_IHPSG13_1P_512x32_c2_bm_bist.lef`: `32` cuts, `550.3104 µm²` (`32 × 2.81 × 6.12 µm`).
+* Only `y = 39.085..45.205 µm` `OBS` lines changed; `PIN` sections and all other layers
+  matched verbatim; idempotent (`0` cuts on second pass); negative controls shifting
+  `45.465 -> 49.465` or changing `USE POWER` to `USE SIGNAL` produced `0` cuts.
+* `activate_ci_profile()` preserved all `81` `Classic` step IDs and gating rules.
+
+This change leaves `src/`, `spec/`, `src/config.json`, the PDK files, the frozen GDS
+(`70f155b9…`), and native replays untouched. Hosted Actions results remain unverified
+until pushed. The unmodified-LEF `VPWR` failure (`PSM-0069`) and the stricter KLayout
+SRAM findings (`lvsres` vs `res_metal1/2/3`, `0.20 µm` drawn vs `0.26 µm` CDL array
+widths) remain open pending confirmation from the library owner; none of these
+observations accuses a maintainer of error or waives silicon sign-off.
+
 ## What the SRAM diagnostics establish
 
 These are local experiments on disposable copies. The shipped PDK, frozen layout and

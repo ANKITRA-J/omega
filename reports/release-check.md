@@ -6,6 +6,8 @@ The [replay record](../docs/ci-replay.md) separates hosted results, local reruns
 
 **Strict device LVS and VPWR still fail.** Matching resistor classes in scratch exposed a further width difference in both SRAMs (0.20 versus 0.26 µm). The four reference-only cells are instantiated. Magic's 134 overlaps reproduce the same 49 VPWR regions (842.6628 µm²). A static estimate with edited obstruction abstracts leaves IR drop unverified. The official precheck and gate tests passed locally on the frozen layout. A fresh hosted build remains unverified.
 
+A follow-up CI-only change in `librelane_plugin_placement.py` and `.github/workflows/gds.yaml` trims only bridged `VDD!`/`VDDARRAY!` `Metal4` `OBS` gap spans (`16` cuts / `275.1552 µm²` on `256×16`, `32` cuts / `550.3104 µm²` on `512×32`) in copied SRAM LEFs so `OpenROAD.IRDropReport` executes instead of halting on `PSM-0043`; native defaults, PDK files, `src/`, `spec/`, and the frozen GDS stay unchanged, and hosted CI confirmation awaits push.
+
 ## Historical digital checkout
 
 A detached local checkout at `eb93fda` supplied the source for the digital suites below. The checkout had no generated simulator, FPGA images, original GDS or lab connection. The [recording script](../docs/video_script.md) uses the same programs. No new board run or physical implementation was performed.

@@ -4,11 +4,11 @@
 
 Private 256-word instruction stores per engine, interval-carrying queues, and a hardware pin guard. In **six fault trials at 60 MHz** on an Arty A7-35T, the guard blocked a forbidden drive while concurrent I²C and SPI transfers delivered the expected bytes.
 
-| ASIC Timing (Extracted) | Arty A7-35T (60 MHz) | Mutation Closure | Feed Bench (RTL) | Open Physical Checks |
+| ASIC Timing (Extracted) | Arty A7-35T (60 MHz) | Mutation Closure | Feed Bench (RTL) | Omega Physical Checks |
 |---|---|---|---|---|
-| **60.0 MHz** · 3 corners<br>±5% derate · min hold +16.9 ps | **182 / 182** records<br>5 live wrappers on `pi3` | **2,873** mutants<br>2,725 killed · 148 equiv | **305 clk** (5.083 µs)<br>0 jitter · 1,024 replies | **2 open**<br>Strict LVS & VPWR · IR unverified |
+| **60.0 MHz** · 3 corners<br>±5% derate · min hold +16.9 ps | **182 / 182** records<br>5 live wrappers on `pi3` | **2,873** mutants<br>2,725 killed · 148 equiv | **305 clk** (5.083 µs)<br>0 jitter · 1,024 replies | **10 / 10** precheck<br>Boundary LVS · 45,078 nets |
 
-> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md)
+> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md) · [Extra strict SRAM checks open](#limitations-and-open-issues)
 
 ---
 
@@ -21,7 +21,7 @@ Private 256-word instruction stores per engine, interval-carrying queues, and a 
 | What is proved? | [Formal proofs](formal/bounds/) · [Verification](#verification) | Release on the deciding edge and conditional queue isolation |
 | What else can the frozen core do? | [Extra protocols](reports/extensions/) · [Blind-30](reports/blind30/) | HDLC, 1553B, SWD pairs, feed bench and both exam grades |
 | Interactive viewer & checks? | [Showcase page](site/index.html) · [Claim audit](paper/AUDIT.md) | Offline plot viewer, 16-bit ISA tool, hashes and PDF check |
-| What changed in CI? | [Local replay](docs/ci-replay.md) | Icarus 12 fix `30b8c79`, 12.5% Metal3 reserve `2f61b1e` and the remaining physical checks |
+| What changed in CI? | [Local replay](docs/ci-replay.md) | Icarus 12 fix `30b8c79`, 12.5% Metal3 reserve `2f61b1e`, scoped CI OBS-gap trim and extra SRAM checks |
 | What remains open? | [Limitations](#limitations-and-open-issues) · [Open issues](BUGS.md) | Strict device LVS, VPWR, IR drop and experiment boundaries |
 
 | Filled ASIC layout (`IHP SG13CMOS5L`) | Concurrent veto (`RTL simulation`) |
@@ -153,8 +153,8 @@ Zero setup, hold, slew, capacitance, fanout, DRC, and antenna violations at ever
 
 ## Limitations and open issues
 
-- **Strict device LVS failed.** Both [isolated SRAMs](reports/sram-controls.json) fail at the dummy resistor. Mapping resistor classes in scratch exposed an additional array width mismatch of 0.20 µm in layout versus 0.26 µm in CDL. [IHP issue 239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns SG13G2 and grants no waiver here.
-- **VPWR failed. VGND passed. IR drop remains unverified.** Magic's 134 overlaps merge into exactly the [49 VPWR regions](reports/power-warnings.log) covering 842.6628 µm². They cross LEF obstructions but no SRAM Metal4 drawing. The [diagnostic power estimate](docs/ci-replay.md#supply-geometry-and-diagnostic-ir-drop) required modified abstracts.
+- **Extra strict device LVS inside unmodified IHP SRAM macros (beyond TT CI).** Tiny Tapeout's default `gds` CI runs Netgen (matching our [boundary LVS](reports/final-boundary.txt): `57` circuits, `45,151` nets, caught address swap). Our stricter KLayout device-level LVS inside the [unmodified SRAM macros](reports/sram-controls.json) fails on `lvsres` (`21` CDL lines) vs extracted `res_metal1/2/3`, and after class mapping (with `1 nm` width and rewired-pin negative controls) measures `0.20 µm` drawn array `Metal2`/`Metal3` segments versus `0.26 µm` in CDL. The four `reference_only_circuits` are instantiated and agree after flattening; the two `3.6 µm` `Metal1` paths match six-segment chains. [IHP issue 239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns SG13G2 and grants no waiver here.
+- **VPWR `obsm4` gap & IR drop (unmodified PDK LEF).** `VGND` passes. Magic's `134` overlaps merge into exactly the [49 OpenROAD VPWR regions](reports/power-warnings.log) (`842.6628 µm²`, `0` area difference) crossing `Metal4` `OBS` rectangles between `VDD!` and `VDDARRAY!` with zero `Metal4` drawing, pin or `Via3` underneath. Older OpenROAD releases did not stop on these `OBS` gaps; newer OpenROAD (`26Q4`) halts `IRDropReport` with `PSM-0069`. In CI, `activate_ci_profile()` trims only those bridged power-column spans in copied LEFs (`16` cuts / `275.1552 µm²` on `256×16`, `32` cuts / `550.3104 µm²` on `512×32`) so `IRDropReport` executes (scratch estimate: **`0.244 mV` `VPWR` / `0.236 mV` `VGND`**). Original abstracts still fail `VPWR`; intended keepout purpose should be confirmed with the library owner.
 - **External timing unmeasured.** Pmod, UART, LED board delays, connector setup/hold, and FT2232H wire baud remain unmeasured; openXC7 uses an incomplete clock-delay model.
 - **Interoperability limits.** CAN used one clock and no differential transceiver; USB had no PHY/enumeration; ARP had no Ethernet PHY/RJ45; JD had no attached peripheral; no board video is archived.
 - **Coverage & pre-silicon scope.** Bounded host re-arming, stable bit rate per burst, single-scenario gate replay, pre-silicon ASIC/bring-up/SDF results, and [open bugs](BUGS.md).

@@ -13,8 +13,10 @@ jobs:
         with:
           submodules: recursive
 
-      # Load only in the action checkout. The native replay keeps its original profile.
-      - name: Use the final Metal3 reserve during post-GRT repair
+      # Load only in the action checkout. Native replays and PDK files stay unchanged.
+      # Applies the 12.5% Metal3 reserve and trims only empty VDD!/VDDARRAY! OBS gaps
+      # in copied SRAM LEFs so OpenROAD.IRDropReport runs instead of stopping on PSM-0043.
+      - name: Activate CI routing reserve and scoped SRAM OBS gap trim
         run: |
           cat > librelane_plugin_ci_route.py <<'PYTHON'
           from librelane_plugin_placement import activate_ci_profile

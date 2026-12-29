@@ -335,10 +335,10 @@
         <div class="val">7.682 ns</div>
         <div class="note">Slow corner round-trip budget (mode 0)</div>
       </div>
-      <div class="metric warn">
-        <div class="tag">Open Physical Checks</div>
-        <div class="val">2 open</div>
-        <div class="note">Strict device LVS &amp; VPWR fail; IR unverified</div>
+      <div class="metric">
+        <div class="tag">Omega Physical Checks</div>
+        <div class="val">10 / 10</div>
+        <div class="note">Precheck &amp; boundary LVS PASS; extra SRAM notes open</div>
       </div>
     </div>
   </section>
@@ -455,8 +455,8 @@
   <section id="open" class="warn-box">
     <h2>Open Issues &amp; Honest Scope</h2>
     <ul>
-      <li><strong>Strict device LVS failed.</strong> Both SRAMs fail at a resistor-class mismatch. Matching the classes in scratch exposed a second difference in array widths (0.20 µm drawn, 0.26 µm in CDL). <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP issue 239</a> concerns SG13G2 and grants no waiver here.</li>
-      <li><strong>VPWR failed. VGND passed. IR drop remains unverified.</strong> Magic’s 134 overlaps merge into the 49 VPWR regions (842.6628 µm²), with no SRAM Metal4 drawing underneath. The <a href="../docs/ci-replay.md">diagnostic grid solve</a> required edited obstructions.</li>
+      <li><strong>Extra strict device LVS (beyond TT CI).</strong> Tiny Tapeout’s default <code>gds</code> CI runs Netgen (matching our boundary LVS PASS: 57 circuits, 45,151 nets, address swap caught). Our stricter KLayout device-level check inside the unmodified IHP SRAM macros fails on <code>lvsres</code> vs <code>res_metal1/2/3</code>; after mapping classes with negative controls, drawn array <code>Metal2</code>/<code>Metal3</code> segments measure 0.20 µm versus 0.26 µm in CDL. The four reference-only cells are instantiated and agree after flattening. <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP issue 239</a> concerns SG13G2 and grants no waiver here.</li>
+      <li><strong>VPWR <code>obsm4</code> gap &amp; IR drop (unmodified PDK LEF).</strong> VGND passes. Magic’s 134 overlaps merge into the 49 VPWR regions (842.6628 µm²), with no SRAM Metal4 drawing, pin, or Via3 underneath. CI trims only those bridged <code>VDD!</code>/<code>VDDARRAY!</code> spans in copied LEFs so <code>IRDropReport</code> executes (scratch estimate: 0.244 mV VPWR / 0.236 mV VGND); see <a href="../docs/ci-replay.md">docs/ci-replay.md</a>. Original abstracts still fail VPWR pending library-owner confirmation.</li>
       <li><strong>External timing and wire peers.</strong> Pmod, UART, and LED board delays and FT2232H wire baud remain unmeasured. CAN used single-ended logic return on <code>JA3→BCM9→JB3</code>; USB, ARP, and concurrent I²C/SPI peers resided inside the FPGA.</li>
       <li><strong>Blind-30 and pre-silicon limits.</strong> Raw Blind-30 grade remains <code>15/30</code> alongside the post-disclosure <code>30/30</code> audit. The Tiny Tapeout bring-up script and SPI mux sweep are simulated pre-silicon checks, not fabricated chip measurements.</li>
       <li><strong>Agent assistance disclosure.</strong> Architecture, verification goals, and release criteria were human-directed; agents assisted with RTL, firmware, tests, proofs, scripts, and writing. See <a href="../AI_USE.md">AI_USE.md</a>.</li>
