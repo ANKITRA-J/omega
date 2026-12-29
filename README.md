@@ -21,6 +21,7 @@ Private 256-word instruction stores per engine, interval-carrying queues, and a 
 | What is proved? | [Formal proofs](formal/bounds/) · [Verification](#verification) | Release on the deciding edge and conditional queue isolation |
 | What else can the frozen core do? | [Extra protocols](reports/extensions/) · [Blind-30](reports/blind30/) | HDLC, 1553B, SWD pairs, feed bench and both exam grades |
 | Interactive viewer & checks? | [Showcase page](site/index.html) · [Claim audit](paper/AUDIT.md) | Offline plot viewer, 16-bit ISA tool, hashes and PDF check |
+| What changed in CI? | [Local replay](docs/ci-replay.md) | Icarus 12 fix `30b8c79`, 12.5% Metal3 reserve `2f61b1e` and the remaining physical checks |
 | What remains open? | [Limitations](#limitations-and-open-issues) · [Open issues](BUGS.md) | Strict device LVS, VPWR, IR drop and experiment boundaries |
 
 | Filled ASIC layout (`IHP SG13CMOS5L`) | Concurrent veto (`RTL simulation`) |
@@ -152,8 +153,8 @@ Zero setup, hold, slew, capacitance, fanout, DRC, and antenna violations at ever
 
 ## Limitations and open issues
 
-- **Strict device LVS failed.** [Isolated SRAM controls](reports/sram-controls.json) reproduced the resistor-class mismatch in `RSC_IHPSG13_CDLYX1_DUMMY`; parent and top comparisons were skipped. [IHP-Open-PDK #239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns SG13G2 and grants no waiver here.
-- **VPWR failed; IR drop unverified.** VGND passed. The [49 obstruction warnings](reports/power-warnings.log) had zero direct intersections with source SRAM Metal4 geometry.
+- **Strict device LVS failed.** Both [isolated SRAMs](reports/sram-controls.json) fail at the dummy resistor. Mapping resistor classes in scratch exposed an additional array width mismatch of 0.20 µm in layout versus 0.26 µm in CDL. [IHP issue 239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns SG13G2 and grants no waiver here.
+- **VPWR failed. VGND passed. IR drop remains unverified.** Magic's 134 overlaps merge into exactly the [49 VPWR regions](reports/power-warnings.log) covering 842.6628 µm². They cross LEF obstructions but no SRAM Metal4 drawing. The [diagnostic power estimate](docs/ci-replay.md#supply-geometry-and-diagnostic-ir-drop) required modified abstracts.
 - **External timing unmeasured.** Pmod, UART, LED board delays, connector setup/hold, and FT2232H wire baud remain unmeasured; openXC7 uses an incomplete clock-delay model.
 - **Interoperability limits.** CAN used one clock and no differential transceiver; USB had no PHY/enumeration; ARP had no Ethernet PHY/RJ45; JD had no attached peripheral; no board video is archived.
 - **Coverage & pre-silicon scope.** Bounded host re-arming, stable bit rate per burst, single-scenario gate replay, pre-silicon ASIC/bring-up/SDF results, and [open bugs](BUGS.md).

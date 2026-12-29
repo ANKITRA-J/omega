@@ -1,5 +1,13 @@
 # Local release verification
 
+## Local CI replay through `2f61b1e`
+
+The [replay record](../docs/ci-replay.md) separates hosted results, local reruns and checks on the archived layout. The Icarus 12 exit fix (`30b8c79`) passed the digital workflow. Applying a 12.5% Metal3 reserve in CI (`2f61b1e`) cleared the three units of overflow in the runner database. Neither change modifies the frozen core.
+
+**Strict device LVS and VPWR still fail.** Matching resistor classes in scratch exposed a further width difference in both SRAMs (0.20 versus 0.26 µm). The four reference-only cells are instantiated. Magic's 134 overlaps reproduce the same 49 VPWR regions (842.6628 µm²). A static estimate with edited obstruction abstracts leaves IR drop unverified. The official precheck and gate tests passed locally on the frozen layout. A fresh hosted build remains unverified.
+
+## Historical digital checkout
+
 A detached local checkout at `eb93fda` supplied the source for the digital suites below. The checkout had no generated simulator, FPGA images, original GDS or lab connection. The [recording script](../docs/video_script.md) uses the same programs. No new board run or physical implementation was performed.
 
 | Check | Result |
@@ -32,6 +40,6 @@ All six [post-route timing summaries](board_60mhz/#timing) satisfy the internal 
 
 ## Integrity and scope
 
-The [root commands](../README.md#reproduction) cover seven inventories with 516 entries including extensions. The separate [paper inventory](../paper/sources.sha256) overlaps with these sources. The publication check validates the [current report](../paper/Omega.pdf), its citations and a deterministic rebuild.
+The [root commands](../README.md#reproduction) cover ten evidence inventories with 536 entries including the three additional experiments. The separate [paper inventory](../paper/sources.sha256) overlaps with these sources. The publication check validates the [current report](../paper/Omega.pdf), its citations and a deterministic rebuild.
 
 In the original workspace, `python3 verification/bench/freeze.py` separately confirmed the filled GDS digest beginning `70f155b9`. The file itself remains outside Git. See the [open checks](../README.md#limitations-and-open-issues) for the failed strict LVS and VPWR checks and the unresolved IR drop.

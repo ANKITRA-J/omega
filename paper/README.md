@@ -2,6 +2,8 @@
 
 [Omega.pdf](Omega.pdf) is a 21-page author report with eight figures. The [claim index](AUDIT.md) links each page to the archived observations, assumptions and open checks. The [development disclosure](../AI_USE.md) describes agent assistance. There has been no independent peer review.
 
+Section 11 distinguishes the original VPWR and strict device LVS failures from the [scratch diagnostics](../docs/ci-replay.md#what-the-sram-diagnostics-establish). That record also covers `30b8c79` (Icarus 12) and `2f61b1e` (12.5% Metal3 reserve in CI). The new comparisons do not replace the frozen layout or verify IR drop.
+
 ## Offline build
 
 Use Python 3.11 or newer, ReportLab 4.4.10 and pypdf (tested with 6.21.4). Run from the repository root.

@@ -246,7 +246,7 @@ $ Filled GDS   SHA-256
 The project adapted the power-grid plugin and stripe extension from Tiny Tapeout's SRAM example, which credits Ken Pettit [4]. Omega uses a five-memory floorplan. The comparison above checks their connections at the boundary. The strict device comparison includes their interiors and failed. Section 11 separates that result from routing and timing.
 
 # 11   Extracted timing and open checks
-@ reports/extracted.csv reports/final-checks.json reports/board/sta_derate_check/README.md reports/competition/timed.log reports/sram-controls.json reports/power-warnings.log reports/final-lvs.json reports/board/sta_derate_check/check_fast.tcl
+@ reports/extracted.csv reports/final-checks.json reports/board/sta_derate_check/README.md reports/competition/timed.log reports/sram-controls.json reports/power-warnings.log reports/final-lvs.json reports/board/sta_derate_check/check_fast.tcl docs/ci-replay.md
 
 ## 11.1   Three corners at 16.666 ns
 
@@ -266,9 +266,9 @@ The gate-level replay exercised one SPI mode 0 scenario. It checked 257 frames a
 
 ## 11.2   Two unresolved failures
 
-The ground grid passed and the positive supply grid failed. None of the 49 reported VPWR obstruction regions intersected the source SRAM Metal4 drawing geometry in the separate geometry audit. This leaves power connectivity and current capacity unresolved. IR drop has not been verified.
+VGND passed and VPWR failed. The union of 134 Magic overlaps matched all 49 OpenROAD regions (842.6628 µm²) with zero area difference. The stripes cross Metal4 obstructions between supply pins but no SRAM Metal4 drawing. Trimming only those obstructions in a copy allowed a nominal 23.822 mW static model to run. It estimated a maximum 0.244 mV supply drop and 0.236 mV ground rise. IR drop remains unverified on the original design.
 
-Strict layout versus schematic comparison failed. Isolated SRAM tests reproduced a resistor-class mismatch in RSC_IHPSG13_CDLYX1_DUMMY. The run skipped higher-level comparisons. IHP issue 239 describes a related problem in SG13G2 [5]. The process variant differs, so the issue cannot establish equivalence for this layout.
+Strict device LVS failed at a resistor class in RSC_IHPSG13_CDLYX1_DUMMY. Mapping the classes in a copy matched that cell and detected a rewired terminal. Both SRAMs still fail. Metal2 and Metal3 array segments measure 0.20 µm in layout versus 0.26 µm in the schematic. The four cells present only in the reference hierarchy are instantiated. Their local transistor patterns agree after flattening. IHP issue 239 concerns a different process, SG13G2 [5].
 
 # 12   FPGA timing and evidence provenance
 @ reports/board_60mhz/README.md reports/board_60mhz/evidence.sha256 reports/board_60mhz/bitstreams.sha256 reports/board_links/evidence.sha256 reports/board/README.md reports/competition/arty-bus.json reports/arty-link.json fpga/arty_clock.v src/project.v reports/board_60mhz/xdc/arty_bus.xdc reports/board_60mhz/xdc/arty_peer.xdc reports/board_60mhz/wrappers/arty_bus_60.v reports/board_60mhz/wrappers/build_60.tcl reports/board_60mhz/wrappers/build_60b.tcl

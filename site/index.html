@@ -455,8 +455,8 @@
   <section id="open" class="warn-box">
     <h2>Open Issues &amp; Honest Scope</h2>
     <ul>
-      <li><strong>Strict device LVS failed.</strong> Isolated SRAM controls reproduced a resistor-class mismatch in <code>RSC_IHPSG13_CDLYX1_DUMMY</code>; parent and top comparisons were skipped. Upstream <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP-Open-PDK#239</a> concerns SG13G2 and grants no waiver here.</li>
-      <li><strong>VPWR power grid failed; IR drop unverified.</strong> VGND passed. The 49 obstruction warnings showed zero direct intersections with source SRAM Metal4 geometry, leaving the power-grid issue open.</li>
+      <li><strong>Strict device LVS failed.</strong> Both SRAMs fail at a resistor-class mismatch. Matching the classes in scratch exposed a second difference in array widths (0.20 µm drawn, 0.26 µm in CDL). <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP issue 239</a> concerns SG13G2 and grants no waiver here.</li>
+      <li><strong>VPWR failed. VGND passed. IR drop remains unverified.</strong> Magic’s 134 overlaps merge into the 49 VPWR regions (842.6628 µm²), with no SRAM Metal4 drawing underneath. The <a href="../docs/ci-replay.md">diagnostic grid solve</a> required edited obstructions.</li>
       <li><strong>External timing and wire peers.</strong> Pmod, UART, and LED board delays and FT2232H wire baud remain unmeasured. CAN used single-ended logic return on <code>JA3→BCM9→JB3</code>; USB, ARP, and concurrent I²C/SPI peers resided inside the FPGA.</li>
       <li><strong>Blind-30 and pre-silicon limits.</strong> Raw Blind-30 grade remains <code>15/30</code> alongside the post-disclosure <code>30/30</code> audit. The Tiny Tapeout bring-up script and SPI mux sweep are simulated pre-silicon checks, not fabricated chip measurements.</li>
       <li><strong>Agent assistance disclosure.</strong> Architecture, verification goals, and release criteria were human-directed; agents assisted with RTL, firmware, tests, proofs, scripts, and writing. See <a href="../AI_USE.md">AI_USE.md</a>.</li>
