@@ -1,52 +1,67 @@
 # [Omega](https://github.com/ANKITRA-J/omega)
 
-[`IHP SG13CMOS5L`](docs/build.md) [`Tiny Tapeout 8×4`](info.yaml) [`ASIC 60 MHz · 3 corners`](reports/extracted.csv) [`Arty A7-35T 60 MHz · 182/182`](reports/board_60mhz/) [`Mutants · 0 unexplained`](reports/competition/priority3/summary.log) [`Apache-2.0`](LICENSE)
+**Four-engine programmable I/O processor on Tiny Tapeout 8×4 (`IHP SG13CMOS5L`).**
 
-Omega is a programmable I/O processor. Four engines exchange bytes and measured intervals through queues. A hardware guard checks each pin update. In **six fault trials at 60 MHz**, it blocked a forbidden drive while concurrent I²C and SPI transfers delivered the expected bytes.
+Private 256-word instruction stores per engine, interval-carrying queues, and a hardware pin guard. In **six fault trials at 60 MHz** on an Arty A7-35T, the guard blocked a forbidden drive while concurrent I²C and SPI transfers delivered the expected bytes.
 
-The filled ASIC layout met **60 MHz at three extracted corners** with ±5% derating. Strict device LVS and the VPWR grid check failed. IR drop remains unverified.
+| ASIC Timing (Extracted) | Arty A7-35T (60 MHz) | Mutation Closure | Feed Bench (RTL) | Open Physical Checks |
+|---|---|---|---|---|
+| **60.0 MHz** · 3 corners<br>±5% derate · min hold +16.9 ps | **182 / 182** records<br>5 live wrappers on `pi3` | **2,873** mutants<br>2,725 killed · 148 equiv | **305 clk** (5.083 µs)<br>0 jitter · 1,024 replies | **2 open**<br>Strict LVS & VPWR · IR unverified |
+
+> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md)
+
+---
 
 ## Start here for judges
 
-| Question | Evidence | What to look for |
+| Question | Primary link | What you will see |
 |---|---|---|
-| How does it work? | [Technical paper](paper/Omega.pdf) · [Architecture and ISA](docs/architecture.md) | Private instruction stores, interval measurements and pin ownership |
-| What ran on hardware? | [Live 60 MHz Arty logs](reports/board_60mhz/) · [Results](#60-mhz-on-pi3) | Five workloads, physical signal paths and FPGA peers |
+| How does it work? | [Technical paper](paper/Omega.pdf) · [Architecture](docs/architecture.md) | 21-page report, private SRAMs, interval queues and guard rules |
+| What ran on hardware? | [Live 60 MHz logs](reports/board_60mhz/) · [Results](#60-mhz-on-pi3) | Five workloads on `pi3`, physical paths and FPGA peers |
 | What is proved? | [Formal proofs](formal/bounds/) · [Verification](#verification) | Release on the deciding edge and conditional queue isolation |
-| Can the frozen core handle new tasks? | [Extra protocols](reports/extensions/) · [Blind-30 archive](reports/blind30/) | Eight matched three-protocol simulations and both exam grades |
-| How can I check it? | [Claim audit](paper/AUDIT.md) · [Interactive showcase](site/index.html) · [Reproduction](#reproduction) | Offline viewer, ISA tool, page-by-page sources and checksums |
-| What remains open? | [Limitations and open issues](#limitations-and-open-issues) · [AI disclosure](AI_USE.md) | Physical checks, experiment boundaries and agent assistance |
+| What else can the frozen core do? | [Extra protocols](reports/extensions/) · [Blind-30](reports/blind30/) | HDLC, 1553B, SWD pairs, feed bench and both exam grades |
+| Interactive viewer & checks? | [Showcase page](site/index.html) · [Claim audit](paper/AUDIT.md) | Offline plot viewer, 16-bit ISA tool, hashes and PDF check |
+| What remains open? | [Limitations](#limitations-and-open-issues) · [Open issues](BUGS.md) | Strict device LVS, VPWR, IR drop and experiment boundaries |
 
-| [Filled ASIC layout](#asic-timing-and-layout) | [Concurrent veto in RTL simulation](reports/competition/concurrent.csv) |
+| Filled ASIC layout (`IHP SG13CMOS5L`) | Concurrent veto (`RTL simulation`) |
 |---|---|
 | [![Filled layout with four instruction memories and one trace memory](reports/final-layout.png)](reports/final-layout.png) | [![P7 releases at IRQ while SPI and I²C continue](reports/competition/concurrent.svg)](reports/competition/concurrent.svg) |
-| [10/10 precheck](reports/final-precheck.xml) · [Zero routing and antenna violations](reports/final-checks.json) | [Paired simulation](verification/bench/concurrency.py) · P7 releases at sample 2,197 while P0–P6 match the control each cycle |
+| [10/10 precheck](reports/final-precheck.xml) · [Zero DRC & antenna errors](reports/final-checks.json) | [Paired sim](verification/bench/concurrency.py) · P7 releases at cycle 2,197; P0–P6 match control |
 
-**Arty captures at 60 MHz** · [CAN acknowledgment](docs/figures/can.svg) · [USB line states](docs/figures/usb.svg) · [ARP byte map](docs/figures/arp.svg) · [UART sweep](docs/figures/uart.svg) · [Fault timing](docs/figures/veto.svg) · [Demo script](docs/video_script.md)
+<details>
+<summary><strong>Preview capture &amp; experiment plots</strong> (CAN, USB, ARP, UART, Veto, Feed latency, SPI mux)</summary>
+
+<br>
+
+- **60 MHz Arty captures** — [CAN](docs/figures/can.svg) · [USB](docs/figures/usb.svg) · [ARP](docs/figures/arp.svg) · [UART](docs/figures/uart.svg) · [Veto](docs/figures/veto.svg) · [Figure notes](docs/figures/README.md) · [Demo script](docs/video_script.md)
+- **Feed-to-order latency (RTL sim)** — [![Feed latency histogram](reports/feed_bench/latency.svg)](reports/feed_bench/latency.svg)
+- **SPI mode 0 external delay budget (SDF gate-level)** — [![SPI mux delay budget](reports/tt_mux_timing/mux_budget.svg)](reports/tt_mux_timing/mux_budget.svg)
+
+</details>
+
+---
 
 ## Hardware experiments
 
 ### 60 MHz on pi3
 
-**182/182 records** met the test scripts’ criteria, including deliberate faults and expected silence. Five wrappers used the same frozen core. The sixth build, `arty_bus`, has timing results only because JD was unconnected on pi3.
+**182/182 records** met the test scripts’ criteria on an Arty A7-35T (`XC7A35T`), including deliberate faults and expected silence. Five wrappers ran the same frozen core; the sixth (`arty_bus`) has timing evidence only because JD was unconnected on `pi3`.
 
-| Raw records | Cases | Measured result | Signal path |
+| Workload | Cases | Measured result | Signal path |
 |---|---:|---|---|
-| [Concurrent veto](reports/board_60mhz/pi3-veto-60mhz.jsonl) | 18/18 | Six rates from 57.6 kbaud to 1 Mbaud, each tested before, during and after a fault with re-arming between trials. Both transfers active at every fault IRQ. No forbidden P7 drive. | Pi UART and JA host SPI. I²C, SPI and P7 peers in the FPGA. |
-| [UART to SPI](reports/board_60mhz/pi3-link-60mhz.jsonl) | 30/30 | 26 accepted, four rejected. Twelve pattern and fault trials at 1 Mbaud passed. | Pi UART and host SPI. FPGA readback of JD pads. |
-| [CAN Mode 1](reports/board_60mhz/pi3-can-60mhz.jsonl) | 39/39 | 16 ACKs of 120 clocks at 500 kbit/s. 23 silent cases including all 15 single CRC-bit flips. | One single-ended copper return, JA3 → BCM9 → JB3. |
-| [USB low-speed IN](reports/board_60mhz/pi3-usb-60mhz.jsonl) | 72/72 | 28 responses including retries, 44 silent inputs. Turnaround 141–143 clocks at 1.5 Mb/s. | Digital host in the FPGA. |
-| [Ethernet ARP](reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl) | 23/23 | Six 72-byte replies with verified FCS, 17 drops. Each reply took 3,456 clocks at 10 Mb/s. | Digital wire peer in the FPGA. |
+| [Concurrent veto](reports/board_60mhz/pi3-veto-60mhz.jsonl) | 18/18 | 57.6 kbaud–1 Mbaud (clean, veto, restart); both transfers active at every IRQ; zero forbidden P7 drives | Pi UART + JA SPI; I²C, SPI & P7 peers in FPGA |
+| [UART to SPI](reports/board_60mhz/pi3-link-60mhz.jsonl) | 30/30 | 26 accepted, 4 rejected; 12/12 pattern and fault trials at 1 Mbaud passed | Pi UART + JA SPI; FPGA readback of JD pads |
+| [CAN Mode 1](reports/board_60mhz/pi3-can-60mhz.jsonl) | 39/39 | 16 ACKs (120 clocks, 500 kbit/s); 23 silent including all 15 single CRC-bit flips | Single-ended copper `JA3 → BCM9 → JB3` |
+| [USB low-speed IN](reports/board_60mhz/pi3-usb-60mhz.jsonl) | 72/72 | 28 replies including retries, 44 silent; turnaround 141–143 clocks at 1.5 Mb/s | Digital host peer in FPGA |
+| [Ethernet ARP](reports/board_60mhz/pi3-arp-60mhz-10mbps.jsonl) | 23/23 | 6 replies (72 B, verified FCS, 3,456 clocks at 10 Mb/s), 17 drops | Digital wire peer in FPGA |
 
-**Reading the counters.** The peer counted 82 clocks of I²C activity before IRQ. The veto trace `0x2c180613` identifies cause 2, engine 3, PC 6. The CAN ACK started four clocks into its slot (66.7 ns, 3.3% of a bit) and overlapped the nominal delimiter, which sampled recessive. The [UART runner](reports/board_60mhz/scripts/pi3_link_60.py) allowed valid CRCs or a specific rejection above 1.25 Mbaud. The 1.260 Mbaud request passed and 1.275 Mbaud was rejected. Wire baud was not independently scoped.
-
-The [36 MHz campaign](reports/board_links/) recorded 137/137 cases across CAN, USB and ARP. At six clocks per bit, the ARP replies and cycle counts were identical at [36 MHz](reports/board_links/builds/arty_arp_peer_result.json) and [60 MHz](reports/board_60mhz/timing/arty_arp_timing_setup.rpt). The configured clocks give 6 and 10 Mb/s respectively.
+> **Key notes:** IRQ fired at I²C count `82` (`trace 0x2c180613`: cause 2, E3, PC 6). CAN ACK started `+4` clocks (`66.7 ns`, 3.3% of a bit) into its slot; delimiter sampled recessive. Requested UART rate `1.260 Mbaud` passed and `1.275 Mbaud` rejected (wire baud was not independently scoped). The earlier [36 MHz campaign](reports/board_links/) recorded **137/137** cases with byte-identical ARP replies at 6 clocks/bit (`6 Mb/s` vs `10 Mb/s`).
 
 ### FPGA timing comparison
 
-[openXC7 estimates](docs/arty.md) used 25 MHz for link and veto and 36 MHz otherwise. [Vivado 2026.1 timing reports](reports/board_60mhz/timing/) used 60.0 MHz for every build under the Enterprise 60-day evaluation license. The frequency columns are timing projections.
+[Vivado 2026.1](reports/board_60mhz/timing/) targeted **60.0 MHz** on every build (Enterprise 60-day evaluation license). [openXC7 estimates](docs/arty.md) targeted 25 MHz (link, veto) or 36 MHz (others). All six Vivado builds met internal setup and hold with zero unconstrained internal endpoints; `.bit` files stay outside Git with [full SHA-256 digests](reports/board_60mhz/bitstreams.sha256) and [five JSON inputs](reports/board_60mhz/inputs/) archived.
 
-| Wrapper | openXC7 estimate (MHz) | Vivado estimate (MHz) | Setup slack (ns) | Hold slack (ns) |
+| Wrapper | openXC7 est. (MHz) | Vivado est. (MHz) | Setup slack (ns) | Hold slack (ns) |
 |---|---:|---:|---:|---:|
 | Bus | 47.83 | 60.08 | +0.021 | +0.036 |
 | Link | 50.05 | 60.50 | +0.138 | +0.015 |
@@ -55,131 +70,126 @@ The [36 MHz campaign](reports/board_links/) recorded 137/137 cases across CAN, U
 | ARP | 41.99 | 61.81 | +0.487 | +0.021 |
 | USB | 41.77 | 62.21 | +0.591 | +0.024 |
 
-All six met internal setup and hold constraints with zero unconstrained internal endpoints. The [timing summary](reports/board_60mhz/#timing) lists the external delay counts per build. The 62.21 MHz USB figure is a slack-based estimate. All five Vivado workloads ran at 60.0 MHz.
+<details>
+<summary><strong>Earlier 25 MHz Arty campaign &amp; concurrent veto (openXC7, <code>pi3</code>)</strong></summary>
 
-The archive includes [six full bitstream digests](reports/board_60mhz/bitstreams.sha256), [five JSON inputs](reports/board_60mhz/inputs/) and the [board scripts](reports/board_60mhz/scripts/). The `.bit` files remain outside Git.
+<br>
 
-### Pi to Arty burst transfer at 25 MHz
-
-The host was a Raspberry Pi on `ps1.fpgas.online` node `pi3` connected to an Arty A7-35T (XC7A35T, IDCODE `0x362d093`). The [programming record](reports/board/README.md) reports 100% SRAM loading and DONE for the standalone and link images. Their [SHA-256 values](reports/competition/bitstreams.sha256) begin with `cb033346` and `fd00d3d0`. The 100 MHz oscillator drives a PLL supplying 25 MHz. The [board guide](docs/arty.md) documents the connections and build estimates.
-
-The host drove mode 0 SPI through JA1–4, arm and fault injection through JA7–8, and UART through A9 via `/dev/ttyUSB1`. With no `/dev/spidev*`, it generated SPI in userspace with gpiozero or lgpio. A wake byte and a training byte precede eight payload bytes. In the fault trial, the wrapper flips the sampled copy of return bit 19. A successful trial requires the corresponding CRC change. The host disarms and reloads for recovery.
+The earlier [25 MHz burst campaign](reports/board/README.md) (`IDCODE 0x362d093`, image digests beginning `cb033346` and `fd00d3d0`) used userspace SPI over JA1–4 and UART over `/dev/ttyUSB1`.
 
 | Measurement | Observed result | Evidence |
 |---|---|---|
-| Valid transfers | 1,309/1,309 bursts, 10,472 payload bytes, zero recorded errors or retries | [Six-log inventory](reports/board/README.md) |
-| Out-of-range requests | 27/27 rejected, all with frozen status `0x9bbd0050` and E0–E3 codes 13, 11, 11, 9 | [Rate sweep](reports/board/pi3-rate-ceiling.jsonl) · [Fine sweep](reports/board/pi3-cliff-fine.jsonl) · [Extended run](reports/board/pi3-extended.jsonl) |
-| Boundary payloads and endurance | 72/72 pattern trials and 1,050/1,050 endurance bursts, included in the total | [Extended run](reports/board/pi3-extended.jsonl) |
-| Recovery | 115,200 baud passed after a 921,600 rejection and after trace wrap at 4,800 (`0x90`). Disarm, re-arm and final disarm probes passed. | [Runner](reports/board/scripts/pi3_extended.py) · [Probe records](reports/board/pi3-rate-ceiling.jsonl) |
+| Valid transfers | 1,309/1,309 bursts (10,472 payload bytes, 0 errors/retries) | [Six-log inventory](reports/board/README.md) |
+| Out-of-range requests | 27/27 rejected (`0x9bbd0050`; E0–E3 codes 13, 11, 11, 9) | [Rate](reports/board/pi3-rate-ceiling.jsonl) · [Fine](reports/board/pi3-cliff-fine.jsonl) · [Extended](reports/board/pi3-extended.jsonl) |
+| Boundary & endurance | 72/72 patterns and 1,050/1,050 endurance bursts (included above) | [Extended run](reports/board/pi3-extended.jsonl) |
+| Recovery | 115,200 baud passed after 921,600 reject and trace wrap (`0x90`) | [Runner](reports/board/scripts/pi3_extended.py) |
 
-The [offline audit](verification/board_audit.py) recomputes 1,306 valid CRC pairs and checks 26 full rejection records. Two paired recovery entries retain status and live verdicts for three more valid transfers and one rejection. Their CRC pairs cannot be recomputed from the saved records.
+The [offline audit](verification/board_audit.py) recomputes 1,306 valid CRC pairs and 26 full rejections; four recovery entries retain status/verdict without raw CRC pairs.
 
 ![Full requested baud sweep and expanded 500k to 550k transition region](reports/board/pi3-cliff.svg)
 
-Each point is a distinct requested UART rate. The fastest observed pass was **520,000** (48.08 clocks/bit). The lowest observed rejection was **525,000** (47.62 clocks/bit). The [E1 configuration](tools/demo.py) sets a minimum of 24 clocks per half-bit, giving 25 MHz / 48 = **520,833.33 baud**. The highest pass is 0.16% below that bound. The measurements bracket the transition. They do not establish a continuous pass band or measure the UART clock independently.
+Fastest observed pass: **520,000 baud** (`48.08` clocks/bit, 0.16% below the `25 MHz / 48 = 520,833.33` bound). Lowest observed rejection: **525,000 baud** (`47.62` clocks/bit).
 
-### Concurrent operation and fault containment
+In the [25 MHz concurrent veto run](reports/board/pi3-concurrent-veto.jsonl) (image `ac8539bf…`, openXC7 estimate `44.42 MHz`), **12/12 cases** passed across 57.6k–460.8k baud with SPI reply `0xa5c325`, I²C address `0xa4`, both ACKs low, one STOP, 230-clock stretch, zero forbidden P7 drives, IRQ at I²C count `82`, clean status `0x00000094`, and veto status `0x20000054` (`trace 0x2c180613`).
 
-The separate [omega_arty_veto wrapper](reports/board/veto_wrapper/arty_veto.v) placed an I²C target, SPI controller and P7 monitor beside the frozen RTL on the same FPGA. The Pi supplied real host and UART traffic. The [archived run](reports/board/pi3-concurrent-veto.jsonl) identifies image `ac8539bf…`. Its [openXC7 estimate](reports/board/README.md) was 44.42 MHz for the 25 MHz target.
+</details>
 
-Clean, veto and recovery passed at each of 57,600, 115,200, 230,400 and 460,800 baud. The [host program](reports/board/veto_wrapper/pi3_veto_run.py) read a 128-bit peer capture for each case.
+---
 
-| Observation | All 12 cases | Four veto cases |
-|---|---|---|
-| SPI and I²C | SPI reply `0xa5c325`, I²C address byte `0xa4` and exact payload, both ACK samples low, one STOP | IRQ asserted during both transfers |
-| Stretch and pin protection | 230-clock stretch, maximum SCL gap 303 clocks, zero forbidden P7 drives observed | IRQ at count 82 of the wrapper's I²C-active counter |
-| Fault state | Clean and recovery status `0x00000094` | Status `0x20000054`, frozen trace `0x2c180613`, cause 2, engine 3, PC 6 |
+## Additional experiments (separate from board totals)
 
-The board firmware adds two timing instructions before the fault. The [RTL example](reports/competition/README.md) records PC 4. The FPGA records PC 6. The FPGA peer reports transaction fields and flags. Only the paired RTL simulation compares every cycle.
-
-## Design
-
-The [frozen design](docs/architecture.md) at `554737d` occupies an 8 × 4 Tiny Tapeout slot on IHP SG13CMOS5L. Each engine executes 16-bit instructions from its own 256-word SRAM. A receiver can measure a bit period and queue it with a byte. A second engine can then schedule output edges without a host interrupt. The guard enforces pin ownership, open-drain restrictions and configured timing limits. A 512-word circular trace records the engine, instruction address and cause of a fault.
-
-The frozen Verilog top remains `tt_um_ankitraj_interval` to preserve the 60 MHz checkpoint. Simple Verilog identifiers exclude the hyphen in author `ANKITRA-J`.
-
-The [firmware](firmware/) includes four SPI modes, UART, an I²C write with clock stretching and pulse measurement. The [application matrix](reports/competition/README.md) distinguishes interactive responders, finite waveforms and replay. The [burst generator](tools/stream.py) selects lengths from 1 to 256 bytes at assembly time. Training measures the incoming period once per burst.
-
-### Interactive protocol firmware
-
-Three [firmware images](docs/links.md) respond to external inputs on the unchanged 60 MHz RTL. The [digital peer tests](reports/competition/links.log) check both the response and when the chip stays silent.
-
-| Image | Observed in simulation | Remaining scope |
-|---|---|---|
-| CAN 2.0A data frames | 383 correct ACK slots at 125, 250 and 500 kbit/s. No ACK in 221 negative cases | Nominal bit rate, no arbitration or error confinement |
-| USB low-speed interrupt IN | 91 polls exercised retry, DATA0, DATA1 and NAK. 143 invalid or unrelated requests ignored | Preconfigured address and two reports. No enumeration or HID |
-| 10 Mb/s Ethernet ARP | 24 requester-specific replies with new frame checksums. 72 invalid or unmatched requests suppressed | One request per run, aligned digital input and external Manchester XOR. No PHY or IP stack |
-
-The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapper simulation and timing results. The live experiments used separate, instrumented wrappers.
-
-### Additional firmware experiments
-
-[Three single-engine programs](reports/extensions/) check HDLC frames, answer two MIL-STD-1553B transmit commands and read a synthetic SWD target with parity and bounded retry. In [eight matched simulations](reports/extensions/concurrent.txt), all three ran together while E3 attempted to override a driven output. Each of the eight pad values and enables matched its control for all 8,680 samples per pair. The revised paper covers these Verilator experiments separately from the board totals.
-
-### Additional verification and readiness experiments
-
-These three zero-RTL-edit experiments stay separate from the live `pi3` hardware totals above (`182/182` at 60 MHz, `137/137` at 36 MHz, `1,309 + 27 + 12` at 25 MHz).
+All four rows below ran on the frozen RTL/netlist at `554737d` with zero RTL edits and remain strictly separate from the live `pi3` hardware totals above.
 
 | Experiment | Tier | Recorded result | Scope boundary |
 |---|---|---|---|
-| [Feed-to-order micro-benchmark](reports/feed_bench/) | Verilator RTL sim (60 MHz) | `5,120` synthetic 7-byte quotes, `1,024/1,024` replies, `0` false/dropped/wrong; constant `305` clocks (`5.083 µs`), `0` jitter; `0` drive/enable diff vs E3 fault run across `13,763,200` cycles; `4/4` peer controls rejected | Synthetic digital protocol in RTL sim; not an exchange feed, NIC or hardware capture |
-| [Tiny Tapeout bring-up self-test](reports/tt_bringup/) | Pre-silicon Verilator shim | [RP2040 MicroPython host](bringup/tt_host.py) passed verbatim: `0x4f4d`, bad CRC-32 reject, `4×255` SRAM words, `Q0..Q3`, trace wrap, CRC-16 `0x29b1`, veto causes `1–6`, abort/recovery (`28,946,520` clocks) | Mocked `machine.Pin`/`sleep_us`; not run on physical RP2040 or fabricated die |
-| [SPI external mux delay sweep](reports/tt_mux_timing/) | 3-corner SDF gate-level | Host SPI mode 0 round-trip (`ui_in` + `uo_out`): slow **`7.682 ns`**, typ **`9.410 ns`**, fast **`10.464 ns`** (`41` points/corner, Icarus Verilog 13.0) | SPI mode 0 simulated margins only; not silicon mux data or CAN/USB/ARP gate-level |
+| [Feed-to-order micro-benchmark](reports/feed_bench/) | Verilator RTL (60 MHz) | **5,120** synthetic 7-byte quotes, **1,024/1,024** replies, 0 false/dropped/wrong; constant **305 clk (5.083 µs)**, 0 jitter; 0 drive/enable diff vs E3 fault across 13.76M cycles; 4/4 peer controls rejected | Synthetic digital protocol; not an exchange feed, NIC or hardware capture |
+| [Extra protocol suite](reports/extensions/) | Verilator RTL (60 MHz) | HDLC (`104`), MIL-STD-1553B RT (`93`), SWD read-only (`72`) = **269** sessions + **8** matched 3-protocol + E3 veto pairs (8,680 clocks each) | Sampled digital subsets; no analog coupling or full standards stacks |
+| [Tiny Tapeout bring-up self-test](reports/tt_bringup/) | Pre-silicon Verilator shim | [RP2040 MicroPython host](bringup/tt_host.py) passed verbatim: `0x4f4d`, bad CRC-32 reject, `4×255` SRAM words, `Q0..Q3`, trace wrap, CRC-16 `0x29b1`, vetoes `1–6`, recovery (`28,946,520` clk) | Mocked `machine.Pin`/`sleep_us`; not run on physical RP2040 or fabricated die |
+| [SPI external mux delay sweep](reports/tt_mux_timing/) | 3-corner SDF gate-level | Host SPI mode 0 round-trip (`ui_in` + `uo_out`): slow **7.682 ns**, typ **9.410 ns**, fast **10.464 ns** (41 points/corner, Icarus Verilog 13.0) | SPI mode 0 simulated margins only; not silicon mux data or CAN/USB/ARP gate-level |
+
+---
+
+## Design
+
+Each of the four engines executes 16-bit instructions from a private 256-word single-port SRAM and exchanges bytes plus measured intervals over 4-entry FIFOs (`16` entries total). A shared guard checks every pin update for ownership, open-drain limits, and timing rules; a 512×32 circular trace records events and faults.
+
+- **Frozen identifier:** Verilog top remains `tt_um_ankitraj_interval` to preserve the 60 MHz checkpoint (simple identifiers exclude the hyphen in `ANKITRA-J`).
+- **Guides:** [Architecture & ISA](docs/architecture.md) · [Firmware](firmware/) · [Burst generator](tools/stream.py) · [Links & bus adapter](docs/links.md) · [Arty wiring](docs/arty.md)
+
+| Interactive RTL firmware (frozen 60 MHz) | Observed in simulation | Remaining scope |
+|---|---|---|
+| CAN 2.0A data frames | 383 ACKs (125/250/500 kbit/s); 221 silent | Nominal bit rate; no arbitration or error confinement |
+| USB low-speed interrupt IN | 91 polls (retry, DATA0/1, NAK); 143 ignored | Preconfigured address & 2 reports; no enumeration/HID |
+| 10 Mb/s Ethernet ARP | 24 replies with new FCS; 72 dropped | Single request/run, external Manchester XOR; no PHY/IP |
+
+---
 
 ## ASIC timing and layout
 
-[OpenSTA 3.1.0](reports/board/sta_derate_check/README.md) used the filled checkpoint with extracted parasitics, a 16.666 ns clock, early/late derates of 0.95/1.05 and **0.250 ns uncertainty for both setup and hold**. The comparison run changed only hold uncertainty to 0.100 ns. The baseline reproduced [the final extraction](reports/extracted.csv) to six decimal places.
+[OpenSTA 3.1.0](reports/board/sta_derate_check/README.md) evaluated the filled checkpoint with extracted parasitics, a `16.666 ns` clock, `0.95/1.05` derates, and **`0.250 ns` setup/hold uncertainty** (plus a `0.100 ns` hold-uncertainty comparison run).
 
-| Corner | Setup at 0.250 ns (ns) | Hold at 0.250 ns (ns) | Hold at 0.100 ns (ns) | Max-slew warnings |
+| Corner | Setup @ 0.250 ns | Hold @ 0.250 ns | Hold @ 0.100 ns | Max-slew warnings |
 |---|---:|---:|---:|---:|
-| Slow, 1.08 V, 125 °C | +1.206608 | +0.420016 | +0.570016 | 0 |
-| Typical, 1.20 V, 25 °C | +5.986198 | +0.172049 | +0.322049 | 0 |
-| Fast, 1.32 V, −40 °C | +8.527636 | +0.016895 | +0.166895 | 0 |
+| Slow, 1.08 V, 125 °C | +1.206608 ns | +0.420016 ns | +0.570016 ns | 0 |
+| Typical, 1.20 V, 25 °C | +5.986198 ns | +0.172049 ns | +0.322049 ns | 0 |
+| Fast, 1.32 V, −40 °C | +8.527636 ns | +0.016895 ns | +0.166895 ns | 0 |
 
-The [baseline](reports/final-checks.json) has zero setup, hold, slew, capacitance and fanout violations at each corner. The smallest hold margin is **+0.016895 ns**. The **+0.167 ns** fast hold result applies only to the reduced-uncertainty comparison. The archived fast script printed both results before an unsupported trailing command failed in a separate experiment.
+Zero setup, hold, slew, capacitance, fanout, DRC, and antenna violations at every corner. [Precheck](reports/final-precheck.xml) passed **10/10**. [Metal audit](reports/final-metal.txt): `45,078 / 45,078` distinct clusters. [Boundary LVS](reports/final-boundary.txt): match (SRAM interiors excluded). Filled GDS SHA-256: `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`.
 
-[Layout image](reports/final-layout.png) · [Filled GDS](reports/README.md#verification-of-the-filled-layout), SHA-256 `70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2`. Detailed routing finished with zero DRC markers and zero antenna violations. The [Tiny Tapeout precheck](reports/final-precheck.xml) passed 10/10. The [metal audit](reports/final-metal.txt) found 45,078 distinct clusters for 45,078 DEF nets with zero unresolved points, split nets or shared clusters. [Boundary LVS](reports/final-boundary.txt) matched with SRAM interiors excluded.
+---
 
 ## Verification
 
-| Experiment | Outcome and scope |
+| Suite | Outcome and scope |
 |---|---|
-| [Blind-30 at `5a13741`](reports/blind30/README.md) | **15/30 sealed** (89/123 cases). After disclosure, a public-contract checker passed **30/30** (123/123) on identical firmware and rejected **39/39** broken controls. The original windows followed reference timing, including cumulative branch delays and a misclassified Manchester command. The archive preserves both grades and the adaptive launch assumptions. These were synthetic agent-authored simulation tasks with no external jury. |
-| [Functional campaigns](reports/competition/README.md) | 100,000 simulated mode 0 SPI exchanges and 10,000 paired fault trials on a separate UART-to-SPI workload. The [gate replay](reports/competition/timed.log) covers 257 SPI frames per extracted corner in one scenario. |
-| [Mutation and formal checks](reports/competition/priority3/README.md) | Of 2,873 selected mutants across five modules, simulation detected 2,725 and proofs classified the other 148 as equivalent under stated assumptions. |
-| [Guard and queue proofs](formal/bounds/) | Release on the deciding edge, six reachable veto causes and four per-destination queue proofs under equal traffic to the selected queue. |
-| [Checker audit](reports/meta-check.txt) | Eight isolated forced-acceptance tests detected, zero escapes. Each unmodified test passed first. The [probes](verification/meta_probes.py) use small connectivity and timing fixtures. This measures sensitivity to these faults only. |
+| [Blind-30 at `5a13741`](reports/blind30/README.md) | **15/30 sealed** (89/123 cases). Post-disclosure contract checker passed **30/30** (123/123) on identical firmware and rejected **39/39** broken controls. Both grades preserved; synthetic agent-authored tasks. |
+| [Functional campaigns](reports/competition/README.md) | 100,000 simulated mode 0 SPI exchanges, 10,000 paired fault trials, and [gate-level replay](reports/competition/timed.log) of 257 SPI frames per extracted corner. |
+| [Mutation & formal](reports/competition/priority3/README.md) | Of 2,873 selected mutants across five modules: **2,725** killed, **148** formally proven equivalent, **0** unexplained. |
+| [Guard & queue proofs](formal/bounds/) | Release on the deciding edge, six reachable veto causes, and four per-destination queue proofs under equal destination traffic. |
+| [Checker audit](reports/meta-check.txt) | 8/8 forced-acceptance probes detected, zero escapes on small connectivity/timing fixtures. |
+
+---
 
 ## Limitations and open issues
 
-- **Strict device LVS failed.** [Isolated SRAM tests](reports/sram-controls.json) reproduced the resistor-class mismatch in `RSC_IHPSG13_CDLYX1_DUMMY`. The [strict run](reports/final-lvs.json) skipped parent and top-level comparisons. [IHP-Open-PDK #239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns SG13G2 and grants no waiver here.
-- **VPWR failed.** VGND passed. The [49 obstruction warnings](reports/power-warnings.log) had zero direct intersections with source SRAM Metal4 geometry. IR drop remains unverified.
-- **External timing.** Pmod, UART and LED board delays are unspecified. Connector timing and FT2232H wire baud remain unmeasured. The earlier openXC7 estimates use an incomplete clock-delay model.
-- **Interoperability.** CAN used one clock and no differential transceiver. USB had no PHY or PC enumeration. ARP had no Ethernet PHY or RJ45 peer. JD had no external peripheral or independent analyzer. No board video was available.
-- **Coverage.** The host re-arms bounded transfers. Training assumes a stable bit period within each burst. Gate-level replay covers one SPI scenario at three corners. The ASIC results are pre-silicon. See [open engineering issues](BUGS.md).
+- **Strict device LVS failed.** [Isolated SRAM controls](reports/sram-controls.json) reproduced the resistor-class mismatch in `RSC_IHPSG13_CDLYX1_DUMMY`; parent and top comparisons were skipped. [IHP-Open-PDK #239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) concerns SG13G2 and grants no waiver here.
+- **VPWR failed; IR drop unverified.** VGND passed. The [49 obstruction warnings](reports/power-warnings.log) had zero direct intersections with source SRAM Metal4 geometry.
+- **External timing unmeasured.** Pmod, UART, LED board delays, connector setup/hold, and FT2232H wire baud remain unmeasured; openXC7 uses an incomplete clock-delay model.
+- **Interoperability limits.** CAN used one clock and no differential transceiver; USB had no PHY/enumeration; ARP had no Ethernet PHY/RJ45; JD had no attached peripheral; no board video is archived.
+- **Coverage & pre-silicon scope.** Bounded host re-arming, stable bit rate per burst, single-scenario gate replay, pre-silicon ASIC/bring-up/SDF results, and [open bugs](BUGS.md).
+
+---
 
 ## Reproduction
 
-Run these commands from the repository root with Git history through `554737d`, Python 3.11 and `shasum`. Run the three board manifests in their archive directories. The other manifests use repository-relative paths. The [paper guide](paper/) lists the build dependencies. The standalone audit also runs on Python 3.9.
+Quick offline audit from the repository root (Python 3.9+ for `audit.py`; Python 3.11+, ReportLab 4.4.10 and pypdf for `make -C paper check`):
 
 ```sh
 git diff --exit-code 554737d -- src spec reports/final-checks.json
-shasum -a 256 -c reports/design.sha256
-shasum -a 256 -c reports/competition/evidence.sha256
-shasum -a 256 -c reports/blind30/evidence.sha256
-(cd reports/board && shasum -a 256 -c evidence.sha256)
-(cd reports/board_links && shasum -a 256 -c evidence.sha256)
-(cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
-shasum -a 256 -c reports/extensions/evidence.sha256
-shasum -a 256 -c reports/feed_bench/evidence.sha256
-shasum -a 256 -c reports/tt_bringup/evidence.sha256
-shasum -a 256 -c reports/tt_mux_timing/evidence.sha256
 shasum -a 256 -c paper/sources.sha256
 python3 paper/audit.py
 make -C paper check
 ```
 
-The [audit](paper/audit.py) runs the following individual checks. Run them separately for detailed output.
+<details>
+<summary><strong>All 11 SHA-256 manifests &amp; full simulator replay commands</strong></summary>
+
+<br>
+
+```sh
+shasum -a 256 -c reports/design.sha256
+shasum -a 256 -c reports/competition/evidence.sha256
+shasum -a 256 -c reports/blind30/evidence.sha256
+shasum -a 256 -c reports/extensions/evidence.sha256
+shasum -a 256 -c reports/feed_bench/evidence.sha256
+shasum -a 256 -c reports/tt_bringup/evidence.sha256
+shasum -a 256 -c reports/tt_mux_timing/evidence.sha256
+(cd reports/board && shasum -a 256 -c evidence.sha256)
+(cd reports/board_links && shasum -a 256 -c evidence.sha256)
+(cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
+```
+
+Individual offline checks run by [paper/audit.py](paper/audit.py):
 
 ```sh
 python3 verification/bench/audit_results.py
@@ -188,7 +198,7 @@ python3 verification/board_audit.py
 python3 docs/figures/pi3.py --check
 ```
 
-To test the links, replay the two Blind-30 checks and audit the checkers, use Icarus Verilog with vvp, Verilator 5.054 or newer, a C++20 compiler and KLayout 0.30.14 in the active Python environment. Run with assertions enabled. The simulator build writes to the ignored build directory.
+Simulation and checker replay (requires Icarus Verilog, Verilator 5.054+, C++20 compiler, KLayout 0.30.14):
 
 ```sh
 python3 verification/board_links_audit.py
@@ -200,6 +210,11 @@ python3 verification/bench/bus.py
 python3 verification/blind30/replay_raw.py
 python3 verification/blind30/spec_audit.py
 python3 verification/meta_check.py
+python3 reports/feed_bench/run.py
+python3 bringup/check.py
+python3 reports/tt_mux_timing/run.py
 ```
 
-The [local release checks](reports/release-check.md) separate archived measurements from reproduced simulations. The [reproduction guide](docs/competition.md) covers the demonstration, negative controls and extended verification commands. See the [board guide](docs/arty.md), [physical build](docs/build.md), [firmware interface](docs/info.md) and [development disclosure](AI_USE.md). Large physical databases and FPGA bitstreams remain local.
+</details>
+
+[Release check](reports/release-check.md) · [Verification guide](docs/competition.md) · [Board guide](docs/arty.md) · [Physical build](docs/build.md) · [Pinout & info](docs/info.md) · [Credits](NOTICE) · [AI disclosure](AI_USE.md)
