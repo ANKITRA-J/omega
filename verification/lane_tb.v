@@ -42,11 +42,14 @@ module lane_tb;
                 if(n!=1) $fatal(1,"truncated image");
             end
             reset=1; tick(); reset=0; start=1; tick(); start=0; #1;
-            for(c=0;c<=2048;c=c+1) begin
-                $fdisplay(g,"%h",{running,pc,fault,tx,rx,flags,kind,dt,period,dt_min,dt_max,margin,
-                    wr,wr?{pin,action}:6'b0,push,push?{dest,token}:34'b0,pop});
-                if(!running) break;
-                tick();
+            // Include the halted sample. Icarus 12 supports named-block exit.
+            begin : sample_program
+                for(c=0;c<=2048;c=c+1) begin
+                    $fdisplay(g,"%h",{running,pc,fault,tx,rx,flags,kind,dt,period,dt_min,dt_max,margin,
+                        wr,wr?{pin,action}:6'b0,push,push?{dest,token}:34'b0,pop});
+                    if(!running) disable sample_program;
+                    tick();
+                end
             end
             if(running) $fatal(1,"engine timeout");
         end
