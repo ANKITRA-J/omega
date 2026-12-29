@@ -108,7 +108,8 @@ def archive():
     for folder, count in (("board", 21), ("board_links", 22)):
         check_manifest(R/folder/"evidence.sha256", count, R/folder)
     board_inputs(check_manifest(BOARD/"evidence.sha256", 52, BOARD))
-    for folder, count in (("competition", 65), ("blind30", 160), ("extensions", 11)):
+    for folder, count in (("competition", 65), ("blind30", 160), ("extensions", 11),
+                          ("feed_bench", 9), ("tt_bringup", 4), ("tt_mux_timing", 7)):
         check_manifest(R/folder/"evidence.sha256", count)
     check_manifest(R/"design.sha256", 185)
     check_manifest(B/"attempt1/manifest.sha256", 30, B/"attempt1")

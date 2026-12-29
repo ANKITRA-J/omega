@@ -14,7 +14,7 @@ The filled ASIC layout met **60 MHz at three extracted corners** with ±5% derat
 | What ran on hardware? | [Live 60 MHz Arty logs](reports/board_60mhz/) · [Results](#60-mhz-on-pi3) | Five workloads, physical signal paths and FPGA peers |
 | What is proved? | [Formal proofs](formal/bounds/) · [Verification](#verification) | Release on the deciding edge and conditional queue isolation |
 | Can the frozen core handle new tasks? | [Extra protocols](reports/extensions/) · [Blind-30 archive](reports/blind30/) | Eight matched three-protocol simulations and both exam grades |
-| How can I check it? | [Claim audit](paper/AUDIT.md) · [Reproduction](#reproduction) | Page-by-page sources, checksums and an offline PDF build |
+| How can I check it? | [Claim audit](paper/AUDIT.md) · [Interactive showcase](site/index.html) · [Reproduction](#reproduction) | Offline viewer, ISA tool, page-by-page sources and checksums |
 | What remains open? | [Limitations and open issues](#limitations-and-open-issues) · [AI disclosure](AI_USE.md) | Physical checks, experiment boundaries and agent assistance |
 
 | [Filled ASIC layout](#asic-timing-and-layout) | [Concurrent veto in RTL simulation](reports/competition/concurrent.csv) |
@@ -116,6 +116,16 @@ The generic [Arty bus adapter](docs/links.md#arty-a7-35t-test-adapter) has wrapp
 
 [Three single-engine programs](reports/extensions/) check HDLC frames, answer two MIL-STD-1553B transmit commands and read a synthetic SWD target with parity and bounded retry. In [eight matched simulations](reports/extensions/concurrent.txt), all three ran together while E3 attempted to override a driven output. Each of the eight pad values and enables matched its control for all 8,680 samples per pair. The revised paper covers these Verilator experiments separately from the board totals.
 
+### Additional verification and readiness experiments
+
+These three zero-RTL-edit experiments stay separate from the live `pi3` hardware totals above (`182/182` at 60 MHz, `137/137` at 36 MHz, `1,309 + 27 + 12` at 25 MHz).
+
+| Experiment | Tier | Recorded result | Scope boundary |
+|---|---|---|---|
+| [Feed-to-order micro-benchmark](reports/feed_bench/) | Verilator RTL sim (60 MHz) | `5,120` synthetic 7-byte quotes, `1,024/1,024` replies, `0` false/dropped/wrong; constant `305` clocks (`5.083 µs`), `0` jitter; `0` drive/enable diff vs E3 fault run across `13,763,200` cycles; `4/4` peer controls rejected | Synthetic digital protocol in RTL sim; not an exchange feed, NIC or hardware capture |
+| [Tiny Tapeout bring-up self-test](reports/tt_bringup/) | Pre-silicon Verilator shim | [RP2040 MicroPython host](bringup/tt_host.py) passed verbatim: `0x4f4d`, bad CRC-32 reject, `4×255` SRAM words, `Q0..Q3`, trace wrap, CRC-16 `0x29b1`, veto causes `1–6`, abort/recovery (`28,946,520` clocks) | Mocked `machine.Pin`/`sleep_us`; not run on physical RP2040 or fabricated die |
+| [SPI external mux delay sweep](reports/tt_mux_timing/) | 3-corner SDF gate-level | Host SPI mode 0 round-trip (`ui_in` + `uo_out`): slow **`7.682 ns`**, typ **`9.410 ns`**, fast **`10.464 ns`** (`41` points/corner, Icarus Verilog 13.0) | SPI mode 0 simulated margins only; not silicon mux data or CAN/USB/ARP gate-level |
+
 ## ASIC timing and layout
 
 [OpenSTA 3.1.0](reports/board/sta_derate_check/README.md) used the filled checkpoint with extracted parasitics, a 16.666 ns clock, early/late derates of 0.95/1.05 and **0.250 ns uncertainty for both setup and hold**. The comparison run changed only hold uncertainty to 0.100 ns. The baseline reproduced [the final extraction](reports/extracted.csv) to six decimal places.
@@ -161,6 +171,9 @@ shasum -a 256 -c reports/blind30/evidence.sha256
 (cd reports/board_links && shasum -a 256 -c evidence.sha256)
 (cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
 shasum -a 256 -c reports/extensions/evidence.sha256
+shasum -a 256 -c reports/feed_bench/evidence.sha256
+shasum -a 256 -c reports/tt_bringup/evidence.sha256
+shasum -a 256 -c reports/tt_mux_timing/evidence.sha256
 shasum -a 256 -c paper/sources.sha256
 python3 paper/audit.py
 make -C paper check

@@ -418,10 +418,35 @@ The three programs also ran together. While E1 drove P7 low, E3 tried to force i
 
 The guard can deny a drive while independent transfers finish. The proof identifies which inputs must remain equal, and the recorded payloads show what continued in these workloads. The next discriminating tests would introduce a separately clocked CAN node, USB enumeration and a physical Ethernet peer. ASIC release also depends on resolving the power grid and device comparison.
 
-# 19   Reproduction and attribution
-@ AI_USE.md NOTICE reports/board_60mhz/inputs/arp_cases.json reports/board_60mhz/inputs/can_cases_60.json reports/board_60mhz/inputs/link60_frames.json reports/board_60mhz/inputs/usb_cases_60.json reports/board_60mhz/inputs/veto60_frames.json reports/design.sha256 reports/competition/evidence.sha256 reports/blind30/evidence.sha256 reports/extensions/evidence.sha256 docs/figures/pi3.py
+# 19   Feed latency, bring-up and SPI timing
+@ reports/feed_bench/summary.log reports/feed_bench/README.md reports/tt_bringup/host.log reports/tt_bringup/README.md reports/tt_mux_timing/sweep.log reports/tt_mux_timing/README.md
 
-## 19.1   Checking a local copy
+Three additional zero-RTL-edit experiments evaluate deterministic response latency, pre-silicon carrier bring-up and host SPI pad timing on the frozen core at 554737d. None contributes to the physical Arty A7 totals in Section 18.
+
+## 19.1   Synthetic feed-to-order micro-benchmark
+
+Across E0–E3 (82, 106, 22 and 6 words), Omega parses 7-byte big-endian quotes, checks CRC-16/CCITT-FALSE, sequence order, type 0x51, side, price collar (128–191, qualifying 128–159) and size, and emits 2-byte replies on P3. Two Verilator runs at nominal 60 MHz replay 5,120 balanced quotes (seed 0x51a7, 512 per class) across 13,763,200 cycles. Halfway through the burst, E3 executes pin 3 low against P3 owned by E2 in the fault run or nop in the control run.
+
+Both runs produced 1,024 matched responses with zero false, dropped or wrong outputs. Last-strobe latency stayed constant at 305 clocks (5,083.333 ns) with zero jitter (first-strobe: 2,945 clocks, 49,083.333 ns). The IRQ fired at cycle 6,897,733 inside an active reply (trace 0x1c1002ea, cause 1, E3, PC 4). Drive and enable samples matched everywhere; only uo[1] differed. An independent peer rejected 4/4 injected controls (unsolicited, missing, payload, glitch). This tests a synthetic digital stream in RTL simulation, not an exchange feed or NIC.
+
+## 19.2   Pre-silicon bring-up and SPI delay budget
+
+The standalone RP2040 MicroPython driver bringup/tt_host.py ran verbatim through a mocked machine.Pin shim against the Verilated core (60 clocks per modeled microsecond, uio pulled low, zero internal peeks). Over 28,946,520 clocks it passed signature 0x4f4d, bad CRC-32 rejection, four 255-word SRAM readbacks, Q0–Q3 credit retries, trace wrap (511 retained transitions), CRC-16 0x29b1, guard vetoes 1–6 and abort recovery, ending with pins released. Real carrier execution awaits fabricated silicon.
+
+A three-corner SDF gate-level sweep (Icarus Verilog 13.0, 97,473 interconnect, 96 SRAM and 138,217 cell delays, period 16,666 ps, SCLK half-period 49,998 ps, closed master aperture -2,000/+1,000 ps) measured symmetric ui_in + uo_out round-trip delay across 41 points per corner:
+
+|158 115 115 116
+|Extracted corner|Last pass (ps)|First fail (ps)|Scope|
+|nom_slow_1p08V_125C|7,682|7,683|SPI mode 0|
+|nom_typ_1p20V_25C|9,410|9,411|SPI mode 0|
+|nom_fast_1p32V_m40C|10,464|10,465|SPI mode 0|
+
+These simulated margins cover host SPI mode 0 only. Icarus suppresses internal cell timing checks, so the testbench enforces the aperture externally. Bidirectional uio timing, CAN/USB/ARP gate-level timing, package parasitics and measured shuttle mux delays remain outside scope.
+
+# 20   Reproduction and attribution
+@ AI_USE.md NOTICE reports/board_60mhz/inputs/arp_cases.json reports/board_60mhz/inputs/can_cases_60.json reports/board_60mhz/inputs/link60_frames.json reports/board_60mhz/inputs/usb_cases_60.json reports/board_60mhz/inputs/veto60_frames.json reports/design.sha256 reports/competition/evidence.sha256 reports/blind30/evidence.sha256 reports/extensions/evidence.sha256 reports/feed_bench/evidence.sha256 reports/tt_bringup/evidence.sha256 reports/tt_mux_timing/evidence.sha256 docs/figures/pi3.py
+
+## 20.1   Checking a local copy
 
 The RTL and original sign-off summary are pinned to 554737d. The 25 MHz records entered at 150d8b2 and the 36 and 60 MHz records at 0696f2c. The figure code dates to f58524c. The guard and queue proofs are at 172ecfe and the later firmware comparisons at 3379fd4 and eb93fda. Commit 550ac78 restored the bitstream digests and test inputs.
 
@@ -434,11 +459,11 @@ make -C paper check
 
 All five JSON files for the 60 MHz hardware scripts are in reports/board_60mhz/inputs/. The offline audit checks the digest entries, loader CRCs and recorded peer responses. Hardware replay requires matching external bitstreams and the board setup in docs/arty.md. Physical analysis requires the layout database and PDK. For simulation and proof runs see docs/competition.md and formal/bounds/README.md.
 
-## 19.2   Development disclosure
+## 20.2   Development disclosure
 
 I set the architecture, verification goals and release criteria. I co-authored the implementation with agents and reviewed failures and test results. Agents assisted with RTL, firmware, reference models, proofs, FPGA wrappers, board automation, analysis and writing. Separate agents took the examiner and implementation roles in Blind-30. I retained the original grade after reviewing the disagreement. The second audit used disclosed cases. The report has not undergone independent peer review.
 
-## 19.3   Reused engineering work
+## 20.3   Reused engineering work
 
 The Tiny Tapeout template supplied the interface, workflow and test scaffold. The SRAM example supplied a starting point for power distribution, macro declarations and flow settings. The behavioral SRAM models come from IHP. The Arty pin assignments follow Digilent and the lab wiring guide [6]. NOTICE lists the revisions, credited contributors and licenses. The tests and their assumptions are documented alongside the recorded results.
 
