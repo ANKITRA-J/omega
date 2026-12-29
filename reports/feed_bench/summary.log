@@ -1,0 +1,32 @@
+E3 RTL simulation | 60 MHz nominal | seed 0x51a7
+quotes 5120 cycles compared 13763200 stimulus SHA-256 f6bfb426d056651e7acccd1252fbda28b30022f903c6e64445b48a7af8a4e595
+words 82 106 22 6
+cancel 512
+crc 512
+duplicate 512
+gap 512
+order 512
+price 512
+quiet 512
+side 512
+size 512
+type 512
+matched responses 1024 false 0 dropped 0 wrong 0
+control 0x97 veto 0x100000d7 IRQ 6897733 trace 0x1c1002ea
+drive/enable differences 0, latency delta 0 clocks, UO1 only difference
+last strobe to first reply bit
+min 305 clocks 5083.333 ns
+p50 305 clocks 5083.333 ns
+p99 305 clocks 5083.333 ns
+p99.9 305 clocks 5083.333 ns
+max 305 clocks 5083.333 ns
+jitter 0 clocks 0.000 ns
+first strobe to first reply bit
+min 2945 clocks 49083.333 ns
+p50 2945 clocks 49083.333 ns
+p99 2945 clocks 49083.333 ns
+p99.9 2945 clocks 49083.333 ns
+max 2945 clocks 49083.333 ns
+jitter 0 clocks 0.000 ns
+peer rejected 4/4 controls (extra, missing, payload, glitch)
+PASS

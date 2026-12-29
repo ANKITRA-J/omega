@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="244" viewBox="0 0 900 244">
+<title>Quote to response, RTL at 60 MHz. One observation per qualifying frame</title>
+<rect x="0" y="0" width="900" height="244" fill="#f4f7fa"/>
+<text x="24" y="33" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-size="22" font-weight="bold" fill="#173450">Response latency   /   RTL at 60 MHz</text>
+<text x="875" y="33" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-size="18" font-weight="normal" fill="#173450">One bin per clock</text>
+<rect x="40.70400000000001" y="180.0" width="59.391999999999996" height="0.0" fill="#03776e"/>
+<text x="70.4" y="170.0" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="bold" fill="#173450">0</text>
+<text x="70.4" y="206" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="normal" fill="#173450">303</text>
+<rect x="133.504" y="180.0" width="59.391999999999996" height="0.0" fill="#03776e"/>
+<text x="163.2" y="170.0" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="bold" fill="#173450">0</text>
+<text x="163.2" y="206" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="normal" fill="#173450">304</text>
+<rect x="226.304" y="76.0" width="59.391999999999996" height="104.0" fill="#03776e"/>
+<text x="256.0" y="66.0" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="bold" fill="#173450">1,024</text>
+<text x="256.0" y="206" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="normal" fill="#173450">305</text>
+<rect x="319.10400000000004" y="180.0" width="59.391999999999996" height="0.0" fill="#03776e"/>
+<text x="348.8" y="170.0" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="bold" fill="#173450">0</text>
+<text x="348.8" y="206" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="normal" fill="#173450">306</text>
+<rect x="411.904" y="180.0" width="59.391999999999996" height="0.0" fill="#03776e"/>
+<text x="441.59999999999997" y="170.0" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="bold" fill="#173450">0</text>
+<text x="441.59999999999997" y="206" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="normal" fill="#173450">307</text>
+<line x1="24" x2="488" y1="180" y2="180" stroke="#6d8290" stroke-width="1"/>
+<text x="256" y="232" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="normal" fill="#173450">Last strobe to first reply bit (clocks)</text>
+<text x="535" y="93" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-size="24" font-weight="bold" fill="#173450">1,024 responses</text>
+<text x="535" y="132" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-size="18" font-weight="normal" fill="#173450">Range     305 to 305 clocks</text>
+<text x="535" y="165" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-size="18" font-weight="normal" fill="#173450">Jitter       0 clocks</text>
+<text x="535" y="198" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-size="18" font-weight="normal" fill="#173450">Paired control and fault runs</text>
+</svg>
