@@ -13,17 +13,28 @@ jobs:
         with:
           submodules: recursive
 
+      # Load only in the action checkout. The native replay keeps its original profile.
+      - name: Use the final Metal3 reserve during post-GRT repair
+        run: |
+          cat > librelane_plugin_ci_route.py <<'PYTHON'
+          from librelane_plugin_placement import activate_ci_profile
+          activate_ci_profile()
+          PYTHON
+
       - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttihp27a
+        uses: TinyTapeout/tt-gds-action@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
         with:
-          pdk: ihp-sg13cmos5l # or ihp-sg13g2
+          pdk: ihp-sg13cmos5l
+          tools-ref: c32fff6af67e5c959a4ffdd608e95bfa8bf3b199
 
   precheck:
     needs: gds
     runs-on: ubuntu-26.04
     steps:
       - name: Run Tiny Tapeout Precheck
-        uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+        uses: TinyTapeout/tt-gds-action/precheck@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
+        with:
+          tools-ref: c32fff6af67e5c959a4ffdd608e95bfa8bf3b199
 
   gl_test:
     needs: gds
@@ -35,7 +46,7 @@ jobs:
           submodules: recursive
 
       - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+        uses: TinyTapeout/tt-gds-action/gl_test@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
 
   viewer:
     needs: gds
@@ -44,4 +55,4 @@ jobs:
       pages: write # to deploy to Pages
       id-token: write # to verify the deployment originates from an appropriate source
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttihp27a
+      - uses: TinyTapeout/tt-gds-action/viewer@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
