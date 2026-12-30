@@ -54,7 +54,7 @@ python3 tools/demo.py bridge
 | Test | Result |
 |---|---|
 | [Arty A7-35T at 60 MHz](#60-mhz-on-pi3) | **182/182** cases met their expected outcome across five workloads, including deliberate rejections. |
-| [Physical Ethernet PHY & SPI Flash (`36 MHz`)](#physical-ethernet-phy-and-spi-flash-36-mhz-openxc7) | **10/10** real RJ45/Cat5e **10BASE-T ARP** cases + `arping` (`1.134 ms`) + Linux **`ip neigh REACHABLE`** (`tcpdump` `.pcap`); **4/4** read-only checks on soldered **Micron `N25Q128_3V`** flash (`RDID` `0x20ba18...`, `"SFDP"`). |
+| [Physical Ethernet PHY, Flash & Blind Test (`36 MHz`)](#physical-ethernet-phy-and-spi-flash-36-mhz-openxc7) | **10/10** real RJ45/Cat5e **10BASE-T ARP** + `arping` (`1.134 ms`) + Linux **`ip neigh REACHABLE`**; **4/4** **Micron `N25Q128_3V`** flash (`"SFDP"`); **30/30** sealed blind hardware signals on copper (`pi3`). |
 | [Frozen ASIC layout](#asic-timing-and-layout) | **60 MHz** extracted timing at three corners. Minimum hold slack **+16.9 ps**. Tiny Tapeout precheck **10/10**. |
 | [Verification](#verification) | **2,873** mutations tested. 2,725 detected, 148 proved equivalent, zero unexplained. |
 | [Hosted CI at `11d9c75`](docs/ci-replay.md) | **6/6 jobs passed** across [docs](https://github.com/ANKITRA-J/omega/actions/runs/52616370304), [test](https://github.com/ANKITRA-J/omega/actions/runs/52616370339) and [GDS](https://github.com/ANKITRA-J/omega/actions/runs/52616370422), including precheck, 13/13 gate tests and the viewer. |
@@ -92,6 +92,7 @@ Separate from the `60 MHz` Vivado `pi3` totals (`182/182`), [`reports/board_phy/
 |---|---|---|---|
 | [10BASE-T Ethernet ARP](reports/board_phy/eth_arp_pi7_v2.jsonl) | `pi7` | Arty RJ45 ↔ **TI DP83848J** (`0x2000:0x5c90`, 10BASE-T FD) ↔ Cat5e/6 ↔ **ASIX AX88179** (`eth-fpga`, `10 Mb/s`) | **10/10** raw frames (`4` distinct MAC/IP replies with verified FCS, `~0.55 ms` RTT, `6` silent negatives), **`arping` 1/1 (`1.134 ms`)**, Linux kernel `ping` → **`192.0.2.1 lladdr 02:00:00:00:00:01 REACHABLE`**. [`eth_arp_pi7_v2.pcap`](reports/board_phy/eth_arp_pi7_v2.pcap) |
 | [16 MB SPI Flash IC](reports/board_phy/qspi_final.jsonl) | `pi3` | Soldered **Micron `N25Q128_3V`** (128 Mb) via `STARTUPE2` `CCLK` and `qspi_cs`/`qspi_dq[0..1]` (read-only passthrough) | **4/4** decoded directly from Omega's on-chip trace SRAM: 20-byte `RDID` **`0x20ba1810...`** (matches `openFPGALoader`), JESD216 **`"SFDP"`** (`53 46 44 50`), `RDSR` `0x00`, `CS#`-high control (`0` active edges). |
+| [Sealed blind wire test](reports/board_blind/) | `pi3` | `A9` (`FT2232H` UART) → `P5` and `BCM 21` (`JA8`) → `P4`, pure passthrough into trace SRAM (`45.98 MHz`) | **30/30 family, 30/30 exact** across randomized UART (`19200`–`460800` baud, no `0x55`), PWM, Manchester, PW-code, glitch and idle trials (`truth.json` SHA-256 sealed before capture; classifier ran offline before unsealing). |
 
 Both wrappers contain zero protocol, MAC, IP, SPI, or CRC logic. These two builds ran at **`36.0 MHz`** (achieving `39.78` and `44.04 MHz`) because they were placed and routed locally with open-source `openXC7` — `nextpnr-xilinx` lacks measured `xc7a50t` clock-tree delays and routes these wrappers around 40–48 MHz on `xc7a35tcsg324-1`. On the exact same Artix-7 chip, Vivado 2026.1 closed all six earlier wrappers above **60.0 MHz** (`60.08–62.21 MHz`), and the frozen IHP ASIC closes **60.0 MHz** across all three extracted corners with zero max-slew warnings. The Ethernet run is one-request-per-load via a dumb 72-byte MII↔Manchester CDC buffer (with standard `0x5 → 0xD` SFD locking after the first live run captured an odd-nibble DP83848J preamble drop, retained in [`eth_arp_pi7_v1_nibble_shift.jsonl`](reports/board_phy/eth_arp_pi7_v1_nibble_shift.jsonl), and a `72`-byte length gate skipping background DHCP/mDNS frames). The QSPI test uses 8 dummy clocks with `CS#` high before asserting `CS#` (Xilinx UG470 `STARTUPE2` startup gate).
 
@@ -224,6 +225,7 @@ shasum -a 256 -c reports/tt_mux_timing/evidence.sha256
 (cd reports/board_links && shasum -a 256 -c evidence.sha256)
 (cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
 (cd reports/board_phy && shasum -a 256 -c evidence.sha256)
+(cd reports/board_blind && shasum -a 256 -c evidence.sha256)
 ```
 
 [The paper audit](paper/audit.py) includes these individual checks.

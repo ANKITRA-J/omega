@@ -1,0 +1,197 @@
+[
+  {
+    "family": "uart",
+    "baud": 230400,
+    "byte": 36,
+    "id": 0
+  },
+  {
+    "family": "pw_code",
+    "bits": 6,
+    "word": 37,
+    "lo_us": 120,
+    "hi0_us": 60,
+    "hi1_us": 220,
+    "id": 1
+  },
+  {
+    "family": "pw_code",
+    "bits": 6,
+    "word": 21,
+    "lo_us": 120,
+    "hi0_us": 60,
+    "hi1_us": 220,
+    "id": 2
+  },
+  {
+    "family": "pw_code",
+    "bits": 6,
+    "word": 42,
+    "lo_us": 120,
+    "hi0_us": 60,
+    "hi1_us": 220,
+    "id": 3
+  },
+  {
+    "family": "manchester",
+    "half_us": 120,
+    "byte": 200,
+    "id": 4
+  },
+  {
+    "family": "uart",
+    "baud": 19200,
+    "byte": 229,
+    "id": 5
+  },
+  {
+    "family": "idle",
+    "id": 6
+  },
+  {
+    "family": "idle",
+    "id": 7
+  },
+  {
+    "family": "manchester",
+    "half_us": 100,
+    "byte": 40,
+    "id": 8
+  },
+  {
+    "family": "pwm",
+    "period_us": 280,
+    "duty_pct": 50,
+    "cycles": 6,
+    "id": 9
+  },
+  {
+    "family": "uart",
+    "baud": 460800,
+    "byte": 105,
+    "id": 10
+  },
+  {
+    "family": "uart",
+    "baud": 38400,
+    "byte": 52,
+    "id": 11
+  },
+  {
+    "family": "manchester",
+    "half_us": 80,
+    "byte": 214,
+    "id": 12
+  },
+  {
+    "family": "pwm",
+    "period_us": 400,
+    "duty_pct": 50,
+    "cycles": 6,
+    "id": 13
+  },
+  {
+    "family": "pw_code",
+    "bits": 6,
+    "word": 5,
+    "lo_us": 120,
+    "hi0_us": 60,
+    "hi1_us": 220,
+    "id": 14
+  },
+  {
+    "family": "idle",
+    "id": 15
+  },
+  {
+    "family": "manchester",
+    "half_us": 80,
+    "byte": 197,
+    "id": 16
+  },
+  {
+    "family": "glitch",
+    "width_us": 120,
+    "id": 17
+  },
+  {
+    "family": "pwm",
+    "period_us": 240,
+    "duty_pct": 25,
+    "cycles": 6,
+    "id": 18
+  },
+  {
+    "family": "glitch",
+    "width_us": 200,
+    "id": 19
+  },
+  {
+    "family": "manchester",
+    "half_us": 120,
+    "byte": 236,
+    "id": 20
+  },
+  {
+    "family": "pwm",
+    "period_us": 300,
+    "duty_pct": 75,
+    "cycles": 6,
+    "id": 21
+  },
+  {
+    "family": "pw_code",
+    "bits": 6,
+    "word": 58,
+    "lo_us": 120,
+    "hi0_us": 60,
+    "hi1_us": 220,
+    "id": 22
+  },
+  {
+    "family": "manchester",
+    "half_us": 100,
+    "byte": 81,
+    "id": 23
+  },
+  {
+    "family": "pwm",
+    "period_us": 360,
+    "duty_pct": 25,
+    "cycles": 6,
+    "id": 24
+  },
+  {
+    "family": "uart",
+    "baud": 57600,
+    "byte": 239,
+    "id": 25
+  },
+  {
+    "family": "pw_code",
+    "bits": 6,
+    "word": 34,
+    "lo_us": 120,
+    "hi0_us": 60,
+    "hi1_us": 220,
+    "id": 26
+  },
+  {
+    "family": "uart",
+    "baud": 115200,
+    "byte": 84,
+    "id": 27
+  },
+  {
+    "family": "glitch",
+    "width_us": 60,
+    "id": 28
+  },
+  {
+    "family": "pwm",
+    "period_us": 320,
+    "duty_pct": 75,
+    "cycles": 6,
+    "id": 29
+  }
+]
