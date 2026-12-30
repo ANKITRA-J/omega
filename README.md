@@ -126,7 +126,7 @@ These separate [external-device builds](reports/board_phy/) ran at 36 MHz under 
 
 | Evidence | Result |
 |---|---|
-| [Bring-up · RTL simulation](reports/tt_bringup/) | All six guard causes, four SRAM banks and four queues exercised on simulated RP2040 pins. |
+| [Bring-up · RTL simulation](reports/tt_bringup/) | All six guard causes, four SRAM banks and four queues exercised on simulated pins; replayed verbatim in [MicroPython 1.29.0](reports/tt_bringup_mpy/). |
 | [Host SPI · gate-level SDF](reports/tt_mux_timing/) | Last passing modeled round-trip delay, slow corner **7.682 ns**. |
 | [Concurrency · RTL simulation](reports/concurrency/) | **416** comparisons matched the solo lane exactly. In **32** others, competing writes to the same queue stretched intervals by up to **8 clocks**. |
 | [Guard · RTL simulation](reports/veto6/) | **6,000/6,000** pairs across six causes. Zero disturbed SPI transfers out of **24,000**. |

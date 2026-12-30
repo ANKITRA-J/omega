@@ -1,0 +1,17 @@
+MicroPython 1.29.0 | Verilator | 60 MHz core | 60 clocks per modeled microsecond | external UIO low
+PASS signature 4f4d, bad CRC-32 rejected, RUN blocked
+PASS SRAM 4 x (255 IMM readbacks + HALT)
+PASS Q0 full, simultaneous pop, credit retry, FIFO 5/5
+PASS Q1 full, simultaneous pop, credit retry, FIFO 5/5
+PASS Q2 full, simultaneous pop, credit retry, FIFO 5/5
+PASS Q3 full, simultaneous pop, credit retry, FIFO 5/5
+PASS trace wrap, next 1, HALT and 511 retained transitions
+PASS CRC-16/CCITT-FALSE 123456789 = 29b1
+PASS veto 1 status 00010050 trace 10000200 released
+PASS veto 2 status 00020050 trace 20000200 released
+PASS veto 3 status 00030050 trace 30040400 released
+PASS veto 4 status 00040050 trace 40040300 released
+PASS veto 5 status 00050050 trace 50080400 released
+PASS veto 6 status 00060050 trace 60000000 released
+PASS abort and recovery
+PASS | 28946520 clocks after reset | pins released

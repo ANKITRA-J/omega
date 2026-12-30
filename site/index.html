@@ -218,7 +218,7 @@
         </details>
         <details data-kind="pre">
           <summary><small>Simulation</small><strong>Bring-up self-test</strong><span>6 veto causes</span></summary>
-          <div><p>The unmodified MicroPython host ran against simulated pins. Tests covered loader rejection, all four instruction banks, all four queues, trace wrap, CRC, the six guard vetoes and recovery. Testing on a fabricated die is still open.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">Bring-up log ↗</a></div>
+          <div><p>The unmodified MicroPython host ran against simulated pins in both CPython and the real MicroPython 1.29.0 Unix VM (via <code>ffi</code>, all 16 PASS lines byte-identical at 28,946,520 clocks). Tests covered loader rejection, all four instruction banks, all four queues, trace wrap, CRC, the six guard vetoes and recovery. Testing on a physical RP2040 and fabricated die is still open.</p><div class="links"><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">Bring-up log ↗</a><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup_mpy">MicroPython VM replay ↗</a></div></div>
         </details>
       </div>
     </section>
