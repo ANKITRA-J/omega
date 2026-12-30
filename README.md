@@ -96,6 +96,16 @@ Separate from the `60 MHz` Vivado `pi3` totals (`182/182`), [`reports/board_phy/
 
 Both wrappers contain zero protocol, MAC, IP, SPI, or CRC logic. These two builds ran at **`36.0 MHz`** (achieving `39.78` and `44.04 MHz`) because they were placed and routed locally with open-source `openXC7` — `nextpnr-xilinx` lacks measured `xc7a50t` clock-tree delays and routes these wrappers around 40–48 MHz on `xc7a35tcsg324-1`. On the exact same Artix-7 chip, Vivado 2026.1 closed all six earlier wrappers above **60.0 MHz** (`60.08–62.21 MHz`), and the frozen IHP ASIC closes **60.0 MHz** across all three extracted corners with zero max-slew warnings. The Ethernet run is one-request-per-load via a dumb 72-byte MII↔Manchester CDC buffer (with standard `0x5 → 0xD` SFD locking after the first live run captured an odd-nibble DP83848J preamble drop, retained in [`eth_arp_pi7_v1_nibble_shift.jsonl`](reports/board_phy/eth_arp_pi7_v1_nibble_shift.jsonl), and a `72`-byte length gate skipping background DHCP/mDNS frames). The QSPI test uses 8 dummy clocks with `CS#` high before asserting `CS#` (Xilinx UG470 `STARTUPE2` startup gate).
 
+<details>
+<summary>Bugs and hardware quirks caught during simulation and live bring-up</summary>
+
+- **Simulation & synthesis (before flashing):** Icarus caught a 6-bit MDIO counter truncation (`6'd64` wrapping to `0`, widened to `7'd64`), Yosys rejected a mixed async/sync reset on `mdio_oe`, `nextpnr-xilinx` missed `36.00 MHz` by `0.11 ns` at seed 1 (`35.86 MHz` → `39.78 MHz` at seed 2), and synthetic checks on the offline blind classifier tightened its UART baud tie-break against sub-multiple rates.
+- **Physical `pi3` → `pi7` Ethernet:** `pi3`'s `eth1` stayed `Link detected: no` even under `pi3`'s built-in `linux_litex` bitstream, isolating a link issue before moving to `pi7`'s `eth-fpga`. On `pi7`, the first live run ([`eth_arp_pi7_v1_nibble_shift.jsonl`](reports/board_phy/eth_arp_pi7_v1_nibble_shift.jsonl)) exposed an odd-nibble DP83848J preamble drop (`0xfd` at byte 7) and OS DHCP/mDNS traffic (`rx_len=76`). Adding IEEE 802.3 Clause 22 `0x5 → 0xD` SFD locking and the 72-byte frame gate yielded `10/10`, `arping`, and kernel `REACHABLE`.
+- **Micron `N25Q128_3V` flash (`pi3`):** The initial `0x9F` read returned `0xff` because Xilinx `STARTUPE2` suppresses the first `CCLK` edges after configuration (UG470). Adding 8 dummy clocks with `CS#` high recovered `20 ba 18 10...` and JESD216 `"SFDP"`.
+- **Sealed blind test Round 1 (`pi3`):** The first listener included `pin 0 z` with empty ownership rules (`cfg=[]`), so Omega's own hardware pin guard vetoed and halted engine 0 on cycle 1 (`entries=1` on all 30 trials) before any wire stimulus arrived. Removing `pin 0 z` produced the passive 4-instruction listener and the fresh sealed `30/30` Round 2 in [`reports/board_blind/`](reports/board_blind/).
+
+</details>
+
 ### 60 MHz on pi3
 
 The [Arty A7-35T runs](reports/board_60mhz/) used five wrappers around the same core. The sixth wrapper, `arty_bus`, has timing evidence only. No peripheral was connected to JD.
