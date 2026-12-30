@@ -57,10 +57,23 @@ python3 tools/demo.py bridge
 | [Frozen ASIC layout](#asic-timing-and-layout) | **60 MHz** extracted timing at three corners. Minimum hold slack **+16.9 ps**. Tiny Tapeout precheck **10/10**. |
 | [Verification](#verification) | **2,873** mutations tested. 2,725 detected, 148 proved equivalent, zero unexplained. |
 | [Hosted CI at `11d9c75`](docs/ci-replay.md) | **6/6 jobs passed** across [docs](https://github.com/ANKITRA-J/omega/actions/runs/52616370304), [test](https://github.com/ANKITRA-J/omega/actions/runs/52616370339) and [GDS](https://github.com/ANKITRA-J/omega/actions/runs/52616370422), including precheck, 13/13 gate tests and the viewer. |
+| [Feed-to-order & bring-up](#deterministic-latency-and-bring-up-readiness) | **305 clocks (5.083 µs), 0 jitter** across 1,024 replies (RTL sim); RP2040 bring-up script passed all 6 veto causes; SPI delay budget **7.682 ns** slow (SDF). |
 
 **Power.** The [hosted build](https://github.com/ANKITRA-J/omega/actions/runs/52616370422/job/163125822150) estimated **23.7 mW** at 1.20 V and 25 °C, with a worst supply drop of 0.215 mV and ground rise of 0.226 mV. CI used default supply locations and trimmed Metal4 obstructions in copies of the SRAM abstracts. These estimates are diagnostic. [VPWR and strict SRAM device LVS still fail with the original library](BUGS.md).
 
 [Showcase](https://omega-asic.pages.dev/) · [Live GDS viewer](https://ankitra-j.github.io/omega/) · [Claim audit](paper/AUDIT.md) · [Open issues](BUGS.md) · [Apache-2.0](LICENSE)
+
+## Deterministic latency and bring-up readiness
+
+These three runs are separate from the physical Arty A7-35T board totals (`182/182`). They exercise the frozen core (`554737d`) and filled checkpoint (`70f155b9…`) in simulation and gate-level timing.
+
+[![Response latency histogram at 60 MHz in RTL simulation: all 1,024 replies at 305 clocks with 0 jitter](reports/feed_bench/latency.svg)](reports/feed_bench/latency.svg)
+
+| Experiment | Scope | Result |
+|---|---|---|
+| [Feed-to-order benchmark](reports/feed_bench/) | 60 MHz Verilator RTL sim | Four concurrent engines parsed **5,120** synthetic 7-byte quotes (CRC-16/CCITT-FALSE, price collar, size check) and returned **1,024/1,024** replies with **0** false, dropped or wrong orders. Every reply started **305 clocks (5,083.333 ns)** after the last input strobe (`min = p50 = p99 = p99.9 = max`, **0 jitter**). Across **13,763,200** compared cycles, a mid-burst P3 hijack fault changed only the interrupt output (`drive/enable differences = 0`, `latency delta = 0`). Independent peer rejected **4/4** negative controls. |
+| [Tiny Tapeout bring-up self-test](reports/tt_bringup/) | Standalone [MicroPython host](bringup/tt_host.py) on simulated pins | Exercised the frozen core strictly through the public 48-bit SPI port (**28,946,520** clocks, zero internal register peeks): signature `0x4f4d`, bad CRC-32 loader rejection, all **4** SRAM banks (`255` IMM readbacks + `HALT`), all **4** queues (`full`, simultaneous pop, credit retry, FIFO `5/5`), circular trace wrap (`511` retained transitions), CRC-16 (`0x29b1`), all **6** guard veto causes and abort/recovery. No fabricated die or physical RP2040 was tested. |
+| [Host SPI external delay budget](reports/tt_mux_timing/) | Mode 0 gate-level SDF (`70f155b9…`, 41 points/corner) | Last passing modeled round-trip delays (`ui_in` + `uo_out`) were **7.682 ns** slow, **9.410 ns** typical and **10.464 ns** fast (first failures at 7.683, 9.411 and 10.465 ns). Covers host SPI only; shuttle mux delays remain unmeasured. [Delay sweep plot](reports/tt_mux_timing/mux_budget.svg) |
 
 ## Hardware experiments
 
@@ -145,14 +158,11 @@ In the [paired simulation](verification/bench/concurrency.py), P7 released at cy
 | [Guard & queue proofs](formal/bounds/) | Release on the deciding edge, six reachable veto causes, and four per-destination queue proofs under equal destination traffic. |
 | [Checker audit](reports/meta-check.txt) | 8/8 forced-acceptance probes detected, zero escapes on small connectivity/timing fixtures. |
 
-## Additional experiments (separate from board totals)
+## Extra protocol tests (separate from board totals)
 
 | Experiment | Evidence | Result |
 |---|---|---|
-| [Feed-to-order benchmark](reports/feed_bench/) | Synthetic quotes in 60 MHz RTL simulation | 1,024 correct replies to 5,120 quotes. No false orders. The first reply bit always followed the last input strobe by 305 clocks (5.083 µs), including during the fault run. [Latency plot](reports/feed_bench/latency.svg) |
 | [Extra protocols](reports/extensions/) | RTL with independent digital peers | 104 HDLC, 93 MIL-STD-1553B and 72 SWD sessions. Eight paired trials combined three protocols and a veto. |
-| [Bring-up self-test](reports/tt_bringup/) | [MicroPython host](bringup/tt_host.py) on simulated pins | Checked the loader, all four instruction banks and queues, trace wrap, CRC and all six guard causes. No fabricated die or physical RP2040 was involved. |
-| [SPI mux delay](reports/tt_mux_timing/) | Mode 0 gate-level simulation with SDF delays | Last passing modeled round trips were 7.682, 9.410 and 10.464 ns at slow, typical and fast corners. The [sweep](reports/tt_mux_timing/mux_budget.svg) covers host SPI only. |
 
 <details>
 <summary>CAN, USB and Ethernet in RTL simulation</summary>
