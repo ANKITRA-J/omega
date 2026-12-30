@@ -1,692 +1,229 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Omega — Programmable I/O Processor</title>
-<style>
-  :root{
-    --navy:#122e49;
-    --ink:#142738;
-    --muted:#445e6c;
-    --teal:#006e60;
-    --teal-soft:#e7f3f1;
-    --warn:#8a4b08;
-    --warn-bg:#fdf6ec;
-    --warn-line:#ebd1ad;
-    --bg:#f4f7fa;
-    --card:#ffffff;
-    --line:#c9d6de;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font:15px/1.55 var(--sans);
-  }
-  a{color:var(--teal);text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  header{
-    background:var(--navy);
-    color:#fff;
-    border-bottom:4px solid var(--teal);
-  }
-  .topbar{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:16px 0;
-    border-bottom:1px solid rgba(255,255,255,.14);
-    font-size:13px;
-  }
-  .brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a8dfd6}
-  nav{display:flex;flex-wrap:wrap;gap:16px}
-  nav a{color:#e6eef4}
-  .hero{padding:36px 0 38px}
-  h1{margin:0 0 8px;font-size:44px;line-height:1.05;letter-spacing:-.02em}
-  .sub{margin:0 0 18px;max-width:740px;font-size:17px;color:#dce6ee}
-  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-  .pill{
-    display:inline-block;
-    padding:3px 10px;
-    border-radius:999px;
-    font-size:12px;
-    font-weight:600;
-    background:rgba(255,255,255,.12);
-    color:#f1f7f8;
-    border:1px solid rgba(255,255,255,.22);
-    font-family:var(--mono);
-  }
-  .ctas{display:flex;flex-wrap:wrap;gap:10px}
-  .btn{
-    display:inline-block;
-    padding:9px 15px;
-    border-radius:6px;
-    font-weight:600;
-    font-size:14px;
-    border:1px solid rgba(255,255,255,.32);
-    color:#fff;
-  }
-  .btn.primary{background:var(--teal);border-color:var(--teal)}
-  .btn:hover{filter:brightness(1.08);text-decoration:none}
-  main{padding:28px 0 48px}
-  section{margin-bottom:28px}
-  .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:20px 22px;
-  }
-  h2{
-    margin:0 0 12px;
-    font-size:20px;
-    color:var(--navy);
-    letter-spacing:-.01em;
-  }
-  h3{margin:14px 0 6px;font-size:15px;color:var(--navy)}
-  p.lead{margin:0 0 14px;color:var(--muted);font-size:14px}
-  .metrics{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:12px;
-  }
-  .metric{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-top:3px solid var(--teal);
-    border-radius:6px;
-    padding:12px 14px;
-  }
-  .metric.warn{border-top-color:#b76e1f}
-  .metric .tag{
-    font-size:10px;
-    text-transform:uppercase;
-    letter-spacing:.07em;
-    font-weight:700;
-    color:var(--muted);
-  }
-  .metric .val{
-    font-size:22px;
-    font-weight:700;
-    color:var(--navy);
-    margin:4px 0 2px;
-    font-variant-numeric:tabular-nums;
-  }
-  .metric .note{font-size:12px;color:var(--muted)}
-  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-  .tab{
-    border:1px solid var(--line);
-    background:#f2f6f9;
-    color:var(--navy);
-    border-radius:5px;
-    padding:6px 11px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    font-family:var(--sans);
-  }
-  .tab[aria-selected="true"]{
-    background:var(--navy);
-    border-color:var(--navy);
-    color:#fff;
-  }
-  .viewer-frame{
-    background:#f8fafc;
-    border:1px solid var(--line);
-    border-radius:6px;
-    padding:12px;
-    text-align:center;
-  }
-  .viewer-frame img{
-    max-width:100%;
-    max-height:460px;
-    height:auto;
-    display:inline-block;
-    border-radius:4px;
-  }
-  .viewer-meta{
-    margin-top:12px;
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:space-between;
-    align-items:baseline;
-    gap:8px;
-    font-size:13px;
-    color:var(--muted);
-  }
-  .scope{
-    display:inline-block;
-    padding:2px 8px;
-    border-radius:4px;
-    font-size:11px;
-    font-weight:700;
-    background:var(--teal-soft);
-    color:var(--teal);
-    text-transform:uppercase;
-    letter-spacing:.05em;
-  }
-  .scope.hw{background:#e3eef8;color:#123d69}
-  .scope.sim{background:#e7f3f1;color:#006e60}
-  .scope.sdf{background:#f3ecfa;color:#542c85}
-  .scope.pre{background:#fdf6ec;color:#8a4b08}
-  code,.mono{font-family:var(--mono);font-size:12.5px}
-  .hash{
-    margin-top:6px;
-    font-family:var(--mono);
-    font-size:11.5px;
-    color:var(--muted);
-    word-break:break-all;
-  }
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{
-    text-align:left;
-    padding:8px 10px;
-    border-bottom:1px solid #e1e8ee;
-    vertical-align:top;
-  }
-  th{
-    background:#eef3f7;
-    color:var(--navy);
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-  }
-  .table-wrap{overflow-x:auto}
-  .isa-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-    gap:16px;
-  }
-  label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
-  input[type="text"],textarea{
-    width:100%;
-    padding:8px 10px;
-    border:1px solid var(--line);
-    border-radius:5px;
-    font-family:var(--mono);
-    font-size:13px;
-    color:var(--ink);
-    background:#fcfdfe;
-  }
-  .presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-  .presets button{
-    border:1px solid var(--line);
-    background:#f4f7fa;
-    color:var(--navy);
-    border-radius:4px;
-    padding:4px 8px;
-    font-size:12px;
-    font-family:var(--mono);
-    cursor:pointer;
-  }
-  .presets button:hover{background:#e4edf3}
-  .bits{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:6px;
-    margin-top:10px;
-  }
-  .bitbox{
-    background:#eef3f7;
-    border:1px solid var(--line);
-    border-radius:4px;
-    padding:6px 8px;
-    text-align:center;
-    font-family:var(--mono);
-  }
-  .bitbox span{display:block;font-size:10px;color:var(--muted)}
-  .bitbox strong{font-size:14px;color:var(--navy)}
-  .isa-out{
-    margin-top:10px;
-    padding:9px 11px;
-    border-radius:5px;
-    background:#f2f6f9;
-    border:1px solid var(--line);
-    font-family:var(--mono);
-    font-size:13px;
-    min-height:42px;
-    white-space:pre-wrap;
-  }
-  .isa-out.err{background:#fdf0f0;border-color:#e5b4b4;color:#8c1d18}
-  .warn-box{
-    background:var(--warn-bg);
-    border:1px solid var(--warn-line);
-    border-left:4px solid #b76e1f;
-    border-radius:6px;
-    padding:14px 18px;
-  }
-  .warn-box h2{color:var(--warn);margin-bottom:8px}
-  .warn-box ul{margin:0;padding-left:20px;font-size:14px}
-  .warn-box li{margin-bottom:6px}
-  footer{
-    border-top:1px solid var(--line);
-    padding:18px 0 28px;
-    font-size:13px;
-    color:var(--muted);
-  }
-  .foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Omega — Programmable I/O processor</title>
+  <meta name="description" content="A four-engine programmable I/O processor for Tiny Tapeout. Explore the design, inspect captures from the Arty A7 and try the 16-bit instruction set.">
+  <meta name="theme-color" content="#f9f9f6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ef4a12'/%3E%3Cpath d='M6 34h12v-8a9 9 0 1 1 4 0v8h12v-5h-5a15 15 0 1 0-18 0H6z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="package.js"></script>
+  <script defer src="site.js"></script>
 </head>
-<body>
+<body id="top">
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="omega" viewBox="0 0 100 100">
+    <path d="M4 93V76H18A43 43 0 1 1 82 76H96V93H57V68A23.5 23.5 0 1 0 43 68V93Z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="page" viewBox="0 0 24 24"><path d="M5 2.5h9l5 5v14H5zM13 3v6h6M9 13h6m-6 4h6"/></symbol>
+  <symbol id="chip" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.37-3.89-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.41-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.3 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18 1.87-.52 3.85-.52 5.72 0 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.79 1.06.79 2.14v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/>
+  </symbol>
+</svg>
+<a href="#main" class="skip">Skip to content</a>
 <header>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand">Omega / Programmable I/O</div>
-      <nav>
-        <a href="#viewer">Evidence</a>
-        <a href="#isa">ISA Tool</a>
-        <a href="#ledger">Experiments</a>
-        <a href="#open">Open Issues</a>
-        <a href="../paper/Omega.pdf">Paper PDF</a>
-      </nav>
-    </div>
-    <div class="hero">
-      <h1>Omega</h1>
-      <p class="sub">Four-engine programmable I/O processor with private 256-word instruction stores, interval-carrying queues, and a cycle-level pin ownership guard. Frozen RTL core <code>554737d</code> on Tiny Tapeout 8×4 (IHP SG13CMOS5L, top <code>tt_um_ankitraj_interval</code>).</p>
-      <div class="pills">
-        <span class="pill">IHP SG13CMOS5L</span>
-        <span class="pill">ASIC 60 MHz · 3 corners</span>
-        <span class="pill">Hosted CI · 6/6 GREEN</span>
-        <span class="pill">Arty A7 @ 60 MHz · 182/182</span>
-        <span class="pill">Mutants · 0 unexplained</span>
-        <span class="pill">Apache-2.0</span>
-      </div>
-      <div class="ctas">
-        <a class="btn primary" href="https://ankitra-j.github.io/omega/">Live GDS Viewer</a>
-        <a class="btn" href="../paper/Omega.pdf">Read Omega.pdf</a>
-        <a class="btn" href="../paper/AUDIT.md">Claim Audit</a>
-        <a class="btn" href="https://github.com/ANKITRA-J/omega/tree/main/formal/bounds">Formal Proofs</a>
-        <a class="btn" href="../README.md">Repository README</a>
-      </div>
-    </div>
+  <div class="wrap mast">
+    <a class="brand" href="#top" aria-label="Omega home"><svg aria-hidden="true"><use href="#omega"/></svg>Omega</a>
+    <nav aria-label="Main" id="nav">
+      <a href="#top" aria-current="location">Overview</a>
+      <a href="#viewer">Evidence</a>
+      <a href="#isa">ISA lab</a>
+      <a href="#ledger">Experiments</a>
+      <a href="#open">Open issues</a>
+    </nav>
+    <a class="github" href="https://github.com/ANKITRA-J/omega"><svg class="ic"><use href="#git"/></svg>GitHub<svg class="ic"><use href="#arrow"/></svg></a>
+    <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
   </div>
 </header>
-
-<main class="wrap">
-  <section aria-label="Headline metrics">
-    <div class="metrics">
-      <div class="metric">
-        <div class="tag">ASIC Extracted STA</div>
-        <div class="val">60.0 MHz</div>
-        <div class="note">±5% derate, 0.250 ns unc., min hold +16.9 ps</div>
+<main id="main">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <div class="eyebrow"><i class="bars"></i>Tiny Tapeout <span class="slash">/</span> IHP SG13CMOS5L</div>
+        <h1 id="title">Omega<span aria-hidden="true"></span></h1>
+        <p>A four-engine programmable I/O processor that measures signal timing, translates protocols and blocks unsafe pin drives in hardware.</p>
+        <div class="cta">
+          <a class="button primary" href="../paper/Omega.pdf"><svg class="ic"><use href="#page"/></svg>Read the paper</a>
+          <a class="button" href="https://ankitra-j.github.io/omega/">View GDS<svg class="ic"><use href="#arrow"/></svg></a>
+        </div>
       </div>
-      <div class="metric">
-        <div class="tag">Arty A7-35T (pi3)</div>
-        <div class="val">182 / 182</div>
-        <div class="note">Live 60 MHz records across 5 wrappers</div>
+      <figure class="study">
+        <div class="drawing">
+          <svg id="package" role="img" aria-label="Concept drawing of an Omega processor package with four banks of leads" viewBox="0 0 720 480"></svg>
+          <img id="floorplan" hidden src="../reports/final-layout.png" alt="Actual filled 8 by 4 layout with four instruction memories and a trace memory">
+          <i class="cross a"></i><i class="cross b"></i><i class="cross c"></i><i class="cross d"></i>
+        </div>
+        <figcaption>
+          <span id="study-title" aria-live="polite">Fig. 01 &nbsp; / &nbsp; Package concept</span>
+          <button id="swap" aria-controls="package floorplan"><svg class="ic"><use href="#chip"/></svg><span>Show layout</span></button>
+        </figcaption>
+      </figure>
+    </section>
+    <dl class="numbers" aria-label="Key results">
+      <div><dt>ASIC timing</dt><dd>60 <span>MHz</span></dd><dd>Three extracted corners</dd></div>
+      <div><dt>Arty A7 trials</dt><dd>182<span class="divide">/</span>182</dd><dd>Five workloads at 60 MHz</dd></div>
+      <div><dt>Mutation tests</dt><dd>2,873</dd><dd>Zero unexplained survivors</dd></div>
+      <div><dt>Precheck</dt><dd>10<span class="divide">/</span>10</dd><dd>Tiny Tapeout checks passed</dd></div>
+    </dl>
+    <section id="viewer" class="block">
+      <div class="heading">
+        <div><div class="eyebrow"><b>01</b> / Figures</div><h2>Evidence explorer</h2></div>
+        <p>Inspect the layout, board captures and simulations. Select a figure to see the result, source file and test records.</p>
       </div>
-      <div class="metric">
-        <div class="tag">Mutation Closure</div>
-        <div class="val">2,873</div>
-        <div class="note">2,725 killed · 148 proven equiv · 0 open</div>
+      <div class="explorer">
+        <div id="tabs" role="tablist" aria-label="Evidence figures" aria-orientation="vertical"></div>
+        <figure class="plate" id="figure" role="tabpanel" tabindex="0">
+          <div class="toolbar">
+            <span class="index" id="v-count"></span><span id="v-scope"></span>
+            <button class="icon" id="prev" aria-label="Previous figure"><svg class="ic"><use href="#back"/></svg></button>
+            <button class="icon" id="next-fig" aria-label="Next figure"><svg class="ic"><use href="#next"/></svg></button>
+            <button class="icon" id="zoom" aria-label="Enlarge figure"><svg class="ic"><use href="#expand"/></svg></button>
+          </div>
+          <button class="preview" id="preview" aria-label="Inspect figure at full size">
+            <img id="v-img" src="../docs/figures/veto.svg" alt="Concurrent veto at 60 MHz">
+          </button>
+          <figcaption>
+            <p id="v-caption" aria-live="polite"></p>
+            <div class="links">
+              <a id="v-link" href="../docs/figures/veto.svg">Original file ↗</a>
+              <a id="v-dir" href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz">Archive ↗</a>
+              <details><summary>SHA-256</summary><code id="v-hash"></code></details>
+            </div>
+          </figcaption>
+        </figure>
       </div>
-      <div class="metric">
-        <div class="tag">Feed Bench (RTL)</div>
-        <div class="val">305 clk</div>
-        <div class="note">5.083 µs, 0 jitter, 1,024 / 1,024 replies</div>
+      <dialog id="lightbox" aria-label="Enlarged figure">
+        <div class="toolbar"><strong id="zoom-title"></strong><button id="zoom-toggle">Zoom in</button><button id="close" aria-label="Close figure">Close ×</button></div>
+        <div class="canvas"><img id="large" alt=""></div>
+      </dialog>
+    </section>
+  </div>
+  <section id="isa" class="dark">
+    <div class="wrap block">
+      <div class="heading">
+        <div><div class="eyebrow"><b>02</b> / Instruction set</div><h2>ISA lab</h2></div>
+        <p>Type an instruction or enter a 16-bit word. Use 0x for hexadecimal or 0b for binary. Try an example below to see which bits change.</p>
       </div>
-      <div class="metric">
-        <div class="tag">SPI Mux Sweep (SDF)</div>
-        <div class="val">7.682 ns</div>
-        <div class="note">Slow corner round-trip budget (mode 0)</div>
+      <div class="lab">
+        <div class="fields">
+          <div><label for="asm-in">Assembly</label><input id="asm-in" type="text" value="out 3 msb pp @5" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+          <span aria-hidden="true">⇄</span>
+          <div><label for="hex-in">Machine word</label><input id="hex-in" type="text" value="0x2344" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+        </div>
+        <div id="status" role="status"></div>
+        <div id="bits" role="group"></div>
+        <div class="presets"><span>Examples</span>
+          <button data-asm="pin 3 low @1">pin</button><button data-asm="out 3 msb pp @5">out</button><button data-asm="seek 5 1 16">seek</button><button data-asm="put 1 data rx">put</button><button data-asm="codec crc 0">codec</button><button data-asm="imm 161">imm</button><button data-asm="tick p">tick</button><button data-asm="halt">halt</button>
+        </div>
       </div>
-      <div class="metric">
-        <div class="tag">Omega Physical Checks</div>
-        <div class="val">10 / 10</div>
-        <div class="note">Precheck &amp; boundary LVS PASS; extra SRAM notes open</div>
+      <div class="links">
+        <a data-file="docs/architecture.md#execution">ISA guide ↗</a>
+        <a data-file="spec/interval.yaml">Opcodes ↗</a>
+        <a data-file="tools/omega.py">Assembler ↗</a>
+        <a href="https://github.com/ANKITRA-J/omega/tree/main/firmware">Example programs ↗</a>
       </div>
     </div>
   </section>
-
-  <section id="viewer" class="card">
-    <h2>Interactive Evidence Viewer</h2>
-    <p class="lead">Every image loads locally from the repository with zero external dependencies. Switch tabs to inspect physical layout, live 60 MHz Arty captures, RTL simulations, and SDF gate-level sweeps alongside each file’s SHA-256 digest.</p>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="viewer-frame">
-      <img id="v-img" src="../reports/final-layout.png" alt="Filled ASIC layout">
-    </div>
-    <div class="viewer-meta">
-      <div><span id="v-scope" class="scope">ASIC Layout</span> &nbsp;<span id="v-caption"></span></div>
-      <div><a id="v-link" href="../reports/final-layout.png">Open file</a> · <a id="v-dir" href="https://github.com/ANKITRA-J/omega/tree/main/reports">Archive</a></div>
-    </div>
-    <div class="hash" id="v-hash"></div>
-  </section>
-
-  <section id="isa" class="card">
-    <h2>Offline 16-Bit Omega ISA Tool</h2>
-    <p class="lead">Encodes and disassembles single 16-bit instructions directly from <code>spec/interval.yaml</code> and <code>tools/omega.py</code> semantics. Runs entirely in your browser.</p>
-    <div class="presets">
-      <button type="button" data-asm="pin 3 low @1">pin 3 low @1</button>
-      <button type="button" data-asm="out 3 msb pp @5">out 3 msb pp @5</button>
-      <button type="button" data-asm="seek 5 1 16">seek 5 1 16</button>
-      <button type="button" data-asm="put 1 data rx">put 1 data rx</button>
-      <button type="button" data-asm="codec crc 0">codec crc 0</button>
-      <button type="button" data-asm="imm 161">imm 161</button>
-      <button type="button" data-asm="halt">halt</button>
-    </div>
-    <div class="isa-grid">
+  <div class="wrap">
+    <section id="ledger" class="block">
+      <div class="heading">
+        <div><div class="eyebrow"><b>03</b> / Test records</div><h2>Experiments</h2></div>
+        <p>Different firmware, same four engines. The programs below run on the core frozen at <a href="https://github.com/ANKITRA-J/omega/commit/554737d">554737d</a>. Board totals exclude simulations.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter experiments">
+        <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="hardware">Hardware</button><button aria-pressed="false" data-filter="rtl">RTL &amp; proofs</button><button aria-pressed="false" data-filter="pre">Pre-silicon</button>
+      </div>
+      <div id="runs">
+        <details data-kind="hardware" open>
+          <summary><small>Arty A7</small><strong>60 MHz board trials</strong><span>182 / 182</span></summary>
+          <div>
+            <p>All five workloads met their expected outcomes, including deliberate rejections. A sixth build met timing but had no peripheral connected to JD.</p>
+            <ul>
+              <li><b>18 concurrent transfers.</b> Six injected faults triggered an interrupt while I²C and SPI were active. The guard blocked every forbidden P7 drive. The I²C target, SPI controller and P7 monitor shared the FPGA with Omega.</li>
+              <li><b>30 UART to SPI trials.</b> The Pi used physical UART and host SPI. The FPGA read back its own output pads.</li>
+              <li><b>39 CAN trials.</b> A single-ended copper loop produced 16 ACKs at 500 kbit/s and 23 silent cases.</li>
+              <li><b>72 USB polls and 23 ARP requests.</b> The peers ran alongside Omega on the FPGA. For Ethernet, Omega supplied data and phase. The FPGA wrapper performed the Manchester XOR.</li>
+            </ul>
+            <a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz">60 MHz archive ↗</a>
+          </div>
+        </details>
+        <details data-kind="hardware">
+          <summary><small>Arty A7</small><strong>36 MHz digital links</strong><span>137 / 137</span></summary>
+          <div><p>42 CAN, 72 USB and 23 ARP cases passed. The ARP replies at 6 Mb/s matched the 10 Mb/s run byte for byte. Both builds used six clocks per bit.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_links">Link measurements ↗</a></div>
+        </details>
+        <details data-kind="hardware">
+          <summary><small>Arty A7</small><strong>25 MHz burst transfers</strong><span>1,309 / 1,309</span></summary>
+          <div><p>10,472 payload bytes with zero retries. All 27 out-of-range requests were rejected, and 12 concurrent trials passed. The highest accepted request was 520 kbaud. The first rejection was at 525 kbaud. Four recovery entries retain verdicts without raw CRC pairs.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board">Burst logs ↗</a></div>
+        </details>
+        <details data-kind="rtl">
+          <summary><small>RTL</small><strong>Protocol extensions</strong><span>269 sessions</span></summary>
+          <div><p>Firmware added HDLC (104 sessions), MIL-STD-1553B remote terminal exchanges (93) and SWD reads (72). Eight additional paired runs compared three simultaneous protocols with and without an injected fault.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/extensions">Digital peer tests ↗</a></div>
+        </details>
+        <details data-kind="rtl">
+          <summary><small>RTL</small><strong>Blind-30 protocol exam</strong><span>15/30 · 30/30</span></summary>
+          <div><p>The sealed firmware passed 15 of 30 synthetic tasks (89/123 cases). Some reference timing windows had drifted from the specifications. After disclosure, a public-contract checker passed the same programs on 30/30 tasks (123/123 cases) and rejected 39/39 broken controls. Agents authored the tasks.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/blind30">Both scorecards ↗</a></div>
+        </details>
+        <details data-kind="rtl">
+          <summary><small>RTL</small><strong>Feed-to-order latency</strong><span>305 clocks</span></summary>
+          <div><p>Of 5,120 synthetic quotes, 1,024 required replies. All arrived 5.083 µs after the last input strobe at a simulated 60 MHz. No false orders, missing responses or timing jitter appeared. This benchmark excludes a network interface and exchange traffic.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/feed_bench">Latency records ↗</a></div>
+        </details>
+        <details data-kind="rtl">
+          <summary><small>Formal</small><strong>Guard, queues and mutations</strong><span>2,873 variants</span></summary>
+          <div><p>Tests detected 2,725 variants. Formal checks proved the remaining 148 equivalent. All eight forced-acceptance controls were detected. Guard proofs cover release on the deciding edge and six fault causes. Queue isolation assumes equal traffic to the selected destination.</p><div class="links"><a href="https://github.com/ANKITRA-J/omega/tree/main/formal/bounds">Formal proofs ↗</a><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/competition/priority3">Mutation results ↗</a></div></div>
+        </details>
+        <details data-kind="pre">
+          <summary><small>Gate level</small><strong>SPI round-trip delay</strong><span>7.682 ns</span></summary>
+          <div><p>In a mode 0 SPI sweep with extracted delays, the last passing modeled round trips were 7.682 ns slow, 9.410 ns typical and 10.464 ns fast. The 41 points per corner cover host SPI only. Shuttle mux delays remain unmeasured.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_mux_timing">Delay sweep ↗</a></div>
+        </details>
+        <details data-kind="pre">
+          <summary><small>Simulation</small><strong>Bring-up self-test</strong><span>6 veto causes</span></summary>
+          <div><p>The unmodified MicroPython host ran against simulated pins. Tests covered loader rejection, all four instruction banks, all four queues, trace wrap, CRC, the six guard vetoes and recovery. Testing on a fabricated die is still open.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">Bring-up log ↗</a></div>
+        </details>
+      </div>
+    </section>
+    <section id="open" class="block issues">
       <div>
-        <label for="asm-in">Assemble mnemonic</label>
-        <input id="asm-in" type="text" value="out 3 msb pp @5" spellcheck="false" autocomplete="off">
-        <div id="asm-out" class="isa-out"></div>
+        <div class="eyebrow"><b>04</b> / Scope</div>
+        <h2>Open issues</h2>
+        <p>All six <a data-file="docs/ci-replay.md">hosted CI jobs</a> passed at <code>11d9c75</code>. The original SRAM library still has two unresolved physical checks.</p>
+        <div class="links"><a data-file="BUGS.md">Engineering notes ↗</a><a href="https://github.com/ANKITRA-J/omega/actions/runs/52616370422">GDS run ↗</a></div>
       </div>
-      <div>
-        <label for="hex-in">Disassemble 16-bit word</label>
-        <input id="hex-in" type="text" value="0x2344" spellcheck="false" autocomplete="off">
-        <div id="hex-out" class="isa-out"></div>
+      <div class="notes">
+        <h3>Power integrity</h3>
+        <p>The original SRAM abstracts pass VGND and fail VPWR. CI used default supply locations and trimmed Metal4 obstructions in copies of the abstracts. At 1.20 V and 25 °C, that diagnostic run estimated 23.7 mW, a 0.215 mV supply drop and a 0.226 mV ground rise. Power integrity remains unverified on the original abstracts.</p>
+        <h3>Device-level LVS</h3>
+        <p>Boundary LVS matched 57 circuits. Strict comparison fails inside both SRAMs. After resistor class mapping, array widths still differ between layout (0.20 µm) and CDL (0.26 µm). See <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP issue 239</a> and <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1121">PR 1121</a>.</p>
+        <h3>External interfaces</h3>
+        <p>The CAN return used JA3 → BCM9 → JB3 without a differential transceiver. USB and Ethernet used digital peers without physical transceivers or PC enumeration. Connector delays and actual UART wire rates remain unmeasured.</p>
       </div>
-    </div>
-    <div class="bits" id="bit-fields"></div>
-  </section>
-
-  <section id="ledger" class="card">
-    <h2>Experiments by Evidence Tier</h2>
-    <p class="lead">Live hardware runs on <code>pi3</code> (Arty A7-35T), RTL simulations, SDF gate-level sweeps, and pre-silicon bring-up checks are kept strictly separate.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Tier</th><th>Archive</th><th>Scope and Result</th><th>Key Caveat</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><span class="scope hw">Arty 60 MHz</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz">reports/board_60mhz/</a></td>
-            <td>182/182 live records: veto (18/18), UART→SPI (30/30), CAN (39/39), USB LS IN (72/72), ARP 10 Mb/s (23/23); 6 Vivado 2026.1 builds 60.08–62.21 MHz</td>
-            <td><code>arty_bus</code> timing-only; USB/ARP/veto peers in FPGA; CAN single-ended copper; wire baud unscoped</td>
-          </tr>
-          <tr>
-            <td><span class="scope hw">Arty 36 MHz</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_links">reports/board_links/</a></td>
-            <td>137/137 live openXC7 records: CAN 500 kbit/s (42/42), USB LS IN (72/72), scaled 6 Mb/s ARP (23/23)</td>
-            <td>Byte-identical ARP payload/cycle log to 60 MHz at 6 clocks/bit</td>
-          </tr>
-          <tr>
-            <td><span class="scope hw">Arty 25 MHz</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board">reports/board/</a></td>
-            <td>1,309/1,309 bursts, 27/27 rejects (<code>0x9bbd0050</code>), 520k/525k baud cliff, 12/12 concurrent vetoes</td>
-            <td>4 recovery records retain status/verdict without raw CRC pairs</td>
-          </tr>
-          <tr>
-            <td><span class="scope sim">RTL Sim</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/feed_bench">reports/feed_bench/</a></td>
-            <td>5,120 synthetic 7-byte quotes, 1,024/1,024 replies, 0 false/dropped/wrong, 305 clk (5.083 µs), 0 jitter, 0 drive/enable diff across 13.76M cycles vs fault run, 4/4 peer controls rejected</td>
-            <td>Synthetic digital protocol in Verilator only; not an exchange feed, NIC, or hardware capture</td>
-          </tr>
-          <tr>
-            <td><span class="scope sim">RTL Sim</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/extensions">reports/extensions/</a></td>
-            <td>HDLC (104), MIL-STD-1553B RT (93), SWD read-only (72) = 269 sessions + 8 matched 3-protocol + E3 veto pairs (8,680 cycles each)</td>
-            <td>Simulation only; sampled digital subsets without analog coupling or full standards stacks</td>
-          </tr>
-          <tr>
-            <td><span class="scope sim">RTL + Proofs</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/formal/bounds">formal/bounds/</a> · <a href="https://github.com/ANKITRA-J/omega/tree/main/reports/competition/priority3">priority3/</a></td>
-            <td>Guard release on deciding edge, 6 cause witnesses, conditional queue isolation, 2,725/2,873 mutants killed + 148 proven equivalent, 8/8 meta-check probes caught</td>
-            <td>Queue proof assumes equal traffic to selected destination; trusted host setup</td>
-          </tr>
-          <tr>
-            <td><span class="scope sim">Blind-30</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/blind30">reports/blind30/</a></td>
-            <td>Raw sealed score <strong>15/30</strong> (89/123 cases); post-disclosure spec audit <strong>30/30</strong> (123/123), 39/39 broken controls rejected</td>
-            <td>Synthetic agent-authored exam; both grades preserved</td>
-          </tr>
-          <tr>
-            <td><span class="scope sdf">SDF Gate</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_mux_timing">reports/tt_mux_timing/</a></td>
-            <td>SPI mode 0 round-trip delay budget on frozen netlist (<code>5c6b9d76…</code>): slow 7,682 ps, typ 9,410 ps, fast 10,464 ps (41 points/corner)</td>
-            <td>Host SPI only (<code>ui_in</code>+<code>uo_out</code>); not silicon mux measurements or CAN/USB/ARP gate-level</td>
-          </tr>
-          <tr>
-            <td><span class="scope pre">Pre-Silicon</span></td>
-            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">reports/tt_bringup/</a></td>
-            <td>RP2040 MicroPython <code>bringup/tt_host.py</code> passed verbatim in Verilator shim: loader CRC, 4×255 SRAM words, Q0–Q3, trace wrap, CRC-16, vetoes 1–6, abort/recovery</td>
-            <td>Mocked <code>machine.Pin</code> / <code>sleep_us</code>; not yet run on physical RP2040 or fabricated TT die</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="open" class="warn-box">
-    <h2>Open Issues &amp; Honest Scope</h2>
-    <ul>
-      <li><strong>Extra strict device LVS inside unmodified IHP SRAM macros (beyond TT CI).</strong> Precheck (<code>10/10</code>) passes DRC on the real GDS; paired with <code>45,078/45,078</code> metal clusters, <code>328/328</code> supply ports, and 57-circuit boundary LVS, these cover Omega’s own wiring without proving internal SRAM sign-off. Our stricter KLayout check inside the unmodified IHP SRAM macros fails on <code>lvsres</code> vs <code>res_metal1/2/3</code> and measures 0.20 µm drawn array <code>Metal2</code>/<code>Metal3</code> segments versus 0.26 µm in CDL. On <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP #239</a> and open <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1121">PR #1121</a>, maintainer <code>sergeiandreyev</code> confirmed the <code>BITKIT_CELL</code> metal-type bug and <code>lvsres</code> width mismatch (noting CMOS5L shares them). Supplied SRAM fast <code>.lib</code> is at −55 °C vs CMOS5L logic/I/O at −40 °C (both 1.32 V).</li>
-      <li><strong>VPWR <code>obsm4</code> gap &amp; diagnostic IR drop.</strong> Precheck passes on the real GDS. IR-drop analysis fails on VPWR with the original SRAM LEF because of obstructions between <code>VDD!</code> and <code>VDDARRAY!</code>. We found no <code>Metal4</code> or <code>Via3</code> geometry there. In CI only, we trim those spans in a LEF copy to run the analysis (0.215 mV VPWR / 0.226 mV VGND on <code>11d9c75</code>; 0.244 / 0.236 mV on frozen <code>70f155b9…</code> in scratch). Pins and layout are unchanged. These IR-drop values are diagnostic results, not sign-off on the original macro, and the library question remains open. Details: <a href="../docs/ci-replay.md">docs/ci-replay.md</a> · <a href="../BUGS.md">BUGS.md</a>.</li>
-      <li><strong>External timing and wire peers.</strong> Pmod, UART, and LED board delays and FT2232H wire baud remain unmeasured. CAN used single-ended logic return on <code>JA3→BCM9→JB3</code>; USB, ARP, and concurrent I²C/SPI peers resided inside the FPGA.</li>
-      <li><strong>Blind-30 and pre-silicon limits.</strong> Raw Blind-30 grade remains <code>15/30</code> alongside the post-disclosure <code>30/30</code> audit. The Tiny Tapeout bring-up script and SPI mux sweep are simulated pre-silicon checks, not fabricated chip measurements.</li>
-      <li><strong>Agent assistance disclosure.</strong> Architecture, verification goals, and release criteria were human-directed; agents assisted with RTL, firmware, tests, proofs, scripts, and writing. See <a href="../AI_USE.md">AI_USE.md</a>.</li>
-    </ul>
-  </section>
+    </section>
+  </div>
 </main>
-
 <footer>
-  <div class="wrap foot-row">
-    <div>Omega · Frozen GDS <code>70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2</code> · Top <code>tt_um_ankitraj_interval</code></div>
-    <div>
-      <a href="../reports/release-check.md">Release Check</a> ·
-      <a href="../BUGS.md">BUGS.md</a> ·
-      <a href="../AI_USE.md">AI_USE.md</a> ·
-      <a href="../NOTICE">NOTICE</a> ·
-      <a href="../LICENSE">Apache-2.0</a>
+  <div class="wrap">
+    <div class="footbar">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#omega"/></svg>Omega</a>
+      <a class="backtop" href="#top">Back to top <svg class="ic"><use href="#up"/></svg></a>
     </div>
+    <div class="links">
+      <a href="../paper/Omega.pdf">Paper PDF</a>
+      <a data-file="paper/AUDIT.md">Claim audit</a>
+      <a data-file="reports/release-check.md">Release checks</a>
+      <a data-file="README.md">README</a>
+      <a data-file="AI_USE.md">AI use</a>
+      <a data-file="NOTICE">Credits</a>
+      <a data-file="LICENSE">Apache-2.0</a>
+    </div>
+    <p class="credit">ANKITRA-J led the architecture and release decisions and co-authored the RTL, firmware and verification tools with agents.</p>
+    <div class="identity"><span>tt_um_ankitraj_interval</span><span>Frozen GDS · 70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2</span></div>
   </div>
 </footer>
-
-<script>
-(function(){
-  const VIEWS = [
-    {label:"ASIC Layout", scope:"ASIC Layout", cls:"sim", img:"../reports/final-layout.png", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports",
-     caption:"Filled 8×4 Tiny Tapeout layout on IHP SG13CMOS5L: four 256×16 instruction SRAMs, one 512×32 trace SRAM, 10/10 precheck, 0 DRC/antenna.",
-     hash:"286e3fffec01d62eebb9618dd778efe97d9571cd191c4df54f8bf408762ebd97"},
-    {label:"Concurrent RTL", scope:"RTL Sim", cls:"sim", img:"../reports/competition/concurrent.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/competition",
-     caption:"Paired RTL trace: P7 enable releases at IRQ sample 2,197 while SPI and I²C pads match the control every cycle.",
-     hash:"d7f86e9c12ed08c9542442720b404d4e311c0bb01b871a9065bcb7401be9c8b4"},
-    {label:"CAN 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/can.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
-     caption:"39/39 live pi3 records over JA3→BCM9→JB3 single-ended copper: 16 ACKs (120 clocks, +4 offset) and 23 silent negative cases.",
-     hash:"cc39b3d0b783bd1667e368641ee1e1d674957deabd80f40af2f0891e0198e6df"},
-    {label:"USB 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/usb.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
-     caption:"72/72 live pi3 records with FPGA host peer: 28 DATA0/DATA1/NAK replies (141–143 clk turnaround) and 44 silent inputs.",
-     hash:"6fd68887f348b6446bcbeb4e0d921d96224408078089cf189f7d99b73da20372"},
-    {label:"ARP 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/arp.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
-     caption:"23/23 live pi3 records at 10 Mb/s (6 clk/bit, FPGA peer): 6 replies (3,456 clk, verified FCS) and 17 drops.",
-     hash:"7957a67cce381878083cc0a56f3ab2cb3c72b1daa467351ad61265e96273b9e9"},
-    {label:"UART 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/uart.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
-     caption:"30/30 live pi3 records: requested 1.260 Mbaud passed and 1.275 Mbaud rejected; wire baud was not independently scoped.",
-     hash:"be50e5979a79f3676a54fc10435ce2ad47ede3fd653410020d556ca8c05a2e56"},
-    {label:"Veto 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/veto.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
-     caption:"18/18 live pi3 records (57.6 kbaud–1 Mbaud): IRQ at I²C count 82, trace 0x2c180613, zero forbidden P7 drives.",
-     hash:"c884a3a6b692cddd5cfabf12349df2e6afa834517c511b048e64cc24d577a171"},
-    {label:"Feed Latency", scope:"RTL Sim", cls:"sim", img:"../reports/feed_bench/latency.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/feed_bench",
-     caption:"5,120 synthetic quotes, 1,024 responses: constant 305 clocks (5.083 µs), 0 jitter, 0 drive/enable diff across 13.76M cycles.",
-     hash:"50aa7d8519e6f450d31db8c8667f7f438a491087f01ee71b4fa73f7aef768644"},
-    {label:"SPI Mux SDF", scope:"SDF Gate", cls:"sdf", img:"../reports/tt_mux_timing/mux_budget.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/tt_mux_timing",
-     caption:"Simulated 3-corner SPI mode 0 round-trip delay budget: slow 7.682 ns, typ 9.410 ns, fast 10.464 ns (not silicon mux data).",
-     hash:"f46c7880a131afc6798105b72343c1d3125125b1b8ed8cb39b584c42e8ea5543"}
-  ];
-
-  const tabsEl = document.getElementById("tabs");
-  const vImg = document.getElementById("v-img");
-  const vScope = document.getElementById("v-scope");
-  const vCaption = document.getElementById("v-caption");
-  const vLink = document.getElementById("v-link");
-  const vDir = document.getElementById("v-dir");
-  const vHash = document.getElementById("v-hash");
-
-  function show(i){
-    const v = VIEWS[i];
-    [...tabsEl.children].forEach((b,k)=>b.setAttribute("aria-selected", k===i ? "true" : "false"));
-    vImg.src = v.img;
-    vImg.alt = v.label;
-    vScope.textContent = v.scope;
-    vScope.className = "scope " + v.cls;
-    vCaption.textContent = v.caption;
-    vLink.href = v.img;
-    vDir.href = v.dir;
-    vHash.textContent = "SHA-256 (" + v.img.replace("../","") + "): " + v.hash;
-  }
-  VIEWS.forEach((v,i)=>{
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "tab";
-    b.setAttribute("role","tab");
-    b.textContent = v.label;
-    b.addEventListener("click", ()=>show(i));
-    tabsEl.appendChild(b);
-  });
-  show(0);
-
-  // Offline 16-bit Omega ISA encoder/disassembler mirroring spec/interval.yaml & tools/omega.py
-  const OPS = {sys:0,pin:1,out:2,in:3,imm:4,count:5,loop:6,jmp:7,if:8,wait:9,put:10,get:11,delay:12,tick:13,reg:14,codec:15};
-  const OP_NAMES = Object.fromEntries(Object.entries(OPS).map(([k,v])=>[v,k]));
-  const SYS = {halt:0,nop:1,anchor:2,swap:3,clear:4,mark:5,period:6,reject:7,ret:8,invert:9,unpack:10,pack:11};
-  const SYS_NAMES = Object.fromEntries(Object.entries(SYS).map(([k,v])=>[v,k]));
-  const PINS = ["low","high","z","od1"];
-  const TOKENS = ["data","interval","start","end","anomaly","fault","cmd","sync"];
-  const CODECS = ["crc","nrzi","manchester","pwm","unstuff","stuff","sample","reset"];
-  const REGS = ["store","load","save","readreg"];
-  const REG_A = ["","adapt","scale","call","late","after"];
-
-  function parseVal(s, top, low=0){
-    if(!/^(0x[0-9a-f]+|0b[01]+|0o[0-7]+|\d+)$/i.test(s)) throw new Error("invalid integer: " + s);
-    const n = parseInt(s);
-    if(Number.isNaN(n) || n < low || n > top) throw new Error(s + " outside " + low + ".." + top);
-    return n;
-  }
-  function need(a,n,op){ if(a.length !== n) throw new Error(op + " requires " + n + " argument(s)"); }
-  function encode(line){
-    const parts = line.split("#")[0].trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if(!parts.length) throw new Error("enter an instruction");
-    let [op, ...a] = parts;
-    if(op in SYS){ need(a,0,op); return SYS[op]; }
-    if(REGS.includes(op)){ need(a,1,op); return 0xe000 | (REGS.indexOf(op)<<3) | parseVal(a[0],7); }
-    if(op==="adapt"||op==="scale"){ need(a,1,op); return (op==="adapt"?0xe100:0xe200) | parseVal(a[0],op==="adapt"?6:12); }
-    if(op==="call"||op==="late"){ need(a,1,op); return (op==="call"?0xe300:0xe400) | parseVal(a[0],255); }
-    if(op==="after"){ need(a,1,op); return 0xe500 | parseVal(a[0],255); }
-    if(op==="word"){ need(a,1,op); return parseVal(a[0],65535); }
-    if(op==="seek"){ return encode("wait " + a.join(" ")) | 64; }
-    if(!(op in OPS) || op==="sys" || op==="reg") throw new Error("unknown instruction: " + op);
-    const base = OPS[op]<<12;
-    if(op==="pin"||op==="in"||op==="out"){
-      let delay = 1;
-      if(a.length && a[a.length-1].startsWith("@")) delay = parseVal(a.pop().slice(1),64,1);
-      need(a, op==="out"?3:2, op);
-      const pin = parseVal(a[0], op==="in"?15:13);
-      let mode;
-      if(op==="pin"){ mode = PINS.indexOf(a[1]); if(mode<0) throw new Error("bad pin mode: " + a[1]); }
-      else {
-        const ord = ["lsb","msb"].indexOf(a[1]); if(ord<0) throw new Error("bad bit order: " + a[1]);
-        mode = ord;
-        if(op==="out"){
-          const drv = ["pp","od"].indexOf(a[2]); if(drv<0) throw new Error("bad drive: " + a[2]);
-          mode += 2*drv;
-        }
-      }
-      return base | (pin<<8) | (mode<<6) | (delay-1);
-    }
-    if(["imm","count","loop","jmp"].includes(op)){
-      need(a,1,op);
-      return base | parseVal(a[0],255, op==="count"?1:0);
-    }
-    if(op==="if"||op==="wait"){
-      need(a,3,op);
-      return base | (parseVal(a[0],15)<<8) | (parseVal(a[1],1)<<7) |
-        (op==="if" ? parseVal(a[2],127) : parseVal(a[2],16,1));
-    }
-    if(op==="put"){
-      need(a,3,op);
-      const tok = TOKENS.indexOf(a[1]); if(tok<0) throw new Error("bad token: " + a[1]);
-      const dir = ["rx","tx"].indexOf(a[2]); if(dir<0) throw new Error("bad queue: " + a[2]);
-      return base | (parseVal(a[0],3)<<10) | (tok<<7) | (dir<<6);
-    }
-    if(op==="get"){ need(a,0,op); return base; }
-    if(op==="delay"){ need(a,1,op); return base | (parseVal(a[0],4096,1)-1); }
-    if(op==="tick"){ need(a,1,op); return base | (a[0]==="p" ? 0 : parseVal(a[0],4095,1)); }
-    if(op==="codec"){
-      need(a,2,op);
-      const c = CODECS.indexOf(a[0]); if(c<0) throw new Error("bad codec: " + a[0]);
-      return base | (c<<8) | parseVal(a[1],15);
-    }
-    throw new Error("unsupported: " + op);
-  }
-  function disassemble(raw){
-    const word = parseVal(raw.trim(),65535);
-    const op = OP_NAMES[word>>12];
-    const a=(word>>8)&15, b=(word>>6)&3, c=word&255;
-    let s = "word 0x" + word.toString(16).padStart(4,"0");
-    if(!(word>>12)) s = SYS_NAMES[word] || s;
-    else if(op==="pin"||op==="out"||op==="in"){
-      let tags = op==="pin" ? PINS[b] : ((b&1)?"msb":"lsb");
-      if(op==="out") tags += (b&2) ? " od" : " pp";
-      s = `${op} ${a} ${tags} @${(word&63)+1}`;
-    } else if(["imm","count","jmp","loop"].includes(op)) s = `${op} ${c}`;
-    else if(op==="wait" && (c&64)) s = `seek ${a} ${c>>7} ${c&63}`;
-    else if(op==="if"||op==="wait") s = `${op} ${a} ${c>>7} ${c&127}`;
-    else if(op==="put") s = `put ${a>>2} ${TOKENS[(word>>7)&7]} ${(b&1)?"tx":"rx"}`;
-    else if(op==="get") s = "get";
-    else if(op==="delay"||op==="tick") s = `${op} ` + (word===0xd000 ? "p" : String((word&4095)+(op==="delay"?1:0)));
-    else if(op==="reg"){
-      if(a===0) s = `${REGS[(word>>3)&3]} ${word&7}`;
-      else if(a<=5) s = `${REG_A[a]} ${c}`;
-    } else if(op==="codec" && a<8) s = `codec ${CODECS[a]} ${c}`;
-    try { if(encode(s) === word) return {word, text:s}; } catch(_) {}
-    return {word, text:"word 0x" + word.toString(16).padStart(4,"0")};
-  }
-  const asmIn = document.getElementById("asm-in");
-  const hexIn = document.getElementById("hex-in");
-  const asmOut = document.getElementById("asm-out");
-  const hexOut = document.getElementById("hex-out");
-  const bitsEl = document.getElementById("bit-fields");
-
-  function renderBits(word){
-    const fields = [
-      ["[15:12] OP", ((word>>12)&15).toString(2).padStart(4,"0") + " (" + OP_NAMES[word>>12] + ")"],
-      ["[11:8] A", ((word>>8)&15).toString(2).padStart(4,"0") + " (" + ((word>>8)&15) + ")"],
-      ["[7:6] B", ((word>>6)&3).toString(2).padStart(2,"0") + " (" + ((word>>6)&3) + ")"],
-      ["[5:0] C", (word&63).toString(2).padStart(6,"0") + " (" + (word&63) + ")"]
-    ];
-    bitsEl.innerHTML = fields.map(([k,v])=>`<div class="bitbox"><span>${k}</span><strong>${v}</strong></div>`).join("");
-  }
-  function updateAsm(){
-    try{
-      const w = encode(asmIn.value);
-      const hx = "0x" + w.toString(16).padStart(4,"0");
-      asmOut.className = "isa-out";
-      asmOut.textContent = `${hx}   (${w.toString(2).padStart(16,"0")})`;
-      hexIn.value = hx;
-      const d = disassemble(hx);
-      hexOut.className = "isa-out";
-      hexOut.textContent = d.text;
-      renderBits(w);
-    }catch(e){
-      asmOut.className = "isa-out err";
-      asmOut.textContent = e.message;
-    }
-  }
-  function updateHex(){
-    try{
-      const d = disassemble(hexIn.value);
-      hexOut.className = "isa-out";
-      hexOut.textContent = `${d.text}   (0x${d.word.toString(16).padStart(4,"0")})`;
-      renderBits(d.word);
-    }catch(e){
-      hexOut.className = "isa-out err";
-      hexOut.textContent = e.message;
-    }
-  }
-  asmIn.addEventListener("input", updateAsm);
-  hexIn.addEventListener("input", updateHex);
-  document.querySelectorAll("[data-asm]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{ asmIn.value = btn.dataset.asm; updateAsm(); });
-  });
-  updateAsm();
-})();
-</script>
 </body>
 </html>
