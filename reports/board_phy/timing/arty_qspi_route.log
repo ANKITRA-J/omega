@@ -1,0 +1,1626 @@
+Info: Using uarch 'xilinx' for device 'xc7a35tcsg324-1'
+
+Info: Parsing XDC file...
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'mosi' driven by IBUF '$iopadmap$omega_arty_qspi.mosi'
+Info:     IO port 'miso' driven by OBUFT '$iopadmap$omega_arty_qspi.miso[0]'
+Info:     IO port 'led[3]' driven by OBUF '$iopadmap$omega_arty_qspi.led_3'
+Info:     IO port 'led[2]' driven by OBUF '$iopadmap$omega_arty_qspi.led_2'
+Info:     IO port 'led[1]' driven by OBUF '$iopadmap$omega_arty_qspi.led_1'
+Info:     IO port 'led[0]' driven by OBUF '$iopadmap$omega_arty_qspi.led'
+Info:     IO port 'cs_n' driven by IBUF '$iopadmap$omega_arty_qspi.cs_n'
+Info:     IO port 'clk100' driven by IBUF '$iopadmap$omega_arty_qspi.clk100'
+Info:     IO port 'arm' driven by IBUF '$iopadmap$omega_arty_qspi.arm'
+Info:     IO port 'sclk' driven by IBUF '$iopadmap$omega_arty_qspi.sclk'
+Info:     IO port 'qspi_dq3' driven by OBUF '$iopadmap$omega_arty_qspi.qspi_dq3'
+Info:     IO port 'qspi_dq2' driven by OBUF '$iopadmap$omega_arty_qspi.qspi_dq2'
+Info:     IO port 'qspi_dq1' driven by IBUF '$iopadmap$omega_arty_qspi.qspi_dq1'
+Info:     IO port 'qspi_dq0' driven by OBUF '$iopadmap$omega_arty_qspi.qspi_dq0'
+Info:     IO port 'qspi_cs' driven by OBUF '$iopadmap$omega_arty_qspi.qspi_cs'
+Info:     Constraining 'mosi' to pad 'X0Y61/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'miso' to pad 'X0Y61/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[3]' to pad 'X0Y154/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[2]' to pad 'X0Y154/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'led[1]' to pad 'X114Y103/IOB_X0Y0.IOB33.PAD'
+Info:     Constraining 'led[0]' to pad 'X114Y102/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'cs_n' to pad 'X0Y53/IOB_X0Y0.IOB33.PAD'
+Info:     Constraining 'clk100' to pad 'X114Y77/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'arm' to pad 'X0Y65/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'sclk' to pad 'X0Y65/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'qspi_dq3' to pad 'X0Y109/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'qspi_dq2' to pad 'X0Y109/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'qspi_dq1' to pad 'X0Y107/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'qspi_dq0' to pad 'X0Y107/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'qspi_cs' to pad 'X0Y117/IOB_X0Y1.IOB33M.PAD'
+Info: Generating input buffer for '$iopadmap$omega_arty_qspi.mosi'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.miso[0]'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.led_3'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.led_2'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.led_1'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.led'
+Info: Generating input buffer for '$iopadmap$omega_arty_qspi.cs_n'
+Info: Generating input buffer for '$iopadmap$omega_arty_qspi.clk100'
+Info: Generating input buffer for '$iopadmap$omega_arty_qspi.arm'
+Info: Generating input buffer for '$iopadmap$omega_arty_qspi.sclk'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.qspi_dq3'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.qspi_dq2'
+Info: Generating input buffer for '$iopadmap$omega_arty_qspi.qspi_dq1'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.qspi_dq0'
+Info: Generating output buffer for '$iopadmap$omega_arty_qspi.qspi_cs'
+Info:     Created 15 PAD cells from:
+Info:             15x PAD
+Info: Preparing clocking...
+Info: Packing constants..
+Info: Packing IOLOGIC...
+Info: Packing cfg...
+Info: Packing PLLs...
+Info: Packing global buffers...
+Info:     Constrained PLLE2_ADV_PLLE2_ADV 'clocks.pll' to bel 'X106Y60/PLLE2_ADV_X0Y0.PLLE2_ADV' based on dedicated routing
+Info:     Constrained BUFGCTRL 'clocks.global_buffer' to bel 'X60Y103/BUFGCTRL_X0Y0.BUFGCTRL' based on dedicated routing
+Info: Packing Gigabit Transceivers..
+Info: Generating derived timing constraints...
+Info:     Derived frequency constraint of 100.0 MHz for net $abc$478306$aiger$o27
+Info:     Input frequency of PLL 'clocks.pll' is constrained to 100.0 MHz
+Info:     Derived VCO frequency 900.1 MHz for PLL 'clocks.pll'
+Info:     Derived frequency constraint of 36.0 MHz for net clocks.raw
+Info:     Derived frequency constraint of 900.1 MHz for net clocks.feedback
+Info:     Derived frequency constraint of 36.0 MHz for net clk
+Info: Packing MUX[789]s..
+Info: Packing carries..
+Info:    Grouped 1912 MUXCYs and 1912 XORCYs into 234 chains.
+Info:    Moved 221 shared LUTs driving carry S inputs into the carry site.
+Info:    Duplicated 56 shared LUTs driving carry S inputs.
+Info:    Blasted 0 non-chain MUXCYs and 9 non-chain XORCYs to soft logic
+Info: Packing LUTs..
+Info:     Created 11766 SLICE_LUTX cells from:
+Info:           3198x LUT1
+Info:           1387x LUT2
+Info:           1325x LUT3
+Info:           1551x LUT4
+Info:           2219x LUT5
+Info:           2086x LUT6
+Info: Packing DRAM..
+Info:    Transformed 0 tied-low DRAM address inputs to be tied-high
+Info: Packing BRAM..
+Info: BRAM cascade scan: 5 BRAM(s), 0 tie(s) seen, 0 dropped
+Info: Packing DSPs..
+Info:     Created 1 DSP48E1_DSP48E1 cells from:
+Info:              1x DSP48E1
+Info: Packing flipflops..
+Info:     Created 3491 SLICE_FFX cells from:
+Info:              4x FDCE
+Info:           3147x FDRE
+Info:            340x FDSE
+Info:     Created 180 SELMUX2_1 cells from:
+Info:            133x MUXF7
+Info:             47x MUXF8
+Info: Constrained 2427 LUTFF pairs.
+Info: Checksum: 0xdf3ade1c
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:   12022/  20800    57%
+Info: 	           SLICE_FFX:    3491/  41600     8%
+Info: 	              CARRY4:     544/   8150     6%
+Info: 	               HARD0:       0/   1664     0%
+Info: 	             DSP48E1:       1/     90     1%
+Info: 	                 PAD:      15/    210     7%
+Info: 	       IOB33M_OUTBUF:       0/    100     0%
+Info: 	       IOB33S_OUTBUF:       0/    102     0%
+Info: 	        IOB33_OUTBUF:       9/    210     4%
+Info: 	     IOB33M_INBUF_EN:       0/    100     0%
+Info: 	     IOB33S_INBUF_EN:       0/    102     0%
+Info: 	      IOB33_INBUF_EN:       6/    210     2%
+Info: 	IOB33M_TERM_OVERRIDE:       0/    100     0%
+Info: 	IOB33S_TERM_OVERRIDE:       0/    102     0%
+Info: 	 IOB33_TERM_OVERRIDE:       0/    210     0%
+Info: 	       PULL_OR_KEEP1:       0/    412     0%
+Info: 	            IDELAYE2:       0/    250     0%
+Info: 	        OLOGICE3_TFF:       0/    210     0%
+Info: 	      OLOGICE3_OUTFF:       0/    210     0%
+Info: 	       OLOGICE3_MISR:       0/    210     0%
+Info: 	           OSERDESE2:       0/    210     0%
+Info: 	        ILOGICE3_IFF:       0/    210     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:       0/    210     0%
+Info: 	           ISERDESE2:       0/    210     0%
+Info: 	                BUFR:       0/     20     0%
+Info: 	               BUFIO:       0/     20     0%
+Info: 	            BUFGCTRL:       1/     32     3%
+Info: 	            PCIE_2_1:       0/      1     0%
+Info: 	               BSCAN:       0/      4     0%
+Info: 	            DCIRESET:       0/      1     0%
+Info: 	            DNA_PORT:       0/      1     0%
+Info: 	           EFUSE_USR:       0/      1     0%
+Info: 	                BUFG:       0/     32     0%
+Info: 	              BUFHCE:       0/     72     0%
+Info: 	            FIFO18E1:       0/     50     0%
+Info: 	       GTPE2_CHANNEL:       0/      4     0%
+Info: 	        GTPE2_COMMON:       0/      1     0%
+Info: 	         IBUFDS_GTE2:       0/      2     0%
+Info: 	          IDELAYCTRL:       0/      5     0%
+Info: 	            INVERTER:       0/    102     0%
+Info: 	          MMCME2_ADV:       0/      5     0%
+Info: 	        OLOGICE2_TFF:       0/    210     0%
+Info: 	      OLOGICE2_OUTFF:       0/    210     0%
+Info: 	           PLLE2_ADV:       1/      5    20%
+Info: 	            RAMB18E1:       5/    100     5%
+Info: 	            RAMB36E1:       0/     50     0%
+Info: 	           SELMUX2_1:     180/  25290     0%
+Info: 	        RAMBFIFO36E1:       0/     50     0%
+Info: 	           FRAME_ECC:       0/      1     0%
+Info: 	                ICAP:       0/      2     0%
+Info: 	             STARTUP:       1/      1   100%
+Info: 	          USR_ACCESS:       0/      1     0%
+Info: 	              BUFFER:       0/      2     0%
+Info: 	        ILOGICE2_IFF:       0/    210     0%
+Info: 	       OLOGICE2_MISR:       0/    210     0%
+
+Info:     source at X56Y77 reached 576 of 2401 offsets
+Info:     source at X51Y84 reached 564 of 2401 offsets
+Info:     source at X67Y68 reached 697 of 2401 offsets
+Info: Delay matrix: 1421 of 2401 offsets measured from 3 sources in 1.39s (window 24).
+Info: Delay matrix: interpolated 980 structural holes.
+Info: Delay matrix: out-of-window rates 12.4 ps/tile (x), 18.7 ps/tile (y).
+Info: clock-tree: no clock delays measured for xc7a50t, global clocks keep their routed delay
+Info: Indexed 256 control sets.
+Info: Placed 15 cells based on constraints.
+Info: Creating initial analytic placement for 9032 cells, random placement wirelen = 1845097.
+Info:     at initial placer iter 0, wirelen = 4479
+Info:     at initial placer iter 1, wirelen = 4033
+Info:     at initial placer iter 2, wirelen = 3902
+Info:     at initial placer iter 3, wirelen = 4637
+Info: Running main analytical placer, max placement attempts per cell = 33121660.
+Info:     at iteration #1, type ALL: wirelen solved = 4116, spread = 387487, legal = 615292; time = 11.05s
+Info:     at iteration #2, type ALL: wirelen solved = 10634, spread = 313397, legal = 494027; time = 9.47s
+Info:     at iteration #3, type ALL: wirelen solved = 26498, spread = 269736, legal = 441295; time = 7.56s
+Info:     at iteration #4, type ALL: wirelen solved = 41048, spread = 211870, legal = 360175; time = 5.68s
+Info:     at iteration #5, type ALL: wirelen solved = 53901, spread = 186513, legal = 319927; time = 5.16s
+Info:     at iteration #6, type ALL: wirelen solved = 61576, spread = 187765, legal = 274214; time = 3.52s
+Info:     at iteration #7, type ALL: wirelen solved = 70087, spread = 161110, legal = 277593; time = 4.18s
+Info:     at iteration #8, type ALL: wirelen solved = 74848, spread = 174838, legal = 285870; time = 4.28s
+Info:     at iteration #9, type ALL: wirelen solved = 81124, spread = 184201, legal = 255042; time = 3.63s
+Info:     at iteration #10, type ALL: wirelen solved = 84349, spread = 153937, legal = 263488; time = 3.92s
+Info:     at iteration #11, type ALL: wirelen solved = 85782, spread = 157933, legal = 275676; time = 4.86s
+Info:     at iteration #12, type ALL: wirelen solved = 91814, spread = 161624, legal = 279561; time = 4.49s
+Info:     at iteration #13, type ALL: wirelen solved = 95497, spread = 154761, legal = 263981; time = 4.62s
+Info:     at iteration #14, type ALL: wirelen solved = 96181, spread = 152669, legal = 261009; time = 4.46s
+Info: HeAP Placer Time: 78.56s
+Info:   of which solving equations: 3.84s
+Info:   of which spreading cells: 0.53s
+Info:   of which strict legalisation: 73.32s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 1516, wirelen = 255042
+Info:   at iteration #5: temp = 0.000000, timing cost = 1572, wirelen = 219942
+Info:   at iteration #10: temp = 0.000000, timing cost = 1503, wirelen = 209247
+Info:   at iteration #15: temp = 0.000000, timing cost = 1447, wirelen = 204509
+Info:   at iteration #20: temp = 0.000000, timing cost = 1420, wirelen = 203367
+Info:   at iteration #25: temp = 0.000000, timing cost = 1425, wirelen = 202843
+Info:   at iteration #30: temp = 0.000000, timing cost = 1415, wirelen = 202612
+Info:   at iteration #33: temp = 0.000000, timing cost = 1414, wirelen = 202532 
+Info: SA placement time 19.62s
+
+Info: Max frequency for clock 'clk': 52.31 MHz (PASS at 36.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 20 endpoint(s)
+Info:          + represents [1,20) endpoint(s)
+Info: [  8660,   9588) |********+
+Info: [  9588,  10516) |********************************+
+Info: [ 10516,  11444) |************************************+
+Info: [ 11444,  12372) |*****************+
+Info: [ 12372,  13300) |*********+
+Info: [ 13300,  14228) |*********+
+Info: [ 14228,  15156) |******+
+Info: [ 15156,  16084) |*********+
+Info: [ 16084,  17012) |********+
+Info: [ 17012,  17940) |**+
+Info: [ 17940,  18868) |***************************+
+Info: [ 18868,  19796) |***********************************+
+Info: [ 19796,  20724) |************************************************+
+Info: [ 20724,  21652) |************************************************************ 
+Info: [ 21652,  22580) |*********************************************+
+Info: [ 22580,  23508) |**************************************************+
+Info: [ 23508,  24436) |******************************+
+Info: [ 24436,  25364) |********************+
+Info: [ 25364,  26292) |*********************************+
+Info: [ 26292,  27220) |************************************+
+Info: Checksum: 0xa5ee5b28
+Info: bram-place: no clock delays measured for xc7a50t, block RAMs keep the heap placement (-o bram-place=force to run it)
+Info: Running post-placement legalisation...
+Info: Routing global clocks...
+Info:     routing clock 'clocks.raw'
+Info:     routing clock '$abc$478306$aiger$o27'
+Info:     routing clock 'clk'
+Info: Running router2...
+Info: Setting up routing resources...
+Info: Running main router loop...
+Info:     iter=1 wires=282135 overused=19739 overuse=21453 archfail=NA
+Info:     iter=2 wires=293676 overused=7156 overuse=7239 archfail=NA
+Info:     iter=3 wires=296949 overused=2130 overuse=2139 archfail=NA
+Info:     iter=4 wires=298117 overused=872 overuse=874 archfail=NA
+Info:     iter=5 wires=298550 overused=449 overuse=449 archfail=NA
+Info:     iter=6 wires=298774 overused=306 overuse=306 archfail=NA
+Info:     iter=7 wires=298895 overused=202 overuse=202 archfail=NA
+Info:     iter=8 wires=298975 overused=139 overuse=139 archfail=NA
+Info:     iter=9 wires=299047 overused=100 overuse=100 archfail=NA
+Info:     iter=10 wires=299084 overused=76 overuse=76 archfail=NA
+Info:     iter=11 wires=299111 overused=61 overuse=61 archfail=NA
+Info:     iter=12 wires=299117 overused=54 overuse=54 archfail=NA
+Info:     iter=13 wires=299129 overused=45 overuse=45 archfail=NA
+Info:     iter=14 wires=299141 overused=44 overuse=44 archfail=NA
+Info:     iter=15 wires=299148 overused=37 overuse=37 archfail=NA
+Info:     iter=16 wires=299175 overused=24 overuse=24 archfail=NA
+Info:     iter=17 wires=299180 overused=17 overuse=17 archfail=NA
+Info:     iter=18 wires=299191 overused=17 overuse=17 archfail=NA
+Info:     iter=19 wires=299184 overused=13 overuse=13 archfail=NA
+Info:     iter=20 wires=299188 overused=10 overuse=10 archfail=NA
+Info:     iter=21 wires=299184 overused=9 overuse=9 archfail=NA
+Info:     iter=22 wires=299187 overused=9 overuse=9 archfail=NA
+Info:     iter=23 wires=299192 overused=6 overuse=6 archfail=NA
+Info:     iter=24 wires=299188 overused=8 overuse=8 archfail=NA
+Info:     iter=25 wires=299192 overused=7 overuse=7 archfail=NA
+Info:     iter=26 wires=299203 overused=2 overuse=2 archfail=NA
+Info:     iter=27 wires=299202 overused=4 overuse=4 archfail=NA
+Info:     iter=28 wires=299206 overused=2 overuse=2 archfail=NA
+Info:     iter=29 wires=299217 overused=0 overuse=0 archfail=0
+Info: 1000 slowest nets by runtime:
+                                                                         $PACKER_GND_NET   3356 1820.6ms
+             core.$techmap789574$auto$abc_ops_reintegrate.cc:722:reintegrate$787244.A[2]   1541 393.2ms
+             core.$techmap789657$auto$abc_ops_reintegrate.cc:722:reintegrate$787343.A[1]    489 248.3ms
+             core.$techmap789101$auto$abc_ops_reintegrate.cc:722:reintegrate$786770.A[1]    532 235.7ms
+        core.engines[0].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[1]    338 149.8ms
+                                core.$techmap788456$abc$786760$lut$aiger786759$4922.A[3]    337 139.7ms
+        core.engines[3].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[1]    338 136.9ms
+             core.$techmap789148$auto$abc_ops_reintegrate.cc:722:reintegrate$786817.A[2]    294 114.5ms
+        core.engines[1].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[3]    101 105.8ms
+        core.engines[3].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[3]    101 102.4ms
+                                                                            core.lane[1]    153 98.6ms
+        core.engines[1].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[1]    338 94.8ms
+                                                                         $PACKER_VCC_NET   3790 94.1ms
+             core.$techmap789148$auto$abc_ops_reintegrate.cc:722:reintegrate$786817.A[3]    262 87.3ms
+                                                                            core.lane[0]    160 86.5ms
+        core.engines[2].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[1]    338 82.3ms
+                                                                           core.index[0]     84 77.5ms
+             core.$techmap789093$auto$abc_ops_reintegrate.cc:722:reintegrate$786762.A[2]    237 72.0ms
+        core.engines[1].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[3]    108 67.7ms
+                                                                            core.data[1]     30 65.7ms
+                                core.$techmap788452$abc$786760$lut$aiger786759$4918.A[1]    513 64.2ms
+                                                                            core.data[6]     24 64.1ms
+             core.$techmap787705$auto$abc_ops_reintegrate.cc:722:reintegrate$787292.A[3]     44 63.6ms
+                                             core.$abc$786760$lut$aiger786759$10735.A[5]    112 63.5ms
+        core.engines[0].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[3]    101 61.7ms
+                                             core.$abc$786760$lut$aiger786759$11367.A[6]    181 61.0ms
+        core.engines[3].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[3]    108 60.6ms
+                                             core.$abc$786760$lut$aiger786759$10735.A[3]     85 58.1ms
+             core.$techmap789705$auto$abc_ops_reintegrate.cc:722:reintegrate$787391.A[2]    249 57.3ms
+                                                                            core.data[3]     30 57.0ms
+                                                                           core.data[20]     22 55.3ms
+                                                                           core.data[22]     23 53.7ms
+             core.$techmap787738$auto$abc_ops_reintegrate.cc:722:reintegrate$787286.A[3]     44 51.8ms
+                                                                      core.network.g[14]     33 50.4ms
+                                                                           core.state[1]    118 48.7ms
+                                                                             core.dt[38]     20 48.5ms
+             core.$techmap789567$auto$abc_ops_reintegrate.cc:722:reintegrate$787236.A[2]    126 48.4ms
+             core.$techmap787741$auto$abc_ops_reintegrate.cc:722:reintegrate$787283.A[3]     44 48.1ms
+                                                            core.$abc$786760$aiger$o1321     41 46.7ms
+        core.engines[3].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[1]     25 44.0ms
+                                                                           core.state[0]    161 43.5ms
+                                                              core.engines[1].cpu.arg[1]     39 43.0ms
+        core.engines[0].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[3]    108 42.5ms
+                                                                           core.index[2]     75 42.2ms
+                                                                            core.data[2]     30 41.3ms
+             core.$techmap787735$auto$abc_ops_reintegrate.cc:722:reintegrate$787289.A[3]     44 40.2ms
+                                                                       core.network.g[0]     35 40.2ms
+                                                              core.engines[1].cpu.ir[13]     34 38.4ms
+                               core.$techmap787725$abc$786760$lut$aiger786759$10124.A[4]    103 37.9ms
+                                                                            core.data[4]     27 37.6ms
+                                                              core.engines[1].cpu.arg[0]     41 37.4ms
+                                                              core.engines[2].cpu.arg[1]     39 36.7ms
+             core.$techmap789180$auto$abc_ops_reintegrate.cc:722:reintegrate$786849.A[1]     79 36.4ms
+                                core.$techmap787730$abc$786760$lut$aiger786759$9728.A[3]     93 36.3ms
+                                                                           core.index[3]     54 36.2ms
+                                                                            core.data[7]     25 36.1ms
+        core.engines[2].cpu.$techmap792666$auto$abc_ops_reintegrate.cc:722:reintegrate$556106.A[3]    101 36.0ms
+                                                                           core.index[1]     74 35.9ms
+                                                                            core.data[5]     27 35.6ms
+                                                              core.engines[2].cpu.arg[0]     41 35.3ms
+                                                                      core.network.g[12]     35 34.7ms
+                                core.$techmap788823$abc$786760$lut$aiger786759$4519.A[4]     46 34.2ms
+             core.$techmap789148$auto$abc_ops_reintegrate.cc:722:reintegrate$786817.A[1]    113 34.0ms
+                                             core.$abc$786760$lut$aiger786759$10735.A[2]     83 34.0ms
+                               core.$techmap787683$abc$786760$lut$aiger786759$12134.A[3]     96 33.9ms
+             core.$techmap789127$auto$abc_ops_reintegrate.cc:722:reintegrate$786796.A[3]     32 33.2ms
+                                                            core.engines[1].cpu.scale[2]     23 33.0ms
+                                                            core.$abc$786760$aiger$o1821     23 32.9ms
+                                                                           core.state[2]    104 32.5ms
+                                                                              core.dt[0]     21 32.5ms
+                                                            core.$abc$786760$aiger$o1302     31 32.2ms
+                                                                           core.data[13]     22 32.0ms
+             core.$techmap789308$auto$abc_ops_reintegrate.cc:722:reintegrate$786977.A[3]     32 31.7ms
+                                                                             core.dt[25]     21 31.7ms
+                                     core.$techmap787742$abc$786760$lut$aiger$o1702.A[3]     38 31.1ms
+                                                                       core.network.g[6]     33 31.0ms
+                                                                            core.data[9]     23 31.0ms
+        core.engines[2].cpu.$techmap792191$auto$abc_ops_reintegrate.cc:722:reintegrate$556284.A[2]     45 31.0ms
+                                                                         core.running[3]     22 30.9ms
+                                core.$techmap787749$abc$786760$lut$aiger786759$8390.A[1]     30 30.6ms
+                                core.$techmap788828$abc$786760$lut$aiger786759$4525.A[4]     39 30.6ms
+        core.engines[2].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[3]    108 30.3ms
+                                                            core.$abc$786760$aiger$o1301     30 29.1ms
+                                                              core.engines[1].cpu.arg[3]     31 29.1ms
+                                                                            core.data[0]     30 28.9ms
+                                                              core.engines[3].cpu.arg[4]     24 28.9ms
+                                                                       core.network.g[2]     33 28.7ms
+                                                                           core.data[14]     24 28.6ms
+                                                                           core.data[16]     23 28.5ms
+                                                            core.$abc$786760$aiger$o1308     33 28.5ms
+                                     core.$techmap787706$abc$786760$lut$aiger$o2271.A[3]     38 28.1ms
+                                                              core.engines[0].cpu.arg[4]     24 27.4ms
+                                                                             core.dt[29]     22 27.3ms
+                                core.$techmap788399$abc$786760$lut$aiger786759$4420.A[1]     35 27.3ms
+                                                                             core.dt[12]     21 27.1ms
+             core.$techmap789131$auto$abc_ops_reintegrate.cc:722:reintegrate$786800.A[4]     31 27.1ms
+                                                                              core.dt[9]     21 26.2ms
+        core.host.$techmap790435$auto$abc_ops_reintegrate.cc:722:reintegrate$672082.A[0]     75 26.1ms
+                                                              core.engines[3].cpu.arg[6]     36 26.0ms
+                                                                             core.dt[56]     20 25.7ms
+                                                        core.engines[0].cpu.threshold[0]      2 25.6ms
+                                     core.$techmap787736$abc$786760$lut$aiger$o2078.A[3]     38 25.6ms
+             core.$techmap787850$auto$abc_ops_reintegrate.cc:722:reintegrate$787302.A[4]    160 25.4ms
+             core.$techmap789436$auto$abc_ops_reintegrate.cc:722:reintegrate$787105.A[1]     66 25.4ms
+                                                              core.engines[0].cpu.arg[1]     39 25.3ms
+                                                              core.engines[2].cpu.arg[3]     31 24.8ms
+                                                              core.engines[3].cpu.arg[0]     41 24.7ms
+                                core.$techmap787677$abc$786760$lut$aiger786759$5096.A[1]     67 24.5ms
+                                                                              core.dt[8]     20 24.5ms
+                                                                             core.tx[24]      8 24.3ms
+                                core.$techmap787708$abc$786760$lut$aiger786759$8762.A[0]     20 24.1ms
+                                                             core.engines[3].cpu.sum[16]      3 24.1ms
+                                                                           core.wdata[2]      4 24.0ms
+                                                                           core.data[17]     22 24.0ms
+                                                                      core.network.g[15]     34 24.0ms
+                                                                           core.data[23]     23 23.9ms
+             core.$techmap789436$auto$abc_ops_reintegrate.cc:722:reintegrate$787105.A[2]     33 23.8ms
+             core.$techmap789276$auto$abc_ops_reintegrate.cc:722:reintegrate$786945.A[3]     32 23.8ms
+                                                                       core.network.g[8]     35 23.7ms
+                                                                             core.dt[37]     21 23.5ms
+                                                                           core.data[19]     22 23.5ms
+                                                            core.$abc$786760$aiger$o1306     32 23.3ms
+                 core.engines[3].cpu.$techmap791882$abc$556096$lut$aiger556095$3827.A[1]     22 23.0ms
+                      core.engines[3].cpu.$techmap792174$abc$556096$lut$aiger$o1462.A[2]     28 22.9ms
+                                                                             core.dt[50]     21 22.8ms
+                      core.engines[1].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[2]     24 22.7ms
+                                                              core.engines[1].cpu.arg[2]     35 22.7ms
+                      core.engines[2].cpu.$techmap792174$abc$556096$lut$aiger$o1462.A[2]     28 22.7ms
+                                                            core.$abc$786760$aiger$o1307     30 22.6ms
+                                                                         core.rules[169]     13 22.5ms
+                                                                       core.network.g[3]     34 22.2ms
+                                     core.$techmap788749$abc$786760$lut$aiger$o3259.A[2]     32 22.2ms
+                                                                             core.dt[61]     22 22.2ms
+                                                              core.engines[3].cpu.arg[1]     39 22.2ms
+                                     core.$techmap787739$abc$786760$lut$aiger$o1890.A[3]     38 21.8ms
+                                                                              core.dt[4]     21 21.7ms
+                                                         core.host.$abc$671976$aiger$o25     48 21.7ms
+                                core.$techmap787759$abc$786760$lut$aiger786759$7792.A[1]     26 21.7ms
+                                                                core.engines[3].cpu.hold     16 21.6ms
+                                                                       core.network.g[7]     34 21.6ms
+                                core.$techmap788825$abc$786760$lut$aiger786759$4513.A[4]     34 21.2ms
+                                                             core.engines[3].cpu.sum[17]      3 21.1ms
+                                                                           core.data[11]     23 21.0ms
+                                                                             core.dt[58]     21 21.0ms
+                                                                            core.data[8]     23 20.9ms
+                 core.codecs[1].block_codec.$techmap792903$abc$517094$lut$aiger$o86.A[3]     32 20.7ms
+        core.engines[3].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[2]     16 20.7ms
+                                                                             core.dt[17]     20 20.5ms
+                                                                       core.network.g[4]     35 20.5ms
+                      core.engines[3].cpu.$techmap791991$abc$556096$lut$aiger$o1084.A[0]     18 20.5ms
+                                                                             core.dt[13]     22 20.3ms
+                      core.engines[1].cpu.$techmap791991$abc$556096$lut$aiger$o1084.A[0]     18 20.3ms
+        core.engines[0].cpu.$techmap792665$auto$abc_ops_reintegrate.cc:722:reintegrate$556193.A[1]     25 20.2ms
+                                                                             core.dt[57]     21 20.2ms
+                                                                             core.dt[30]     21 20.2ms
+                       core.engines[1].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[5]     24 20.1ms
+                                                                             core.dt[63]     22 20.0ms
+             core.$techmap787849$auto$abc_ops_reintegrate.cc:722:reintegrate$787303.A[1]     33 19.8ms
+                                                            core.$abc$786760$aiger$o1305     30 19.8ms
+                                                                           core.data[12]     23 19.7ms
+                                        core.network.dest[0].fifo.$abc$747961$aiger$o256      1 19.6ms
+                                                                             core.dt[33]     20 19.6ms
+                                                                           core.data[15]     22 19.5ms
+                                                                             core.dt[52]     21 19.5ms
+                                                                             core.dt[59]     20 19.5ms
+                                             core.$abc$786760$lut$aiger786759$11367.A[3]      8 19.4ms
+                                                            core.$abc$786760$aiger$o2736     32 19.3ms
+                                                              core.engines[3].cpu.ir[13]     34 19.3ms
+                                                                      core.network.g[10]     33 19.2ms
+                                                                             core.dt[21]     21 19.1ms
+                 core.engines[3].cpu.$techmap792095$abc$556096$lut$aiger556095$4382.A[0]     55 19.1ms
+                                                                             core.dt[35]     21 18.9ms
+                                                                           core.data[31]     15 18.8ms
+                 core.engines[1].cpu.$techmap792095$abc$556096$lut$aiger556095$4382.A[0]     55 18.8ms
+                                                            core.$abc$786760$aiger$o1304     33 18.8ms
+                                                                                   oe[1]     19 18.7ms
+                                                              core.engines[2].cpu.arg[6]     36 18.6ms
+        core.engines[3].cpu.$techmap791886$auto$abc_ops_reintegrate.cc:722:reintegrate$556232.A[2]     15 18.5ms
+        core.engines[0].cpu.$techmap792778$auto$abc_ops_reintegrate.cc:722:reintegrate$556220.A[2]     22 18.3ms
+                                                              core.engines[2].cpu.arg[2]     35 18.3ms
+                                                                         core.running[1]     21 18.2ms
+                                                                             core.dt[11]     20 17.9ms
+             core.$techmap789119$auto$abc_ops_reintegrate.cc:722:reintegrate$786788.A[3]     25 17.9ms
+        core.engines[0].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[3]     17 17.6ms
+                                                                      core.network.g[11]     34 17.5ms
+                                                              core.engines[0].cpu.arg[2]     35 17.5ms
+                                                                              core.dt[5]     21 17.5ms
+        core.engines[3].cpu.$techmap792709$auto$abc_ops_reintegrate.cc:722:reintegrate$556149.A[4]      2 17.5ms
+                                                                             core.dt[26]     21 17.4ms
+        core.engines[2].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[2]     16 17.2ms
+                                                              core.engines[1].cpu.arg[6]     36 17.2ms
+                                                                              core.dt[7]     21 17.1ms
+                                              core.engines[1].cpu.$abc$556096$aiger$o926      1 17.0ms
+                                                                             core.dt[18]     21 17.0ms
+                                                                       core.network.g[1]     34 17.0ms
+                                                              core.engines[0].cpu.arg[3]     31 16.9ms
+                                                         core.network.dest[3].fifo.wr[0]     62 16.8ms
+                                                                          core.c_cmd[10]     13 16.7ms
+                                                                             core.dt[60]     21 16.7ms
+        core.engines[3].cpu.$techmap792705$auto$abc_ops_reintegrate.cc:722:reintegrate$556145.A[2]     12 16.6ms
+           core.codecs[1].block_codec.$techmap792901$abc$517094$lut$aiger517093$397.A[0]     34 16.5ms
+                                                                      core.network.g[13]     34 16.5ms
+                                                                             core.dt[34]     21 16.4ms
+        core.engines[1].cpu.$techmap792191$auto$abc_ops_reintegrate.cc:722:reintegrate$556284.A[2]     45 16.4ms
+                  $techmap793027$auto$abc_ops_reintegrate.cc:722:reintegrate$478309.A[3]      9 16.3ms
+                       core.firewall.$techmap790854$abc$633888$lut$aiger633887$3671.A[1]      9 16.2ms
+                                                                              core.dt[3]     21 16.1ms
+                                                                           core.data[10]     22 16.0ms
+                                                                             core.dt[53]     21 15.9ms
+                                                                           core.data[18]     22 15.9ms
+             core.$techmap789244$auto$abc_ops_reintegrate.cc:722:reintegrate$786913.A[2]     32 15.9ms
+                                                          core.engines[3].cpu.regs[1][2]      1 15.8ms
+                                                              core.engines[3].cpu.arg[2]     35 15.7ms
+                                                            core.$abc$786760$aiger$o6857     24 15.7ms
+                                                                             core.dt[24]     20 15.7ms
+                               core.$techmap787680$abc$786760$lut$aiger786759$11369.A[1]      6 15.6ms
+             core.$techmap789093$auto$abc_ops_reintegrate.cc:722:reintegrate$786762.A[1]     19 15.6ms
+                                                                             core.dt[45]     22 15.6ms
+        core.engines[1].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[0]     28 15.6ms
+                                                              core.engines[0].cpu.arg[0]     41 15.5ms
+                                                              core.engines[2].cpu.ir[13]     34 15.5ms
+                                                                           core.data[21]     22 15.4ms
+                 core.engines[0].cpu.$techmap791882$abc$556096$lut$aiger556095$3827.A[1]     22 15.3ms
+                                              core.engines[1].cpu.$abc$556096$aiger$o127      2 15.3ms
+                                                                             core.dt[41]     21 15.3ms
+                      core.engines[3].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[2]     24 15.3ms
+                                                            core.$abc$786760$aiger$o6813     32 15.2ms
+                                                                             core.dt[62]     21 15.2ms
+                                                            core.$abc$786760$aiger$o1660     25 15.1ms
+                                core.$techmap788384$abc$786760$lut$aiger786759$9563.A[3]      2 15.1ms
+                 core.engines[2].cpu.$techmap791903$abc$556096$lut$aiger556095$3906.A[0]     30 15.1ms
+                                                                         core.running[0]     21 15.1ms
+                                                                       core.network.g[9]     34 15.0ms
+                                                                         core.dt_min[11]      3 14.7ms
+                       core.engines[3].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[4]     24 14.7ms
+                                                            core.$abc$786760$aiger$o2385     23 14.6ms
+                                                              core.engines[1].cpu.arg[4]     24 14.6ms
+                                                            core.engines[3].cpu.count[3]      3 14.5ms
+        core.engines[3].cpu.$techmap792665$auto$abc_ops_reintegrate.cc:722:reintegrate$556193.A[1]     25 14.5ms
+                 core.codecs[0].block_codec.$techmap792903$abc$517094$lut$aiger$o86.A[3]     32 14.5ms
+                                                              core.engines[0].cpu.arg[6]     36 14.5ms
+                                                            core.$abc$786760$aiger$o1673     29 14.5ms
+                                                                             core.dt[54]     20 14.5ms
+        core.engines[2].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[0]     28 14.5ms
+                       core.engines[1].cpu.$techmap792520$abc$556096$lut$aiger$o125.A[5]      3 14.3ms
+                                                                   core.assignment[0][0]     20 14.2ms
+                                                              core.engines[3].cpu.arg[3]     31 14.2ms
+                                                                           core.data[28]     16 14.2ms
+             core.$techmap789436$auto$abc_ops_reintegrate.cc:722:reintegrate$787105.A[4]     32 14.2ms
+                                                                             core.dt[47]     22 14.1ms
+                                                          core.engines[0].cpu.regs[6][3]      1 14.0ms
+                                                            core.$abc$786760$aiger$o1659     21 14.0ms
+                      core.engines[1].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[2]     15 14.0ms
+                 core.engines[1].cpu.$techmap791903$abc$556096$lut$aiger556095$3906.A[0]     30 14.0ms
+                                                              core.engines[3].cpu.arg[5]     11 13.9ms
+                                                                             core.dt[28]     21 13.9ms
+                                                                             core.dt[46]     21 13.9ms
+                                                            core.$abc$786760$aiger$o1670     17 13.8ms
+        core.engines[1].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[1]     25 13.7ms
+                 core.codecs[0].block_codec.$techmap792903$abc$517094$lut$aiger$o86.A[4]     32 13.7ms
+                                     core.$techmap787997$abc$786760$lut$aiger$o4791.A[1]     32 13.7ms
+                                                                         core.rules[168]     13 13.6ms
+        core.host.$techmap790435$auto$abc_ops_reintegrate.cc:722:reintegrate$672082.A[1]     48 13.6ms
+                                                                             core.dt[10]     21 13.6ms
+                                                            core.$abc$786760$aiger$o6793     32 13.5ms
+                                        core.network.dest[3].fifo.$abc$747961$aiger$o230     36 13.5ms
+                                                                      core.normal_pin[1]     13 13.5ms
+             core.$techmap789212$auto$abc_ops_reintegrate.cc:722:reintegrate$786881.A[2]     32 13.5ms
+                       core.engines[3].cpu.$techmap792520$abc$556096$lut$aiger$o125.A[5]      3 13.4ms
+                                core.$techmap787939$abc$786760$lut$aiger786759$8766.A[0]     17 13.3ms
+                                core.$techmap788405$abc$786760$lut$aiger786759$4926.A[0]     33 13.3ms
+                                                                      core.trace_read[1]     32 13.3ms
+                                                                             core.dt[15]     22 13.3ms
+                                                                       core.network.g[5]     34 13.2ms
+                       core.engines[0].cpu.$techmap792461$abc$556096$lut$aiger$o135.A[4]      3 13.2ms
+                                                                         core.tokens[29]     16 13.1ms
+                                                                           core.c_cmd[5]     13 13.1ms
+                                                            core.$abc$786760$aiger$o1671     27 13.1ms
+                                                                         core.tokens[93]     16 13.1ms
+                       core.engines[3].cpu.$techmap792504$abc$556096$lut$aiger$o128.A[4]      3 13.1ms
+                 core.engines[2].cpu.$techmap792095$abc$556096$lut$aiger556095$4382.A[0]     55 13.1ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o1118      8 13.1ms
+        core.engines[0].cpu.$techmap792191$auto$abc_ops_reintegrate.cc:722:reintegrate$556284.A[2]     45 13.0ms
+                                core.$techmap787682$abc$786760$lut$aiger786759$4615.A[3]      6 13.0ms
+                                                            core.$abc$786760$aiger$o1314     14 13.0ms
+        core.engines[3].cpu.$techmap792778$auto$abc_ops_reintegrate.cc:722:reintegrate$556220.A[2]     22 12.9ms
+        core.engines[1].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[5]     17 12.9ms
+                                                                      core.bounds[0][21]      7 12.9ms
+                      core.engines[0].cpu.$techmap791991$abc$556096$lut$aiger$o1084.A[0]     18 12.8ms
+                                                            core.$abc$786760$aiger$o1667     28 12.8ms
+                       core.engines[1].cpu.$techmap792505$abc$556096$lut$aiger$o127.A[3]      3 12.8ms
+                                                            core.$abc$786760$aiger$o1303     30 12.8ms
+                                             core.engines[1].cpu.$abc$556096$aiger$o1040     16 12.8ms
+                                core.$techmap788567$abc$786760$lut$aiger786759$7329.A[2]     34 12.7ms
+        core.engines[0].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[0]     28 12.7ms
+                                core.$techmap787822$abc$786760$lut$aiger786759$8703.A[1]     20 12.6ms
+                 core.engines[0].cpu.$techmap792095$abc$556096$lut$aiger556095$4382.A[0]     55 12.6ms
+                                                              core.engines[3].cpu.ir[12]     11 12.6ms
+                 core.engines[3].cpu.$techmap791919$abc$556096$lut$aiger556095$3711.A[3]      2 12.5ms
+                 core.codecs[1].block_codec.$techmap792903$abc$517094$lut$aiger$o86.A[4]     32 12.5ms
+                                core.$techmap787686$abc$786760$lut$aiger786759$5409.A[0]     32 12.5ms
+                                                              core.engines[0].cpu.ir[13]     34 12.5ms
+                                                                   core.assignment[0][1]     20 12.4ms
+                                                                         core.rules[265]     14 12.4ms
+                                                                                   oe[4]     20 12.4ms
+                                                                          core.flags[14]      6 12.4ms
+                                                                                  out[7]      8 12.4ms
+                                                                                   oe[6]     22 12.4ms
+        core.engines[3].cpu.$techmap792718$auto$abc_ops_reintegrate.cc:722:reintegrate$556158.A[0]     28 12.3ms
+                                                              core.engines[2].cpu.arg[4]     24 12.3ms
+                                                            core.$abc$786760$aiger$o4894     32 12.2ms
+                                                                      core.bounds[1][20]      7 12.2ms
+                                                                         core.rules[192]     12 12.2ms
+                      core.engines[3].cpu.$techmap792208$abc$556096$lut$aiger$o1040.A[3]      1 12.2ms
+                                                                             core.dt[22]     20 12.2ms
+                                        core.network.dest[1].fifo.$abc$747961$aiger$o221     48 12.2ms
+                                                                                   oe[7]     20 12.2ms
+        core.engines[1].cpu.$techmap792665$auto$abc_ops_reintegrate.cc:722:reintegrate$556193.A[1]     25 12.2ms
+                                                                              core.dt[6]     20 12.2ms
+        core.engines[1].cpu.$techmap791886$auto$abc_ops_reintegrate.cc:722:reintegrate$556232.A[2]     15 12.1ms
+                       core.engines[2].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[5]     24 12.1ms
+                                                            core.$abc$786760$aiger$o2732     24 12.1ms
+                                                            core.$abc$786760$aiger$o1662     31 12.1ms
+        core.engines[0].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[2]     16 12.0ms
+                                                            core.$abc$786760$aiger$o1672     27 12.0ms
+                                                                             core.dt[48]     21 12.0ms
+                       core.engines[1].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[4]     24 12.0ms
+                 core.engines[1].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[0]     16 11.9ms
+                                                                         core.rules[145]     13 11.9ms
+                                                                             core.dt[14]     21 11.9ms
+                                        core.network.dest[0].fifo.$abc$747961$aiger$o231     36 11.8ms
+                                                            core.$abc$786760$aiger$o1665     29 11.8ms
+                       core.firewall.$techmap790714$abc$633888$lut$aiger633887$5614.A[2]     18 11.8ms
+                                                                           core.data[25]     15 11.8ms
+                                core.$techmap788003$abc$786760$lut$aiger786759$5234.A[0]     32 11.8ms
+                                                                             core.dt[49]     20 11.7ms
+                      core.engines[2].cpu.$techmap791991$abc$556096$lut$aiger$o1084.A[0]     18 11.7ms
+                       core.firewall.$techmap790998$abc$633888$lut$aiger633887$4940.A[5]     20 11.7ms
+                      core.engines[1].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[1]     24 11.7ms
+                                                            core.$abc$786760$aiger$o1668     28 11.6ms
+        core.engines[3].cpu.$techmap791966$auto$abc_ops_reintegrate.cc:722:reintegrate$556228.A[1]      6 11.6ms
+             core.$techmap789672$auto$abc_ops_reintegrate.cc:722:reintegrate$787358.A[5]     10 11.6ms
+                                                                           core.c_cmd[1]     13 11.6ms
+                                                                             core.dt[20]     21 11.6ms
+                                             core.engines[0].cpu.$abc$556096$aiger$o2112      8 11.5ms
+                                                        core.engines[3].cpu.threshold[4]      2 11.5ms
+                                                                           core.c_cmd[2]     13 11.5ms
+        core.engines[1].cpu.$techmap792778$auto$abc_ops_reintegrate.cc:722:reintegrate$556220.A[2]     22 11.5ms
+                                                                          core.c_cmd[11]     13 11.4ms
+                                                                           core.c_cmd[6]     12 11.4ms
+                                                                           core.c_cmd[8]     13 11.4ms
+                                                                             core.dt[40]     20 11.4ms
+                                                                                   oe[3]     19 11.4ms
+                      core.engines[0].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[2]     24 11.3ms
+                  $techmap793027$auto$abc_ops_reintegrate.cc:722:reintegrate$478309.A[4]      8 11.3ms
+                                                                         core.tokens[61]     16 11.2ms
+                                                            core.$abc$786760$aiger$o1669     19 11.2ms
+                                                                           core.c_cmd[9]     12 11.2ms
+                                                                          core.wdata[15]      4 11.2ms
+                                                                             core.dt[31]     22 11.2ms
+                       core.firewall.$techmap790998$abc$633888$lut$aiger633887$4940.A[2]     19 11.1ms
+                 core.engines[3].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[5]     16 11.1ms
+                                                            core.$abc$786760$aiger$o1666     30 11.1ms
+                                core.$techmap787797$abc$786760$lut$aiger786759$8763.A[0]     19 11.1ms
+        core.engines[0].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[5]     17 11.1ms
+                                                        core.engines[0].cpu.threshold[2]      2 11.1ms
+                                                              core.engines[3].cpu.sum[6]      7 11.1ms
+                                                            core.$abc$786760$aiger$o2427     21 11.0ms
+                 core.engines[3].cpu.$techmap792302$abc$556096$lut$aiger556095$4240.A[4]      1 11.0ms
+                                                                         core.rules[264]     14 11.0ms
+                                                                           core.data[30]     16 11.0ms
+                       core.firewall.$techmap791110$abc$633888$lut$aiger633887$6177.A[1]     11 11.0ms
+                                        core.network.dest[1].fifo.$abc$747961$aiger$o230     36 10.9ms
+             core.$techmap789244$auto$abc_ops_reintegrate.cc:722:reintegrate$786913.A[1]     32 10.9ms
+                                                                          core.period[0]      7 10.9ms
+                       core.engines[1].cpu.$techmap792514$abc$556096$lut$aiger$o126.A[4]      3 10.8ms
+                                                            core.$abc$786760$aiger$o2651     32 10.8ms
+                                                              core.engines[3].cpu.sum[5]      7 10.7ms
+        core.engines[3].cpu.$techmap792191$auto$abc_ops_reintegrate.cc:722:reintegrate$556284.A[2]     45 10.7ms
+                                                             core.engines[3].cpu.sum[11]      6 10.7ms
+                                                            core.$abc$786760$aiger$o1661     38 10.7ms
+                                                                              core.dt[2]     21 10.7ms
+                       core.engines[1].cpu.$techmap791969$abc$556096$lut$aiger$o315.A[1]      6 10.7ms
+                                                                             core.dt[44]     21 10.6ms
+                                                                         core.running[2]     21 10.6ms
+                                                                             core.dt[32]     21 10.6ms
+                                                            core.$abc$786760$aiger$o1664     31 10.6ms
+                                       core.codecs[1].block_codec.$abc$517094$aiger$o102     32 10.6ms
+                                                                             core.oe[13]     17 10.5ms
+                                                                           core.c_cmd[7]     13 10.5ms
+                                                                             core.dt[23]     21 10.5ms
+                                                                             core.dt[36]     21 10.4ms
+                      core.engines[3].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[3]     15 10.4ms
+                 core.engines[2].cpu.$techmap792159$abc$556096$lut$aiger556095$4664.A[1]     33 10.4ms
+                                                                                drive[1]     13 10.4ms
+                                                                        core.tokens[125]     16 10.3ms
+                                              core.engines[0].cpu.$abc$556096$aiger$o151      1 10.3ms
+                  core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633927.A[6]      8 10.2ms
+                       core.engines[1].cpu.$techmap792461$abc$556096$lut$aiger$o135.A[5]      3 10.2ms
+                                                                            core.busy[0]     33 10.1ms
+                                                             core.engines[2].cpu.sum[10]      7 10.1ms
+                                                          core.engines[3].cpu.regs[0][0]      1 10.1ms
+                                              core.engines[3].cpu.$abc$556096$aiger$o115      1 10.1ms
+                                                                             core.dt[27]     20 10.1ms
+                                                                         core.checks[46]      5 10.1ms
+                                                                      core.bounds[3][11]      6 10.0ms
+                                                                           core.state[3]     18 10.0ms
+                                     core.$techmap787678$abc$786760$lut$aiger$o3679.A[1]     32 9.9ms
+                                                            core.$abc$786760$aiger$o2430     15 9.9ms
+             core.$techmap789567$auto$abc_ops_reintegrate.cc:722:reintegrate$787236.A[3]     24 9.8ms
+                                                            core.$abc$786760$aiger$o1663     30 9.8ms
+                      core.engines[1].cpu.$techmap792174$abc$556096$lut$aiger$o1462.A[2]     28 9.8ms
+        core.engines[1].cpu.$techmap791966$auto$abc_ops_reintegrate.cc:722:reintegrate$556228.A[5]      3 9.8ms
+                                                            core.$abc$786760$aiger$o6861     32 9.8ms
+                                                                                drive[2]     13 9.8ms
+                                        core.network.dest[0].fifo.$abc$747961$aiger$o230     36 9.7ms
+                                                            core.$abc$786760$aiger$o2539     21 9.7ms
+                       core.firewall.$techmap790842$abc$633888$lut$aiger633887$5619.A[3]     19 9.7ms
+                      core.engines[3].cpu.$techmap792534$abc$556096$lut$aiger$o1072.A[2]      2 9.7ms
+                                                                         core.margin[62]      3 9.7ms
+                                core.$techmap788771$abc$786760$lut$aiger786759$4439.A[2]      5 9.7ms
+                                                                           core.c_cmd[0]     12 9.6ms
+                                                                         core.stuffed[0]      5 9.6ms
+             core.$techmap789663$auto$abc_ops_reintegrate.cc:722:reintegrate$787349.A[4]     10 9.6ms
+           core.codecs[0].block_codec.$techmap792901$abc$517094$lut$aiger517093$397.A[0]     34 9.6ms
+                                                                           core.data[24]     16 9.6ms
+                 core.engines[2].cpu.$techmap791882$abc$556096$lut$aiger556095$3827.A[1]     22 9.5ms
+             core.$techmap789662$auto$abc_ops_reintegrate.cc:722:reintegrate$787348.A[4]     10 9.5ms
+                                                                          core.routes[1]     11 9.5ms
+                                                             core.engines[1].cpu.age[17]      6 9.5ms
+        core.engines[0].cpu.$techmap791886$auto$abc_ops_reintegrate.cc:722:reintegrate$556232.A[2]     15 9.5ms
+                 core.engines[0].cpu.$techmap791926$abc$556096$lut$aiger556095$3723.A[4]      6 9.5ms
+                                                                       core.bounds[3][2]      7 9.5ms
+                                                                         core.checks[34]      5 9.4ms
+                                                            core.$abc$786760$aiger$o2009     23 9.4ms
+                 core.engines[0].cpu.$techmap791903$abc$556096$lut$aiger556095$3906.A[0]     30 9.4ms
+                                                                         core.period[48]      7 9.4ms
+                                     core.$techmap788406$abc$786760$lut$aiger$o2734.A[1]     29 9.4ms
+                       core.firewall.$techmap791057$abc$633888$lut$aiger633887$4516.A[0]     17 9.4ms
+        core.engines[1].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[2]     16 9.4ms
+        core.engines[3].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[3]     17 9.4ms
+                                                                              core.dt[1]     20 9.4ms
+                                                                           core.data[26]     15 9.4ms
+                 core.engines[0].cpu.$techmap792202$abc$556096$lut$aiger556095$4200.A[0]      2 9.3ms
+                                                                            core.veto[2]     11 9.3ms
+        core.engines[1].cpu.$techmap792705$auto$abc_ops_reintegrate.cc:722:reintegrate$556145.A[2]     12 9.3ms
+                                                                             core.tx[22]      8 9.3ms
+                      core.engines[3].cpu.$techmap792084$abc$556096$lut$aiger$o1038.A[0]      3 9.3ms
+                                                                             core.dt[19]     21 9.3ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o2104      8 9.2ms
+             core.$techmap789687$auto$abc_ops_reintegrate.cc:722:reintegrate$787373.A[3]      8 9.2ms
+                                                            core.$abc$786760$aiger$o2659     32 9.2ms
+                       core.firewall.$techmap790861$abc$633888$lut$aiger633887$4859.A[5]      9 9.2ms
+                                                                       core.bounds[2][8]      6 9.2ms
+        core.engines[2].cpu.$techmap791886$auto$abc_ops_reintegrate.cc:722:reintegrate$556232.A[2]     15 9.1ms
+                       core.engines[0].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[4]     24 9.1ms
+                                                                             core.dt[51]     21 9.1ms
+                                                              core.engines[1].cpu.sum[9]      6 9.1ms
+                                        core.network.dest[0].fifo.$abc$747961$aiger$o221     48 9.1ms
+                                                        core.engines[0].cpu.threshold[4]      2 9.1ms
+                       core.engines[1].cpu.$techmap792504$abc$556096$lut$aiger$o128.A[4]      3 9.1ms
+                       core.engines[3].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[5]     24 9.1ms
+                                                                             core.tx[23]      8 9.1ms
+                                                                             core.dt[16]     21 9.1ms
+                                                                      core.normal_pin[0]     11 9.1ms
+                                                            core.engines[3].cpu.count[0]      3 9.1ms
+                                                                         core.period[17]      9 9.1ms
+        core.engines[3].cpu.$techmap792832$auto$abc_ops_reintegrate.cc:722:reintegrate$556281.A[1]      8 9.0ms
+                                                                           core.data[29]     15 9.0ms
+                                                             core.engines[2].cpu.sum[13]      6 9.0ms
+                                                              core.engines[2].cpu.sum[9]      6 9.0ms
+                                                                              core.oe[8]     16 8.9ms
+                 core.engines[3].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[0]     16 8.9ms
+             core.$techmap789664$auto$abc_ops_reintegrate.cc:722:reintegrate$787350.A[4]     10 8.9ms
+                                                                           core.index[4]     12 8.9ms
+                      core.engines[0].cpu.$techmap792174$abc$556096$lut$aiger$o1462.A[2]     28 8.9ms
+                                                                             core.dt[55]     21 8.8ms
+                                                                          core.routes[5]     11 8.8ms
+                 core.engines[3].cpu.$techmap792172$abc$556096$lut$aiger556095$4284.A[1]      5 8.8ms
+                                        core.network.dest[3].fifo.$abc$747961$aiger$o231     36 8.8ms
+                 core.engines[1].cpu.$techmap792159$abc$556096$lut$aiger556095$4664.A[1]     33 8.8ms
+                                                             core.engines[3].cpu.sum[10]      7 8.8ms
+                 core.engines[3].cpu.$techmap791914$abc$556096$lut$aiger556095$3924.A[2]      4 8.8ms
+                                                                         core.rules[217]     13 8.7ms
+                                                                         core.rules[144]     13 8.7ms
+        core.engines[2].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[1]     25 8.7ms
+                                                        core.engines[0].cpu.threshold[3]      2 8.7ms
+                                                                     core.normal_pin[13]     13 8.7ms
+                      core.engines[3].cpu.$techmap792140$abc$556096$lut$aiger$o1833.A[0]      3 8.7ms
+                       core.engines[3].cpu.$techmap792504$abc$556096$lut$aiger$o128.A[3]      3 8.7ms
+                                                                             core.dt[39]     21 8.7ms
+                                                              core.engines[2].cpu.ir[12]     11 8.6ms
+                                                                         core.dt_max[51]      3 8.6ms
+                       core.engines[1].cpu.$techmap792504$abc$556096$lut$aiger$o128.A[3]      3 8.6ms
+             core.$techmap789676$auto$abc_ops_reintegrate.cc:722:reintegrate$787362.A[4]      9 8.6ms
+                                                                             core.pcs[3]      6 8.6ms
+                                                                        core.tokens[100]      4 8.6ms
+                                                         core.network.dest[3].fifo.wr[1]     61 8.5ms
+                       core.engines[2].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[4]     24 8.5ms
+             core.$techmap789673$auto$abc_ops_reintegrate.cc:722:reintegrate$787359.A[2]     24 8.5ms
+                       core.firewall.$techmap791057$abc$633888$lut$aiger633887$4516.A[1]     17 8.5ms
+                                                                         core.period[34]      8 8.5ms
+                       core.firewall.$techmap791057$abc$633888$lut$aiger633887$4516.A[2]     17 8.5ms
+                                                            core.$abc$786760$aiger$o1674     27 8.4ms
+                                                                             core.dt[43]     20 8.4ms
+                                                                                   oe[5]     21 8.4ms
+                                                                          core.flags[17]      6 8.3ms
+                 core.engines[2].cpu.$techmap792417$abc$556096$lut$aiger556095$4801.A[1]     12 8.3ms
+                                                                             core.oe[10]     15 8.3ms
+                                core.$techmap788649$abc$786760$lut$aiger786759$9407.A[3]      2 8.3ms
+                                                                                   oe[2]     22 8.3ms
+                                                                      core.normal_pin[8]     11 8.3ms
+                                                          core.engines[3].cpu.regs[5][0]      1 8.3ms
+                                                                       core.bounds[2][9]      6 8.3ms
+                                                                           core.flags[3]      6 8.3ms
+                                                                             core.dt[42]     21 8.3ms
+                                                              core.engines[0].cpu.sum[9]      6 8.3ms
+                                                            core.$abc$786760$aiger$o2197     23 8.3ms
+                                                             core.engines[3].cpu.sum[13]      6 8.3ms
+                                                          core.engines[0].cpu.regs[0][1]      1 8.2ms
+                      core.engines[1].cpu.$techmap791982$abc$556096$lut$aiger$o1390.A[0]      1 8.2ms
+                       core.engines[1].cpu.$techmap792520$abc$556096$lut$aiger$o125.A[4]      3 8.2ms
+                                                              core.engines[3].cpu.sum[9]      6 8.2ms
+                                                                       core.length[0][4]      4 8.2ms
+                      core.engines[2].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[2]     24 8.2ms
+                                                                          core.rules[72]     11 8.2ms
+             core.$techmap789684$auto$abc_ops_reintegrate.cc:722:reintegrate$787370.A[3]      8 8.1ms
+                                                                          core.period[2]      8 8.1ms
+                                              core.engines[2].cpu.$abc$556096$aiger$o192      1 8.1ms
+                       core.engines[0].cpu.$techmap792504$abc$556096$lut$aiger$o128.A[4]      3 8.1ms
+                                                                       core.bounds[3][1]      8 8.1ms
+                 core.engines[3].cpu.$techmap791903$abc$556096$lut$aiger556095$3906.A[0]     30 8.1ms
+                                                                         core.heads[124]      1 8.1ms
+                                                          core.engines[3].cpu.regs[1][3]      1 8.1ms
+        core.engines[0].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[1]     25 8.0ms
+                       core.firewall.$techmap790714$abc$633888$lut$aiger633887$5614.A[4]     15 8.0ms
+                       core.firewall.$techmap790718$abc$633888$lut$aiger633887$3574.A[3]     12 8.0ms
+                                                                              core.tx[0]      8 8.0ms
+                 core.engines[1].cpu.$techmap791882$abc$556096$lut$aiger556095$3827.A[1]     22 8.0ms
+                       core.firewall.$techmap790909$abc$633888$lut$aiger633887$3995.A[2]      4 8.0ms
+                                                                         core.margin[31]      3 8.0ms
+                                                                      core.bounds[0][20]      7 8.0ms
+                                                            core.$abc$786760$aiger$o6702      4 7.9ms
+                                                                            core.pcs[21]      6 7.9ms
+                                                           core.firewall.low_ticks[0][6]      4 7.9ms
+        core.engines[2].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[2]     14 7.9ms
+                                                                         core.checks[14]      5 7.9ms
+                                                                         core.granted[3]      2 7.9ms
+             core.$techmap789680$auto$abc_ops_reintegrate.cc:722:reintegrate$787366.A[4]      9 7.8ms
+                                                              core.engines[2].cpu.sum[7]      7 7.8ms
+                       core.firewall.$techmap790967$abc$633888$lut$aiger633887$3706.A[4]      1 7.8ms
+                                                       core.engines[0].cpu.delay_left[9]      3 7.8ms
+                 core.engines[3].cpu.$techmap792004$abc$556096$lut$aiger556095$5329.A[4]      8 7.8ms
+                                                              core.engines[2].cpu.sum[3]      8 7.8ms
+                                                                            core.pcs[29]      6 7.8ms
+                                                                                   oe[0]     19 7.8ms
+                                                                             core.rx[26]      7 7.8ms
+                                                                      core.bounds[2][23]      7 7.7ms
+                      core.engines[2].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[1]     24 7.7ms
+                                                                          core.period[5]      8 7.7ms
+                                                             core.engines[3].cpu.sum[14]      6 7.7ms
+                                                              core.firewall.stable[3][3]      5 7.7ms
+                 core.engines[1].cpu.$techmap791924$abc$556096$lut$aiger556095$3718.A[3]      9 7.7ms
+                                                          core.engines[3].cpu.regs[2][2]      1 7.7ms
+                                                                       core.bounds[3][6]      6 7.7ms
+                                                                         core.rules[193]     12 7.7ms
+                                                                      core.adjust[2][16]      2 7.7ms
+                                                                       core.bounds[2][5]      7 7.6ms
+                                                                         core.period[37]      8 7.6ms
+                       core.engines[1].cpu.$techmap792461$abc$556096$lut$aiger$o135.A[3]      3 7.6ms
+             core.$techmap789665$auto$abc_ops_reintegrate.cc:722:reintegrate$787351.A[4]     10 7.6ms
+                                                            core.engines[3].cpu.scale[3]     25 7.6ms
+                                                            core.engines[1].cpu.scale[1]     23 7.6ms
+                                        core.network.dest[2].fifo.$abc$747961$aiger$o231     36 7.5ms
+                 core.engines[2].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[0]     16 7.5ms
+                                                                                drive[7]      8 7.5ms
+                 core.engines[3].cpu.$techmap792159$abc$556096$lut$aiger556095$4664.A[1]     33 7.5ms
+                                                                           core.rules[0]     10 7.4ms
+                                                                      core.bounds[0][29]      6 7.4ms
+                                                                       core.bounds[3][8]      6 7.4ms
+                                     core.$techmap788827$abc$786760$lut$aiger$o6485.A[1]      2 7.4ms
+                                                              core.engines[1].cpu.sum[5]      7 7.4ms
+                                                                         core.command[0]     15 7.4ms
+                                                                      core.bounds[0][14]      6 7.4ms
+        core.engines[1].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[3]     17 7.4ms
+                 core.engines[3].cpu.$techmap792227$abc$556096$lut$aiger556095$1576.A[0]      9 7.4ms
+                                                                   core.assignment[1][0]     20 7.4ms
+                                                                      core.bounds[0][13]      6 7.4ms
+                                                                       core.bounds[3][5]      7 7.4ms
+        core.engines[2].cpu.$techmap792665$auto$abc_ops_reintegrate.cc:722:reintegrate$556193.A[1]     25 7.4ms
+                                        core.network.dest[1].fifo.$abc$747961$aiger$o231     36 7.4ms
+                                                                           core.index[5]     11 7.3ms
+                                                                      core.bounds[0][27]      6 7.3ms
+                                                            core.$abc$786760$aiger$o2429     13 7.3ms
+             core.$techmap789662$auto$abc_ops_reintegrate.cc:722:reintegrate$787348.A[5]     10 7.3ms
+                                                                      core.bounds[2][14]      6 7.3ms
+                                                         core.network.dest[0].fifo.wr[0]     62 7.3ms
+                 core.engines[0].cpu.$techmap791878$abc$556096$lut$aiger556095$3898.A[3]     11 7.3ms
+                                                                              core.tx[5]      8 7.3ms
+             core.$techmap789670$auto$abc_ops_reintegrate.cc:722:reintegrate$787356.A[5]     10 7.3ms
+                                                                         core.rules[120]     12 7.3ms
+                       core.firewall.$techmap790842$abc$633888$lut$aiger633887$5619.A[1]     19 7.3ms
+                      core.engines[0].cpu.$techmap792166$abc$556096$lut$aiger$o1036.A[1]      4 7.3ms
+                      core.engines[2].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[2]     15 7.3ms
+                                     core.$techmap788827$abc$786760$lut$aiger$o6485.A[0]      2 7.2ms
+             core.$techmap789672$auto$abc_ops_reintegrate.cc:722:reintegrate$787358.A[4]     10 7.2ms
+                                                            core.engines[1].cpu.scale[3]     25 7.2ms
+             core.$techmap789661$auto$abc_ops_reintegrate.cc:722:reintegrate$787347.A[4]     10 7.2ms
+                                                           core.firewall.low_ticks[3][1]      3 7.2ms
+                                                          core.firewall.low_ticks[11][7]      4 7.2ms
+             core.$techmap789661$auto$abc_ops_reintegrate.cc:722:reintegrate$787347.A[5]     10 7.2ms
+                                                              core.engines[0].cpu.ir[15]      7 7.2ms
+                                                            core.$abc$786760$aiger$o2654     66 7.1ms
+             core.$techmap789665$auto$abc_ops_reintegrate.cc:722:reintegrate$787351.A[5]     10 7.1ms
+                                                                       core.bounds[0][0]      8 7.1ms
+                                                                            core.nact[7]      1 7.1ms
+                                                                        core.c_sample[3]      7 7.1ms
+                                                                                  locked      8 7.1ms
+                                                                       core.bounds[1][4]      7 7.1ms
+             core.$techmap789737$auto$abc_ops_reintegrate.cc:722:reintegrate$787423.A[2]     16 7.1ms
+                                                                                arm_s[1]      7 7.0ms
+                                                                     core.normal_pin[15]      9 7.0ms
+                      core.engines[1].cpu.$techmap792062$abc$556096$lut$aiger$o1414.A[0]      1 7.0ms
+                                                      core.firewall.$abc$633888$aiger$o3      1 7.0ms
+                                                                         core.rules[248]      4 7.0ms
+                                                                      core.bounds[0][16]      8 7.0ms
+                 core.engines[3].cpu.$techmap791911$abc$556096$lut$aiger556095$3921.A[1]      3 7.0ms
+                                                                core.engines[2].cpu.hold     16 7.0ms
+             core.$techmap789667$auto$abc_ops_reintegrate.cc:722:reintegrate$787353.A[4]     10 7.0ms
+                       core.engines[0].cpu.$techmap792520$abc$556096$lut$aiger$o125.A[3]      5 7.0ms
+                                                                           core.data[27]     15 7.0ms
+                                                                            core.push[3]      5 6.9ms
+                       core.firewall.$techmap790445$abc$633888$lut$aiger633887$1895.A[2]      8 6.9ms
+                                                                          core.checks[2]      5 6.9ms
+                                                                       core.host.crc[31]     16 6.9ms
+        core.engines[0].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[2]     14 6.9ms
+                       core.firewall.$techmap790714$abc$633888$lut$aiger633887$5614.A[5]     16 6.9ms
+                                                                         core.margin[17]      3 6.9ms
+                 core.engines[0].cpu.$techmap791885$abc$556096$lut$aiger556095$3668.A[1]      5 6.9ms
+                                                                             core.frozen      4 6.9ms
+                 core.engines[3].cpu.$techmap791939$abc$556096$lut$aiger556095$3760.A[3]     31 6.9ms
+                                                                      core.adjust[2][11]      5 6.9ms
+             core.$techmap789664$auto$abc_ops_reintegrate.cc:722:reintegrate$787350.A[5]     10 6.9ms
+             core.$techmap789659$auto$abc_ops_reintegrate.cc:722:reintegrate$787345.A[5]     10 6.9ms
+                                                                   $abc$478306$aiger$o41      1 6.9ms
+                                       core.codecs[0].block_codec.$abc$517094$aiger$o102     32 6.8ms
+                      core.engines[3].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[1]     24 6.8ms
+                                                                                drive[3]     15 6.8ms
+                                                          core.firewall.low_ticks[13][1]      3 6.8ms
+                                                              core.engines[1].cpu.sum[0]      8 6.8ms
+                                                                             core.pcs[9]      5 6.8ms
+                                                                          core.rules[49]     12 6.8ms
+                                core.$techmap788774$abc$786760$lut$aiger786759$4447.A[3]      5 6.8ms
+                       core.firewall.$techmap790842$abc$633888$lut$aiger633887$5619.A[4]     19 6.7ms
+                 core.engines[0].cpu.$techmap791939$abc$556096$lut$aiger556095$3760.A[3]     31 6.7ms
+                 core.engines[0].cpu.$techmap791924$abc$556096$lut$aiger556095$3718.A[4]      3 6.7ms
+             core.$techmap789678$auto$abc_ops_reintegrate.cc:722:reintegrate$787364.A[4]      9 6.7ms
+                                                                           core.addr[29]      3 6.7ms
+                                             core.engines[0].cpu.$abc$556096$aiger$o2092      8 6.7ms
+                                                                       core.bounds[0][9]      6 6.7ms
+                                                            core.$abc$786760$aiger$o1315     14 6.7ms
+                                                                          core.period[6]     10 6.7ms
+                                                                       core.bounds[3][7]      7 6.7ms
+                 core.engines[1].cpu.$techmap792131$abc$556096$lut$aiger556095$3612.A[4]      3 6.7ms
+                                                                           core.cpins[4]      4 6.7ms
+                                             core.engines[2].cpu.$abc$556096$aiger$o2138      8 6.7ms
+                                  core.host.$techmap790324$abc$671976$lut$aiger$o32.A[1]     22 6.7ms
+                                                     core.firewall.$abc$633888$aiger$o53      1 6.7ms
+             core.$techmap789713$auto$abc_ops_reintegrate.cc:722:reintegrate$787399.A[4]      8 6.7ms
+                                                                        core.c_sample[1]      7 6.7ms
+                                                                         core.period[51]      8 6.7ms
+                                                                      core.adjust[1][22]      2 6.6ms
+                                                                              core.tx[8]      8 6.6ms
+                               core.$techmap789081$abc$786760$lut$not$aiger786759$2786.A      1 6.6ms
+             core.$techmap789104$auto$abc_ops_reintegrate.cc:722:reintegrate$786773.A[4]      6 6.6ms
+                       core.firewall.$techmap790902$abc$633888$lut$aiger633887$4014.A[2]      4 6.6ms
+                                                          core.firewall.low_ticks[0][11]      4 6.6ms
+                  core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633939.A[6]      8 6.6ms
+                      core.engines[0].cpu.$techmap791967$abc$556096$lut$aiger$o1386.A[1]     24 6.6ms
+                                                                         core.dt_min[12]      3 6.6ms
+                                core.$techmap788604$abc$786760$lut$aiger786759$9403.A[1]      2 6.6ms
+        core.engines[1].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[2]     14 6.6ms
+                 core.engines[2].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[5]     16 6.6ms
+                                                                       core.bounds[0][4]      7 6.6ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o1017     16 6.6ms
+             core.$techmap789663$auto$abc_ops_reintegrate.cc:722:reintegrate$787349.A[5]     10 6.5ms
+                       core.firewall.$techmap790842$abc$633888$lut$aiger633887$5619.A[2]     10 6.5ms
+                       core.firewall.$techmap790854$abc$633888$lut$aiger633887$3671.A[2]     11 6.5ms
+                                                                      core.bounds[2][26]      6 6.5ms
+                                                                      core.bounds[3][10]      6 6.5ms
+        core.engines[2].cpu.$techmap792778$auto$abc_ops_reintegrate.cc:722:reintegrate$556220.A[2]     22 6.5ms
+                                                              core.engines[2].cpu.sum[8]      6 6.5ms
+                                                                      core.bounds[1][12]      6 6.5ms
+        core.engines[0].cpu.$techmap791966$auto$abc_ops_reintegrate.cc:722:reintegrate$556228.A[0]      5 6.5ms
+                 core.engines[3].cpu.$techmap792226$abc$556096$lut$aiger556095$1575.A[0]      9 6.5ms
+                                                                              core.q[22]      2 6.5ms
+                                                                     core.normal_pin[11]      9 6.5ms
+                                                                              core.tx[2]      8 6.5ms
+             core.$techmap789667$auto$abc_ops_reintegrate.cc:722:reintegrate$787353.A[5]     10 6.5ms
+        core.host.$techmap790331$auto$abc_ops_reintegrate.cc:722:reintegrate$671978.A[1]     32 6.4ms
+                       core.firewall.$techmap791017$abc$633888$lut$aiger633887$1862.A[3]     10 6.4ms
+                                                                      core.bounds[0][18]      7 6.4ms
+                                                                            core.busy[1]     33 6.4ms
+                                                                                drive[0]     13 6.4ms
+                                                                           core.wrptr[1]      3 6.4ms
+                                                                      core.normal_pin[9]     13 6.4ms
+                                                                       core.bounds[2][3]      7 6.4ms
+                                                                core.engines[0].cpu.hold     16 6.4ms
+                                                                      core.bounds[2][19]      7 6.3ms
+                                                                       core.bounds[3][0]      8 6.3ms
+                                                              core.engines[0].cpu.ir[12]     11 6.3ms
+                                                                          core.routes[7]     11 6.3ms
+        core.engines[2].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[3]     17 6.3ms
+                                                                       core.bounds[1][2]      7 6.3ms
+                 core.engines[3].cpu.$techmap791891$abc$556096$lut$aiger556095$3838.A[3]      3 6.3ms
+                       core.engines[1].cpu.$techmap792520$abc$556096$lut$aiger$o125.A[3]      5 6.3ms
+                                             core.engines[0].cpu.$abc$556096$aiger$o2094      8 6.3ms
+                                                                          core.rules[96]     11 6.3ms
+                                                                          core.rules[97]     11 6.3ms
+                                                             core.engines[3].cpu.sum[15]      6 6.3ms
+                       core.engines[1].cpu.$techmap792135$abc$556096$lut$aiger$o526.A[3]      2 6.3ms
+                                                            core.$abc$786760$aiger$o2542     15 6.3ms
+                               core.$techmap789079$abc$786760$lut$not$aiger786759$2788.A      1 6.3ms
+                                                      core.firewall.$abc$633888$aiger$o2      1 6.3ms
+                                                                       core.bounds[0][1]      8 6.3ms
+                      core.engines[3].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[2]     15 6.3ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o2126      8 6.3ms
+                                                                          core.routes[3]     11 6.3ms
+        core.engines[2].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[3]     17 6.3ms
+             core.$techmap789668$auto$abc_ops_reintegrate.cc:722:reintegrate$787354.A[4]     10 6.2ms
+                                                            core.$abc$786760$aiger$o6912     24 6.2ms
+                                                                      core.bounds[3][23]      7 6.2ms
+                                                                             core.tx[18]      8 6.2ms
+                                                                              core.valid      8 6.2ms
+                                                                       core.bounds[0][5]      7 6.2ms
+        core.engines[3].cpu.$techmap792832$auto$abc_ops_reintegrate.cc:722:reintegrate$556281.A[2]     11 6.2ms
+                 core.engines[2].cpu.$techmap791894$abc$556096$lut$aiger556095$3849.A[3]      4 6.2ms
+                                                          core.engines[3].cpu.regs[2][4]      1 6.2ms
+                                                                         core.checks[10]      5 6.2ms
+                                                                           core.rules[1]     10 6.2ms
+                                                                          core.rules[24]     12 6.2ms
+             core.$techmap789657$auto$abc_ops_reintegrate.cc:722:reintegrate$787343.A[5]     10 6.2ms
+             core.$techmap789666$auto$abc_ops_reintegrate.cc:722:reintegrate$787352.A[4]     10 6.2ms
+                                        core.network.dest[2].fifo.$abc$747961$aiger$o230     36 6.2ms
+                                                                          core.period[4]      8 6.2ms
+                                                                            core.veto[1]     11 6.2ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o2094      8 6.2ms
+                                                              core.engines[2].cpu.sum[2]      7 6.1ms
+                      core.engines[1].cpu.$techmap792589$abc$556096$lut$aiger$o1378.A[0]      1 6.1ms
+                       core.firewall.$techmap791129$abc$633888$lut$aiger633887$5638.A[4]     16 6.1ms
+                                                   core.firewall.$abc$633888$aiger$o1115     12 6.1ms
+                                                                         core.dt_min[33]      3 6.1ms
+                                                              core.engines[3].cpu.sum[4]      7 6.1ms
+                       core.engines[1].cpu.$techmap792461$abc$556096$lut$aiger$o135.A[4]      3 6.1ms
+                       core.firewall.$techmap790710$abc$633888$lut$aiger633887$4401.A[3]      4 6.1ms
+                                             core.engines[0].cpu.$abc$556096$aiger$o2138      8 6.1ms
+                                                                         core.period[29]     10 6.1ms
+                       core.firewall.$techmap790996$abc$633888$lut$aiger633887$3934.A[3]      1 6.1ms
+                               core.$techmap788532$abc$786760$lut$aiger786759$10337.A[2]     24 6.1ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o1099     16 6.1ms
+                       core.firewall.$techmap790526$abc$633888$lut$aiger633887$4301.A[4]      4 6.1ms
+                       core.firewall.$techmap790548$abc$633888$lut$aiger633887$4145.A[2]      7 6.0ms
+                       core.firewall.$techmap790471$abc$633888$lut$aiger633887$4054.A[2]      4 6.0ms
+                                                                      core.bounds[0][12]      6 6.0ms
+        core.engines[3].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[3]     17 6.0ms
+        core.engines[3].cpu.$techmap792675$auto$abc_ops_reintegrate.cc:722:reintegrate$556115.A[2]     14 6.0ms
+                                                                      core.bounds[1][18]      7 6.0ms
+                 core.engines[1].cpu.$techmap792093$abc$556096$lut$aiger556095$2622.A[3]      2 6.0ms
+                 core.engines[0].cpu.$techmap791875$abc$556096$lut$aiger556095$3894.A[1]      9 6.0ms
+        core.engines[1].cpu.$techmap792850$auto$abc_ops_reintegrate.cc:722:reintegrate$556329.A[4]      2 6.0ms
+                                                                          core.heads[22]      1 6.0ms
+                                              core.engines[0].cpu.$abc$556096$aiger$o146      1 6.0ms
+                                                                           core.cpins[0]      4 6.0ms
+                                                                      core.bounds[3][27]      6 5.9ms
+                 core.engines[1].cpu.$techmap791891$abc$556096$lut$aiger556095$3838.A[3]      3 5.9ms
+                                                                         core.period[11]      9 5.9ms
+                                                         core.network.dest[1].fifo.wr[0]     62 5.9ms
+                                                                      core.bounds[1][10]      6 5.9ms
+                                                              core.engines[0].cpu.arg[5]     11 5.9ms
+             core.$techmap789686$auto$abc_ops_reintegrate.cc:722:reintegrate$787372.A[3]      8 5.9ms
+                                                                           core.c_cmd[3]     12 5.9ms
+                                                                             core.tx[30]      8 5.9ms
+             core.$techmap789671$auto$abc_ops_reintegrate.cc:722:reintegrate$787357.A[4]     10 5.9ms
+                 core.engines[1].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[5]     16 5.9ms
+                                                            core.$abc$786760$aiger$o1316     14 5.9ms
+                                                           core.firewall.low_ticks[0][9]      4 5.9ms
+                                                              core.engines[2].cpu.sum[6]      7 5.9ms
+                                                                             core.pcs[8]      6 5.9ms
+                                                                      core.bounds[0][10]      6 5.9ms
+                                                                             core.oe[11]     16 5.9ms
+                       core.firewall.$techmap791109$abc$633888$lut$aiger633887$1905.A[4]      8 5.9ms
+                                                                   core.assignment[1][1]     20 5.9ms
+                                                                              core.rx[5]      7 5.8ms
+                                                                         core.stuffed[1]      5 5.8ms
+                                                          core.firewall.low_ticks[12][6]      4 5.8ms
+                                                                      core.bounds[0][25]      6 5.8ms
+                                                                       core.bounds[3][4]      7 5.8ms
+        core.engines[3].cpu.$techmap791966$auto$abc_ops_reintegrate.cc:722:reintegrate$556228.A[2]      8 5.8ms
+                                                              core.engines[1].cpu.sum[3]      8 5.8ms
+                                                                         core.dt_min[37]      3 5.8ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o2130      8 5.8ms
+             core.$techmap789103$auto$abc_ops_reintegrate.cc:722:reintegrate$786772.A[4]      6 5.8ms
+                                                                           core.wrptr[5]      4 5.8ms
+                                                                       core.bounds[2][7]      7 5.8ms
+                 core.engines[2].cpu.$techmap792125$abc$556096$lut$aiger556095$2588.A[1]      2 5.7ms
+                                                                         core.period[20]      8 5.7ms
+                 core.engines[3].cpu.$techmap792226$abc$556096$lut$aiger556095$1575.A[1]      4 5.7ms
+                                                                       core.length[3][4]      4 5.7ms
+                                                                      core.bounds[1][24]      6 5.7ms
+                      core.engines[0].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[4]     15 5.7ms
+                 core.engines[0].cpu.$techmap792159$abc$556096$lut$aiger556095$4664.A[1]     33 5.7ms
+                                                                             core.tx[16]      8 5.7ms
+                                                                         core.checks[40]      5 5.7ms
+                                                                         core.faults[15]      3 5.7ms
+                                                                      core.bounds[3][12]      6 5.7ms
+                       core.firewall.$techmap790895$abc$633888$lut$aiger633887$2376.A[1]     14 5.7ms
+                                                              core.engines[3].cpu.sum[7]      7 5.7ms
+                      core.engines[2].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[4]     15 5.7ms
+                                                                         core.rules[121]     12 5.7ms
+                       core.engines[3].cpu.$techmap792461$abc$556096$lut$aiger$o135.A[3]      3 5.7ms
+                      core.engines[1].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[3]     15 5.7ms
+                       core.firewall.$techmap790721$abc$633888$lut$aiger633887$3570.A[2]      5 5.7ms
+             core.$techmap789668$auto$abc_ops_reintegrate.cc:722:reintegrate$787354.A[5]     10 5.7ms
+                                                                          core.checks[9]      5 5.7ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o1362     14 5.7ms
+                                                                       core.length[0][5]      4 5.7ms
+                                                                             core.tx[26]      8 5.7ms
+                                     core.$techmap787774$abc$786760$lut$aiger$o3655.A[2]      8 5.6ms
+                                                            core.$abc$786760$aiger$o6797     24 5.6ms
+                                                                         core.period[16]      7 5.6ms
+                                                                            core.sync[2]     15 5.6ms
+                                                                         core.period[60]     10 5.6ms
+                                                    core.firewall.$abc$633888$aiger$o116      1 5.6ms
+                                                                          core.rules[25]     12 5.6ms
+             core.$techmap789660$auto$abc_ops_reintegrate.cc:722:reintegrate$787346.A[5]     10 5.6ms
+                                                            core.$abc$786760$aiger$o6865      9 5.6ms
+                                                          core.engines[3].cpu.regs[7][1]      1 5.6ms
+                                             core.engines[2].cpu.$abc$556096$aiger$o2094      8 5.6ms
+                                                                         core.margin[28]      3 5.6ms
+             core.$techmap789685$auto$abc_ops_reintegrate.cc:722:reintegrate$787371.A[4]      5 5.6ms
+                                                                         core.period[43]      9 5.6ms
+                                                                         core.period[26]     10 5.6ms
+                 core.engines[0].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[0]     16 5.6ms
+                      core.engines[1].cpu.$techmap792023$abc$556096$lut$aiger$o1809.A[4]     15 5.6ms
+                       core.firewall.$techmap790710$abc$633888$lut$aiger633887$4401.A[4]      4 5.6ms
+                       core.firewall.$techmap790992$abc$633888$lut$aiger633887$3877.A[1]      1 5.6ms
+                                                                      core.adjust[2][20]      2 5.6ms
+                 core.engines[0].cpu.$techmap792297$abc$556096$lut$aiger556095$4736.A[1]      2 5.6ms
+             core.$techmap789659$auto$abc_ops_reintegrate.cc:722:reintegrate$787345.A[4]     10 5.5ms
+                                                             core.engines[1].cpu.age[18]      5 5.5ms
+                                                              core.engines[3].cpu.sum[3]      8 5.5ms
+                                                                         core.period[24]     10 5.5ms
+                                                                           core.addr[30]      3 5.5ms
+                 core.engines[2].cpu.$techmap792005$abc$556096$lut$aiger556095$2657.A[1]      2 5.5ms
+                                                                         core.tokens[35]      4 5.5ms
+                                                                         core.checks[18]      5 5.5ms
+                                                                         core.period[56]     10 5.5ms
+                                core.$techmap788565$abc$786760$lut$aiger786759$8308.A[2]      1 5.5ms
+                 core.engines[2].cpu.$techmap791986$abc$556096$lut$aiger556095$5325.A[0]      8 5.5ms
+                                                                       core.bounds[2][2]      7 5.5ms
+                                                          core.engines[2].cpu.regs[1][4]      1 5.5ms
+                                                                         core.period[22]     10 5.5ms
+                      core.engines[1].cpu.$techmap792273$abc$556096$lut$aiger$o1825.A[0]      3 5.5ms
+                                                                       core.bounds[1][3]      7 5.5ms
+                                                                              core.q[23]      2 5.5ms
+                                                               core.engines[3].cpu.sp[2]      3 5.4ms
+                                                              core.engines[2].cpu.arg[5]     11 5.4ms
+                 core.engines[0].cpu.$techmap791933$abc$556096$lut$aiger556095$1388.A[0]      5 5.4ms
+                      core.engines[3].cpu.$techmap792109$abc$556096$lut$aiger$o1813.A[0]      3 5.4ms
+                                                                                  out[3]      7 5.4ms
+                                                            core.$abc$786760$aiger$o6747      4 5.4ms
+                                                                          core.flags[10]      5 5.4ms
+                                                                                drive[4]      9 5.4ms
+                                                                             core.oe[12]     15 5.4ms
+                                core.$techmap788683$abc$786760$lut$aiger786759$9245.A[4]      1 5.4ms
+                                                          core.firewall.low_ticks[13][4]      4 5.4ms
+                 core.engines[3].cpu.$techmap791875$abc$556096$lut$aiger556095$3894.A[0]      6 5.4ms
+                                                                       core.bounds[2][1]      8 5.4ms
+                                                                         core.samples[8]      4 5.4ms
+                                                                           core.c_cmd[4]     13 5.4ms
+                                                            core.engines[2].cpu.scale[3]     25 5.4ms
+                                                                      core.normal_pin[5]     13 5.4ms
+             core.$techmap789666$auto$abc_ops_reintegrate.cc:722:reintegrate$787352.A[5]     10 5.4ms
+                                                                         core.tokens[70]      4 5.4ms
+                 core.engines[0].cpu.$techmap792324$abc$556096$lut$aiger556095$4744.A[1]      2 5.4ms
+                                                              core.firewall.stable[1][1]      4 5.4ms
+                                                      core.firewall.$abc$633888$aiger$o1      1 5.4ms
+                                                              core.engines[2].cpu.sum[4]      7 5.4ms
+                                                                              core.ca[0]      4 5.4ms
+                                                                         core.dt_min[21]      3 5.3ms
+                      core.engines[3].cpu.$techmap792393$abc$556096$lut$aiger$o1562.A[0]      1 5.3ms
+                                                                     core.normal_pin[12]     11 5.3ms
+                                                                       core.bounds[0][8]      6 5.3ms
+                                                                         core.period[18]      8 5.3ms
+                 core.engines[2].cpu.$techmap792004$abc$556096$lut$aiger556095$5329.A[4]      8 5.3ms
+                                core.$techmap788088$abc$786760$lut$aiger786759$9334.A[1]      2 5.3ms
+                                                               core.engines[0].cpu.sp[0]     24 5.3ms
+                                                        core.engines[0].cpu.threshold[1]      2 5.3ms
+                       core.firewall.$techmap790905$abc$633888$lut$aiger633887$4009.A[1]      6 5.3ms
+                 core.engines[1].cpu.$techmap791942$abc$556096$lut$aiger556095$3777.A[4]      5 5.3ms
+                 core.engines[3].cpu.$techmap792224$abc$556096$lut$aiger556095$4696.A[1]      2 5.3ms
+                                                                              core.tx[1]      8 5.3ms
+                       core.engines[3].cpu.$techmap792461$abc$556096$lut$aiger$o135.A[5]      3 5.3ms
+                                                                          core.period[8]     10 5.3ms
+                                             core.engines[3].cpu.$abc$556096$aiger$o2116      8 5.3ms
+                 core.engines[0].cpu.$techmap791878$abc$556096$lut$aiger556095$3898.A[2]      4 5.3ms
+                                                                            core.veto[3]     10 5.2ms
+                                                              core.engines[1].cpu.sum[1]      8 5.2ms
+                       core.firewall.$techmap790965$abc$633888$lut$aiger633887$3680.A[2]      3 5.2ms
+                      core.engines[3].cpu.$techmap792039$abc$556096$lut$aiger$o1845.A[1]      3 5.2ms
+                                                             core.engines[0].cpu.sum[14]      6 5.2ms
+                       core.firewall.$techmap790770$abc$633888$lut$aiger633887$3533.A[1]     14 5.2ms
+                                                                      core.bounds[3][15]      6 5.2ms
+                       core.firewall.$techmap790463$abc$633888$lut$aiger633887$4417.A[3]      4 5.2ms
+                                                                       core.bounds[3][9]      6 5.2ms
+                       core.firewall.$techmap790455$abc$633888$lut$aiger633887$4073.A[2]     10 5.2ms
+                 core.engines[0].cpu.$techmap791977$abc$556096$lut$aiger556095$5319.A[5]     16 5.2ms
+                       core.firewall.$techmap790608$abc$633888$lut$aiger633887$4070.A[2]      4 5.2ms
+                       core.firewall.$techmap790672$abc$633888$lut$aiger633887$4376.A[2]      4 5.2ms
+                      core.engines[3].cpu.$techmap792274$abc$556096$lut$aiger$o1829.A[0]      3 5.2ms
+                 core.engines[1].cpu.$techmap791878$abc$556096$lut$aiger556095$3898.A[2]      4 5.2ms
+             core.$techmap789675$auto$abc_ops_reintegrate.cc:722:reintegrate$787361.A[3]      3 5.2ms
+                                                                              core.oe[9]     15 5.2ms
+                                                                         core.period[23]      8 5.2ms
+                                     core.$techmap788802$abc$786760$lut$aiger$o1319.A[2]     10 5.2ms
+                                                                       core.bounds[1][1]      8 5.2ms
+                                                                         core.period[32]      7 5.2ms
+                                                                          core.flags[19]      6 5.2ms
+                                                                       core.adjust[2][0]      5 5.2ms
+                       core.engines[0].cpu.$techmap792201$abc$556096$lut$aiger$o255.A[3]      8 5.2ms
+             core.$techmap789685$auto$abc_ops_reintegrate.cc:722:reintegrate$787371.A[3]      8 5.1ms
+                                                                       core.bounds[1][7]      7 5.1ms
+                 core.engines[1].cpu.$techmap791880$abc$556096$lut$aiger556095$3903.A[5]      3 5.1ms
+                       core.firewall.$techmap790863$abc$633888$lut$aiger633887$4865.A[1]      5 5.1ms
+                 core.engines[1].cpu.$techmap791939$abc$556096$lut$aiger556095$3760.A[3]     31 5.1ms
+                                        core.network.dest[3].fifo.$abc$747961$aiger$o221     48 5.1ms
+                       core.engines[0].cpu.$techmap791968$abc$556096$lut$aiger$o235.A[5]     24 5.1ms
+                 core.engines[0].cpu.$techmap791914$abc$556096$lut$aiger556095$3924.A[2]      4 5.1ms
+                                                                          core.causes[8]      2 5.1ms
+                                                                            core.pcs[16]      6 5.1ms
+                                                                         core.period[38]     10 5.1ms
+                                                          core.firewall.low_ticks[11][2]      4 5.1ms
+                                                                         core.period[50]      8 5.1ms
+                       core.firewall.$techmap790531$abc$633888$lut$aiger633887$4316.A[4]      3 5.1ms
+                                                            core.engines[1].cpu.scale[0]     23 5.1ms
+                                                    core.firewall.$abc$633888$aiger$o114      1 5.1ms
+                                                           core.firewall.low_ticks[0][3]      4 5.1ms
+        core.engines[1].cpu.$techmap792768$auto$abc_ops_reintegrate.cc:722:reintegrate$556210.A[3]     17 5.1ms
+                                                                         core.rules[241]     12 5.1ms
+                                                                           core.flags[9]      6 5.1ms
+                                                         core.firewall.low_ticks[13][10]      4 5.0ms
+                                                          core.engines[3].cpu.regs[6][3]      1 5.0ms
+                                                             core.engines[2].cpu.sum[17]      3 5.0ms
+                       core.firewall.$techmap790472$abc$633888$lut$aiger633887$4422.A[0]      5 5.0ms
+                               core.engines[3].cpu.$abc$556096$lut$aiger556095$3930.A[5]      6 5.0ms
+                                                                         core.command[1]     12 5.0ms
+                                                             core.engines[1].cpu.age[20]      5 5.0ms
+                 core.engines[1].cpu.$techmap791930$abc$556096$lut$aiger556095$3734.A[2]     13 5.0ms
+             core.$techmap789833$auto$abc_ops_reintegrate.cc:722:reintegrate$787519.A[4]      8 5.0ms
+                 core.engines[1].cpu.$techmap791899$abc$556096$lut$aiger556095$3883.A[1]      4 5.0ms
+                                                                       core.trace_din[3]      1 5.0ms
+                                                              core.engines[1].cpu.arg[5]     11 5.0ms
+                                                                         core.rules[216]     13 5.0ms
+                                core.$techmap787783$abc$786760$lut$aiger786759$5367.A[1]      8 5.0ms
+                                                                      core.bounds[3][14]      6 5.0ms
+                                                                      core.bounds[1][17]      8 5.0ms
+                                                              core.firewall.stable[2][3]      6 5.0ms
+                                                                      core.bounds[0][28]      6 5.0ms
+                       core.engines[3].cpu.$techmap792135$abc$556096$lut$aiger$o526.A[2]      2 5.0ms
+                                core.$techmap787892$abc$786760$lut$aiger786759$5311.A[1]      8 5.0ms
+                                                                         core.checks[22]      5 4.9ms
+                                              core.engines[1].cpu.$abc$556096$aiger$o125      3 4.9ms
+             core.$techmap789687$auto$abc_ops_reintegrate.cc:722:reintegrate$787373.A[4]      5 4.9ms
+                                                                         core.digest[30]      4 4.9ms
+                                                            core.$abc$786760$aiger$o2541     13 4.9ms
+                       core.engines[1].cpu.$techmap792340$abc$556096$lut$aiger$o248.A[2]      3 4.9ms
+                                                                         core.period[14]      9 4.9ms
+                                                                         core.period[44]     10 4.9ms
+                                                                       core.bounds[3][3]      7 4.9ms
+                       core.firewall.$techmap790998$abc$633888$lut$aiger633887$4940.A[4]      8 4.9ms
+                 core.engines[0].cpu.$techmap791997$abc$556096$lut$aiger556095$3963.A[1]      3 4.9ms
+                                                          core.firewall.low_ticks[5][11]      4 4.9ms
+                 core.engines[3].cpu.$techmap792002$abc$556096$lut$aiger556095$4124.A[1]      9 4.9ms
+                       core.firewall.$techmap790875$abc$633888$lut$aiger633887$4935.A[2]      7 4.9ms
+                                                                            core.pcs[19]      6 4.9ms
+                       core.firewall.$techmap791116$abc$633888$lut$aiger633887$6178.A[0]      2 4.9ms
+                       core.firewall.$techmap790522$abc$633888$lut$aiger633887$4295.A[4]      4 4.9ms
+                                                              core.engines[0].cpu.sum[0]      8 4.9ms
+                       core.firewall.$techmap790609$abc$633888$lut$aiger633887$4081.A[0]      3 4.9ms
+        core.engines[0].cpu.$techmap792705$auto$abc_ops_reintegrate.cc:722:reintegrate$556145.A[2]     12 4.9ms
+                                                             core.engines[0].cpu.age[18]      5 4.9ms
+                  core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633924.A[7]      6 4.9ms
+                                core.$techmap787749$abc$786760$lut$aiger786759$8390.A[2]      4 4.8ms
+                                                            core.$abc$786760$aiger$o2252      7 4.8ms
+                                                                         core.dt_max[55]      3 4.8ms
+             core.$techmap789669$auto$abc_ops_reintegrate.cc:722:reintegrate$787355.A[5]     10 4.8ms
+             core.$techmap789101$auto$abc_ops_reintegrate.cc:722:reintegrate$786770.A[4]      6 4.8ms
+                                                                          core.dt_min[1]      3 4.8ms
+                                core.$techmap788754$abc$786760$lut$aiger786759$4468.A[3]     10 4.8ms
+                                                                      core.bounds[2][31]      6 4.8ms
+Info: Checksum: 0xf4a731b8
+Info: Router2 time 23.27s
+
+Info: Critical path report for clock 'clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.35  0.35 Source core.$auto$ff.cc:337:slice$19708.Q
+Info:    routing  1.85  2.19 Net core.length[3][4] (33,18) -> (33,18)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger$o6.A5
+Info:                          Defined in:
+Info:                               src/engine.v:5.20-5.26
+Info:      logic  0.12  2.32 Source core.engines[3].cpu.$abc$556096$lut$aiger$o6.O6
+Info:    routing  0.46  2.78 Net core.engines[3].cpu.$abc$556096$aiger$o6 (33,18) -> (35,16)
+Info:                          Sink core.engines[3].cpu.$abc$556096$aiger$o6$LUT$core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$$S[1].A1
+Info:      logic  0.12  2.90 Source core.engines[3].cpu.$abc$556096$aiger$o6$LUT$core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$$S[1].O6
+Info:    routing  0.00  2.90 Net core.engines[3].cpu.$abc$556096$aiger$o6$legal$core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$$S[1] (35,16) -> (35,16)
+Info:                          Sink core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.S1
+Info:      logic  0.62  3.52 Source core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.O3
+Info:    routing  0.33  3.85 Net core.engines[3].cpu.$techmap791910$abc$556096$lut$aiger556095$3686.A[1] (35,16) -> (33,17)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$3686.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  4.00 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$3686.O5
+Info:    routing  0.83  4.83 Net core.engines[3].cpu.$techmap791911$abc$556096$lut$aiger556095$3921.A[0] (33,17) -> (30,29)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$3921.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  4.98 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$3921.O5
+Info:    routing  0.33  5.32 Net core.engines[3].cpu.$techmap791914$abc$556096$lut$aiger556095$3924.A[3] (30,29) -> (35,29)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$5789.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  5.44 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$5789.O6
+Info:    routing  0.47  5.91 Net core.engines[3].cpu.$techmap792568$abc$556096$lut$aiger556095$5790.A[1] (35,29) -> (33,30)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger$o2546.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  6.03 Source core.engines[3].cpu.$abc$556096$lut$aiger$o2546.O6
+Info:    routing  0.68  6.71 Net core.normal_write[3] (33,30) -> (43,38)
+Info:                          Sink core.$abc$786760$lut$aiger$o1321.A1
+Info:                          Defined in:
+Info:                               src/project.v:38.49-38.61
+Info:      logic  0.12  6.83 Source core.$abc$786760$lut$aiger$o1321.O6
+Info:    routing  0.97  7.80 Net core.$abc$786760$aiger$o1321 (43,38) -> (43,44)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3243.A2
+Info:                          Defined in:
+Info:                               src/guard.v:7.20-7.27
+Info:      logic  0.12  7.93 Source core.firewall.$abc$633888$lut$aiger633887$3243.O6
+Info:    routing  0.38  8.30 Net core.firewall.$techmap790835$abc$633888$lut$aiger633887$3245.A[2] (43,44) -> (43,44)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3245.A3
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  8.45 Source core.firewall.$abc$633888$lut$aiger633887$3245.O5
+Info:    routing  0.32  8.77 Net core.firewall.$techmap790836$abc$633888$lut$aiger633887$3279.A[4] (43,44) -> (42,43)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3279.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  8.90 Source core.firewall.$abc$633888$lut$aiger633887$3279.O6
+Info:    routing  0.60  9.50 Net core.firewall.$techmap790840$abc$633888$lut$aiger633887$3400.A[5] (42,43) -> (46,40)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3400.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  9.62 Source core.firewall.$abc$633888$lut$aiger633887$3400.O6
+Info:    routing  0.46  10.09 Net core.firewall.$techmap790841$abc$633888$lut$aiger633887$3448.A[4] (46,40) -> (46,43)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$4705.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  10.21 Source core.firewall.$abc$633888$lut$aiger633887$4705.O6
+Info:    routing  0.81  11.02 Net core.firewall.$techmap791208$abc$633888$lut$aiger633887$5296.A[5] (46,43) -> (35,34)
+Info:                          Sink core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633890.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  11.17 Source core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633890.O5
+Info:    routing  0.47  11.64 Net core.veto[3] (35,34) -> (33,36)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$5790.A1
+Info:                          Defined in:
+Info:                               src/project.v:38.62-38.66
+Info:      logic  0.15  11.79 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$5790.O5
+Info:    routing  0.50  12.28 Net core.engines[3].cpu.$techmap792571$abc$556096$lut$aiger$o2493.A[2] (33,36) -> (35,36)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger$o2494.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  12.41 Source core.engines[3].cpu.$abc$556096$lut$aiger$o2494.O6
+Info:    routing  1.51  13.92 Net core.push[3] (35,36) -> (24,12)
+Info:                          Sink core.network.$abc$594627$lut$aiger$o5.A1
+Info:                          Defined in:
+Info:                               src/project.v:38.22-38.26
+Info:      logic  0.15  14.07 Source core.network.$abc$594627$lut$aiger$o5.O5
+Info:    routing  0.20  14.27 Net core.network.$abc$594627$aiger$o5 (24,12) -> (24,12)
+Info:                          Sink core.network.dest[3].fifo.$abc$747961$lut$aiger747960$253.A4
+Info:                          Defined in:
+Info:                               src/fabric.v:5.58-5.66
+Info:      logic  0.15  14.41 Source core.network.dest[3].fifo.$abc$747961$lut$aiger747960$253.O5
+Info:    routing  0.77  15.18 Net core.network.dest[3].fifo.$techmap790023$auto$abc_ops_reintegrate.cc:722:reintegrate$747999.A[3] (24,12) -> (30,18)
+Info:                          Sink core.network.dest[3].fifo.$abc$747961$lut$aiger$o314.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  15.31 Source core.network.dest[3].fifo.$abc$747961$lut$aiger$o314.O6
+Info:    routing  0.80  16.11 Net core.network.g[14] (30,18) -> (23,9)
+Info:                          Sink core.network.$auto$abc_ops_reintegrate.cc:722:reintegrate$594629.A4
+Info:                          Defined in:
+Info:                               src/fabric.v:45.15-45.16
+Info:      logic  0.15  16.26 Source core.network.$auto$abc_ops_reintegrate.cc:722:reintegrate$594629.O5
+Info:    routing  0.20  16.46 Net core.granted[2] (23,9) -> (23,9)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4448.A2
+Info:                          Defined in:
+Info:                               src/project.v:38.31-38.38
+Info:      logic  0.15  16.61 Source core.$abc$786760$lut$aiger786759$4448.O5
+Info:    routing  1.06  17.66 Net core.$techmap788762$abc$786760$lut$aiger786759$4454.A[4] (23,9) -> (33,17)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4454.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  17.79 Source core.$abc$786760$lut$aiger786759$4454.O6
+Info:    routing  0.60  18.38 Net core.$techmap788763$abc$786760$lut$aiger786759$4462.A[1] (33,17) -> (39,17)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4462.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  18.51 Source core.$abc$786760$lut$aiger786759$4462.O6
+Info:    routing  0.33  18.84 Net core.$techmap788766$abc$786760$lut$aiger786759$4477.A[5] (39,17) -> (39,17)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4519.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  18.96 Source core.$abc$786760$lut$aiger786759$4519.O6
+Info:    routing  0.51  19.48 Net core.$techmap788824$abc$786760$lut$aiger786759$4521.A[2] (39,17) -> (33,14)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4521.A3
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  19.62 Source core.$abc$786760$lut$aiger786759$4521.O5
+Info:    routing  1.17  20.79 Net core.$techmap788827$abc$786760$lut$aiger$o6485.A[0] (33,14) -> (38,18)
+Info:                          Sink core.$abc$786760$lut$aiger$o6481.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  20.92 Source core.$abc$786760$lut$aiger$o6481.O6
+Info:    routing  0.61  21.53 Net core.$techmap788830$abc$786760$lut$aiger786759$4552.A[5] (38,18) -> (42,18)
+Info:                          Sink core.$abc$786760$lut$aiger786759$13298.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  21.66 Source core.$abc$786760$lut$aiger786759$13298.O6
+Info:    routing  0.20  21.85 Net core.$techmap788927$abc$786760$lut$aiger786759$13303.A[4] (42,18) -> (42,18)
+Info:                          Sink core.$abc$786760$lut$aiger786759$13303.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  21.98 Source core.$abc$786760$lut$aiger786759$13303.O6
+Info:    routing  0.46  22.44 Net core.$techmap788939$abc$786760$lut$aiger$o6489.A[4] (42,18) -> (38,19)
+Info:                          Sink core.$abc$786760$lut$aiger$o6489.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  22.59 Source core.$abc$786760$lut$aiger$o6489.O5
+Info:    routing  0.02  22.61 Net core.$abc$786760$aiger$o6489 (38,19) -> (38,19)
+Info:                          Sink core.$auto$ff.cc:337:slice$18784.D
+Info:      setup  0.10  22.71 Source core.$auto$ff.cc:337:slice$18784.D
+Info: 4.85 ns logic, 17.86 ns routing
+
+Info: Max frequency for clock 'clk': 44.04 MHz (PASS at 36.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 19 endpoint(s)
+Info:          + represents [1,19) endpoint(s)
+Info: [  5068,   6169) |*+
+Info: [  6169,   7270) |****************************************+
+Info: [  7270,   8371) |***************************************************+
+Info: [  8371,   9472) |***********+
+Info: [  9472,  10573) |**********+
+Info: [ 10573,  11674) |********+
+Info: [ 11674,  12775) |*****+
+Info: [ 12775,  13876) |**************+
+Info: [ 13876,  14977) |**********************************+
+Info: [ 14977,  16078) |********************************************+
+Info: [ 16078,  17179) |************************************************************ 
+Info: [ 17179,  18280) |***********************************+
+Info: [ 18280,  19381) |******************+
+Info: [ 19381,  20482) |*****************************************+
+Info: [ 20482,  21583) |*****************************+
+Info: [ 21583,  22684) |*************************************+
+Info: [ 22684,  23785) |*************************+
+Info: [ 23785,  24886) |*********************+
+Info: [ 24886,  25987) |**********************************************+
+Info: [ 25987,  27088) |*****************************+
+
+Info: Critical path report for clock 'clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.35  0.35 Source core.$auto$ff.cc:337:slice$19708.Q
+Info:    routing  1.85  2.19 Net core.length[3][4] (33,18) -> (33,18)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger$o6.A5
+Info:                          Defined in:
+Info:                               src/engine.v:5.20-5.26
+Info:      logic  0.12  2.32 Source core.engines[3].cpu.$abc$556096$lut$aiger$o6.O6
+Info:    routing  0.46  2.78 Net core.engines[3].cpu.$abc$556096$aiger$o6 (33,18) -> (35,16)
+Info:                          Sink core.engines[3].cpu.$abc$556096$aiger$o6$LUT$core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$$S[1].A1
+Info:      logic  0.12  2.90 Source core.engines[3].cpu.$abc$556096$aiger$o6$LUT$core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$$S[1].O6
+Info:    routing  0.00  2.90 Net core.engines[3].cpu.$abc$556096$aiger$o6$legal$core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$$S[1] (35,16) -> (35,16)
+Info:                          Sink core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.S1
+Info:      logic  0.62  3.52 Source core.engines[3].cpu.$src/engine.v:60$ge$2284.genblk1.slice[0].genblk1.carry4$split$muxcy0$PACKED_CARRY4$.O3
+Info:    routing  0.33  3.85 Net core.engines[3].cpu.$techmap791910$abc$556096$lut$aiger556095$3686.A[1] (35,16) -> (33,17)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$3686.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  4.00 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$3686.O5
+Info:    routing  0.83  4.83 Net core.engines[3].cpu.$techmap791911$abc$556096$lut$aiger556095$3921.A[0] (33,17) -> (30,29)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$3921.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  4.98 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$3921.O5
+Info:    routing  0.33  5.32 Net core.engines[3].cpu.$techmap791914$abc$556096$lut$aiger556095$3924.A[3] (30,29) -> (35,29)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$5789.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  5.44 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$5789.O6
+Info:    routing  0.47  5.91 Net core.engines[3].cpu.$techmap792568$abc$556096$lut$aiger556095$5790.A[1] (35,29) -> (33,30)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger$o2546.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  6.03 Source core.engines[3].cpu.$abc$556096$lut$aiger$o2546.O6
+Info:    routing  0.68  6.71 Net core.normal_write[3] (33,30) -> (43,38)
+Info:                          Sink core.$abc$786760$lut$aiger$o1321.A1
+Info:                          Defined in:
+Info:                               src/project.v:38.49-38.61
+Info:      logic  0.12  6.83 Source core.$abc$786760$lut$aiger$o1321.O6
+Info:    routing  0.97  7.80 Net core.$abc$786760$aiger$o1321 (43,38) -> (43,44)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3243.A2
+Info:                          Defined in:
+Info:                               src/guard.v:7.20-7.27
+Info:      logic  0.12  7.93 Source core.firewall.$abc$633888$lut$aiger633887$3243.O6
+Info:    routing  0.38  8.30 Net core.firewall.$techmap790835$abc$633888$lut$aiger633887$3245.A[2] (43,44) -> (43,44)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3245.A3
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  8.45 Source core.firewall.$abc$633888$lut$aiger633887$3245.O5
+Info:    routing  0.32  8.77 Net core.firewall.$techmap790836$abc$633888$lut$aiger633887$3279.A[4] (43,44) -> (42,43)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3279.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  8.90 Source core.firewall.$abc$633888$lut$aiger633887$3279.O6
+Info:    routing  0.60  9.50 Net core.firewall.$techmap790840$abc$633888$lut$aiger633887$3400.A[5] (42,43) -> (46,40)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$3400.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  9.62 Source core.firewall.$abc$633888$lut$aiger633887$3400.O6
+Info:    routing  0.46  10.09 Net core.firewall.$techmap790841$abc$633888$lut$aiger633887$3448.A[4] (46,40) -> (46,43)
+Info:                          Sink core.firewall.$abc$633888$lut$aiger633887$4705.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  10.21 Source core.firewall.$abc$633888$lut$aiger633887$4705.O6
+Info:    routing  0.81  11.02 Net core.firewall.$techmap791208$abc$633888$lut$aiger633887$5296.A[5] (46,43) -> (35,34)
+Info:                          Sink core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633890.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  11.17 Source core.firewall.$auto$abc_ops_reintegrate.cc:722:reintegrate$633890.O5
+Info:    routing  0.47  11.64 Net core.veto[3] (35,34) -> (33,36)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger556095$5790.A1
+Info:                          Defined in:
+Info:                               src/project.v:38.62-38.66
+Info:      logic  0.15  11.79 Source core.engines[3].cpu.$abc$556096$lut$aiger556095$5790.O5
+Info:    routing  0.50  12.28 Net core.engines[3].cpu.$techmap792571$abc$556096$lut$aiger$o2493.A[2] (33,36) -> (35,36)
+Info:                          Sink core.engines[3].cpu.$abc$556096$lut$aiger$o2494.A6
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  12.41 Source core.engines[3].cpu.$abc$556096$lut$aiger$o2494.O6
+Info:    routing  1.51  13.92 Net core.push[3] (35,36) -> (24,12)
+Info:                          Sink core.network.$abc$594627$lut$aiger$o5.A1
+Info:                          Defined in:
+Info:                               src/project.v:38.22-38.26
+Info:      logic  0.15  14.07 Source core.network.$abc$594627$lut$aiger$o5.O5
+Info:    routing  0.20  14.27 Net core.network.$abc$594627$aiger$o5 (24,12) -> (24,12)
+Info:                          Sink core.network.dest[3].fifo.$abc$747961$lut$aiger747960$253.A4
+Info:                          Defined in:
+Info:                               src/fabric.v:5.58-5.66
+Info:      logic  0.15  14.41 Source core.network.dest[3].fifo.$abc$747961$lut$aiger747960$253.O5
+Info:    routing  0.77  15.18 Net core.network.dest[3].fifo.$techmap790023$auto$abc_ops_reintegrate.cc:722:reintegrate$747999.A[3] (24,12) -> (30,18)
+Info:                          Sink core.network.dest[3].fifo.$abc$747961$lut$aiger$o314.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  15.31 Source core.network.dest[3].fifo.$abc$747961$lut$aiger$o314.O6
+Info:    routing  0.80  16.11 Net core.network.g[14] (30,18) -> (23,9)
+Info:                          Sink core.network.$auto$abc_ops_reintegrate.cc:722:reintegrate$594629.A4
+Info:                          Defined in:
+Info:                               src/fabric.v:45.15-45.16
+Info:      logic  0.15  16.26 Source core.network.$auto$abc_ops_reintegrate.cc:722:reintegrate$594629.O5
+Info:    routing  0.20  16.46 Net core.granted[2] (23,9) -> (23,9)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4448.A2
+Info:                          Defined in:
+Info:                               src/project.v:38.31-38.38
+Info:      logic  0.15  16.61 Source core.$abc$786760$lut$aiger786759$4448.O5
+Info:    routing  1.06  17.66 Net core.$techmap788762$abc$786760$lut$aiger786759$4454.A[4] (23,9) -> (33,17)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4454.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  17.79 Source core.$abc$786760$lut$aiger786759$4454.O6
+Info:    routing  0.60  18.38 Net core.$techmap788763$abc$786760$lut$aiger786759$4462.A[1] (33,17) -> (39,17)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4462.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  18.51 Source core.$abc$786760$lut$aiger786759$4462.O6
+Info:    routing  0.33  18.84 Net core.$techmap788766$abc$786760$lut$aiger786759$4477.A[5] (39,17) -> (39,17)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4519.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  18.96 Source core.$abc$786760$lut$aiger786759$4519.O6
+Info:    routing  0.51  19.48 Net core.$techmap788824$abc$786760$lut$aiger786759$4521.A[2] (39,17) -> (33,14)
+Info:                          Sink core.$abc$786760$lut$aiger786759$4521.A3
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  19.62 Source core.$abc$786760$lut$aiger786759$4521.O5
+Info:    routing  1.17  20.79 Net core.$techmap788827$abc$786760$lut$aiger$o6485.A[0] (33,14) -> (38,18)
+Info:                          Sink core.$abc$786760$lut$aiger$o6481.A4
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  20.92 Source core.$abc$786760$lut$aiger$o6481.O6
+Info:    routing  0.61  21.53 Net core.$techmap788830$abc$786760$lut$aiger786759$4552.A[5] (38,18) -> (42,18)
+Info:                          Sink core.$abc$786760$lut$aiger786759$13298.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  21.66 Source core.$abc$786760$lut$aiger786759$13298.O6
+Info:    routing  0.20  21.85 Net core.$techmap788927$abc$786760$lut$aiger786759$13303.A[4] (42,18) -> (42,18)
+Info:                          Sink core.$abc$786760$lut$aiger786759$13303.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.12  21.98 Source core.$abc$786760$lut$aiger786759$13303.O6
+Info:    routing  0.46  22.44 Net core.$techmap788939$abc$786760$lut$aiger$o6489.A[4] (42,18) -> (38,19)
+Info:                          Sink core.$abc$786760$lut$aiger$o6489.A5
+Info:                          Defined in:
+Info:                               <HOME>/.apio/packages/oss-cad-suite/libexec/../share/yosys/xilinx/lut_map.v:30.21-30.22
+Info:      logic  0.15  22.59 Source core.$abc$786760$lut$aiger$o6489.O5
+Info:    routing  0.02  22.61 Net core.$abc$786760$aiger$o6489 (38,19) -> (38,19)
+Info:                          Sink core.$auto$ff.cc:337:slice$18784.D
+Info:      setup  0.10  22.71 Source core.$auto$ff.cc:337:slice$18784.D
+Info: 4.85 ns logic, 17.86 ns routing
+
+Info: Max frequency for clock 'clk': 44.04 MHz (PASS at 36.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 19 endpoint(s)
+Info:          + represents [1,19) endpoint(s)
+Info: [  5068,   6169) |*+
+Info: [  6169,   7270) |****************************************+
+Info: [  7270,   8371) |***************************************************+
+Info: [  8371,   9472) |***********+
+Info: [  9472,  10573) |**********+
+Info: [ 10573,  11674) |********+
+Info: [ 11674,  12775) |*****+
+Info: [ 12775,  13876) |**************+
+Info: [ 13876,  14977) |**********************************+
+Info: [ 14977,  16078) |********************************************+
+Info: [ 16078,  17179) |************************************************************ 
+Info: [ 17179,  18280) |***********************************+
+Info: [ 18280,  19381) |******************+
+Info: [ 19381,  20482) |*****************************************+
+Info: [ 20482,  21583) |*****************************+
+Info: [ 21583,  22684) |*************************************+
+Info: [ 22684,  23785) |*************************+
+Info: [ 23785,  24886) |*********************+
+Info: [ 24886,  25987) |**********************************************+
+Info: [ 25987,  27088) |*****************************+
+Info: Running post-routing legalisation...
+Info:     28266 permuted LUT inputs re-bound to the identity pip of their physical pin (0 without one, 3 sharing one, 0 held by another net)
+Info: Timing after re-mapping permuted LUT inputs:
+
+Info: Max frequency for clock 'clk': 44.04 MHz (PASS at 36.00 MHz)
+
+Info: Program finished normally.

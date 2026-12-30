@@ -1,0 +1,4 @@
+{"hex": "qspi_rdid20.hex", "status": "0x00000010", "wrptr": 428, "sck_edges": 168, "mosi_hex": "9f0000000000000000000000000000000000000000", "miso_hex": "ff20ba18100000235351451900080037091015126b"}
+{"hex": "qspi_sfdp.hex", "status": "0x00000010", "wrptr": 402, "sck_edges": 168, "mosi_hex": "5a0000000000000000000000000000000000000000", "miso_hex": "ffffffffff53464450050101ff00050110300000ff"}
+{"hex": "qspi_rdsr.hex", "status": "0x00000010", "wrptr": 74, "sck_edges": 24, "mosi_hex": "050000", "miso_hex": "ff0000"}
+{"hex": "qspi_neg_cs.hex", "status": "0x00000010", "wrptr": 102, "sck_edges": 0, "mosi_hex": "", "miso_hex": ""}

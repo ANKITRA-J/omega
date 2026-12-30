@@ -54,6 +54,7 @@ python3 tools/demo.py bridge
 | Test | Result |
 |---|---|
 | [Arty A7-35T at 60 MHz](#60-mhz-on-pi3) | **182/182** cases met their expected outcome across five workloads, including deliberate rejections. |
+| [Physical Ethernet PHY & SPI Flash (`36 MHz`)](#physical-ethernet-phy-and-spi-flash-36-mhz-openxc7) | **10/10** real RJ45/Cat5e **10BASE-T ARP** cases + `arping` (`1.134 ms`) + Linux **`ip neigh REACHABLE`** (`tcpdump` `.pcap`); **4/4** read-only checks on soldered **Micron `N25Q128_3V`** flash (`RDID` `0x20ba18...`, `"SFDP"`). |
 | [Frozen ASIC layout](#asic-timing-and-layout) | **60 MHz** extracted timing at three corners. Minimum hold slack **+16.9 ps**. Tiny Tapeout precheck **10/10**. |
 | [Verification](#verification) | **2,873** mutations tested. 2,725 detected, 148 proved equivalent, zero unexplained. |
 | [Hosted CI at `11d9c75`](docs/ci-replay.md) | **6/6 jobs passed** across [docs](https://github.com/ANKITRA-J/omega/actions/runs/52616370304), [test](https://github.com/ANKITRA-J/omega/actions/runs/52616370339) and [GDS](https://github.com/ANKITRA-J/omega/actions/runs/52616370422), including precheck, 13/13 gate tests and the viewer. |
@@ -81,7 +82,18 @@ These three runs are separate from the physical Arty A7-35T board totals (`182/1
 
 Omega runs the firmware and controls the pins. The Raspberry Pi loads each test and reads the results. Some peers share the Arty FPGA but sit **outside the Omega core**.
 
-For [10 Mb/s Ethernet ARP](docs/links.md#10-mbs-ethernet-arp), Omega checks the request, builds the reply and computes its frame check sequence. It outputs data on P2, phase on P3 and transmit enable on P7. **The Manchester XOR is external to Omega.** While P7 is active, the [FPGA wrapper](reports/board_60mhz/wrappers/arty_arp_peer_60.v) combines `P2 XOR P3`. An external receiver must provide bit alignment and a frame marker. No Ethernet PHY was tested.
+For [10 Mb/s Ethernet ARP](docs/links.md#10-mbs-ethernet-arp), Omega checks the request, builds the reply and computes its frame check sequence. It outputs data on P2, phase on P3 and transmit enable on P7. **The Manchester XOR is external to Omega.** In the `60 MHz` `pi3` run below, the [FPGA wrapper](reports/board_60mhz/wrappers/arty_arp_peer_60.v) combined `P2 XOR P3` for an on-FPGA digital peer. A separate [`36 MHz` `openXC7` run](reports/board_phy/) bridged Omega through a dumb IEEE 802.3 Clause 22 MII↔Manchester buffer onto the Arty A7's real **TI DP83848J** PHY and Cat5e/6 cable.
+
+### Physical Ethernet PHY and SPI Flash (`36 MHz`, `openXC7`)
+
+Separate from the `60 MHz` Vivado `pi3` totals (`182/182`), [`reports/board_phy/`](reports/board_phy/) exercised the unmodified frozen core (`554737d`) against **real external silicon ICs and a real Linux NIC over copper**:
+
+| Physical target | Node | Path | Result |
+|---|---|---|---|
+| [10BASE-T Ethernet ARP](reports/board_phy/eth_arp_pi7_v2.jsonl) | `pi7` | Arty RJ45 ↔ **TI DP83848J** (`0x2000:0x5c90`, 10BASE-T FD) ↔ Cat5e/6 ↔ **ASIX AX88179** (`eth-fpga`, `10 Mb/s`) | **10/10** raw frames (`4` distinct MAC/IP replies with verified FCS, `~0.55 ms` RTT, `6` silent negatives), **`arping` 1/1 (`1.134 ms`)**, Linux kernel `ping` → **`192.0.2.1 lladdr 02:00:00:00:00:01 REACHABLE`**. [`eth_arp_pi7_v2.pcap`](reports/board_phy/eth_arp_pi7_v2.pcap) |
+| [16 MB SPI Flash IC](reports/board_phy/qspi_final.jsonl) | `pi3` | Soldered **Micron `N25Q128_3V`** (128 Mb) via `STARTUPE2` `CCLK` and `qspi_cs`/`qspi_dq[0..1]` (read-only passthrough) | **4/4** decoded directly from Omega's on-chip trace SRAM: 20-byte `RDID` **`0x20ba1810...`** (matches `openFPGALoader`), JESD216 **`"SFDP"`** (`53 46 44 50`), `RDSR` `0x00`, `CS#`-high control (`0` active edges). |
+
+Both wrappers contain zero protocol, MAC, IP, SPI, or CRC logic. The Ethernet run is one-request-per-load via a dumb 72-byte MII↔Manchester CDC buffer (with standard `0x5 → 0xD` SFD locking after the first live run captured an odd-nibble DP83848J preamble drop, retained in [`eth_arp_pi7_v1_nibble_shift.jsonl`](reports/board_phy/eth_arp_pi7_v1_nibble_shift.jsonl), and a `72`-byte length gate skipping background DHCP/mDNS frames). The QSPI test uses 8 dummy clocks with `CS#` high before asserting `CS#` (Xilinx UG470 `STARTUPE2` startup gate).
 
 ### 60 MHz on pi3
 
@@ -182,7 +194,7 @@ These [simulations](reports/competition/links.log) ran separately from the board
 - **Power integrity.** VGND passed with the original SRAM abstracts. On VPWR, Magic’s 134 overlaps merge into exactly the 49 regions flagged by OpenROAD (842.6628 µm²). No SRAM Metal4 drawing crosses them. The [frozen-layout experiment](docs/ci-replay.md#supply-geometry-and-diagnostic-ir-drop) used edited abstracts and estimated 0.244 mV supply drop and 0.236 mV ground rise. Neither this run nor CI establishes power integrity on the original abstracts.
 - **Strict device LVS failed** on the [full layout](reports/final-lvs.json) and both [isolated SRAM macros](reports/sram-controls.json). After mapping resistor classes, the array widths still differ between layout (0.20 µm) and CDL (0.26 µm). See the [device comparison](docs/ci-replay.md#device-comparison), [IHP issue 239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) and [PR 1121](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1121). The supplied fast SRAM library uses −55 °C while logic and I/O use −40 °C.
 - **Board timing.** External connector and LED delays and the actual FT2232H wire rate were not independently measured. The openXC7 estimates use an incomplete clock-delay model.
-- **Protocol coverage.** CAN assumes nominal timing. USB uses a preconfigured endpoint. ARP handles one request per load. The [protocol guide](docs/links.md) details the digital interfaces, and [BUGS.md](BUGS.md) lists remaining timing, recovery and coverage limits.
+- **Protocol coverage.** CAN assumes nominal timing (no differential transceiver). USB uses a preconfigured endpoint (no USB PHY or PC enumeration). ARP handles one request per load (real 10BASE-T PHY/RJ45 tested at `36 MHz` in [`reports/board_phy/`](reports/board_phy/) via a dumb MII↔Manchester buffer; no IP/ICMP/TCP). The [protocol guide](docs/links.md) details the digital interfaces, and [BUGS.md](BUGS.md) lists remaining timing, recovery and coverage limits.
 
 ## Reproduction
 
@@ -211,6 +223,7 @@ shasum -a 256 -c reports/tt_mux_timing/evidence.sha256
 (cd reports/board && shasum -a 256 -c evidence.sha256)
 (cd reports/board_links && shasum -a 256 -c evidence.sha256)
 (cd reports/board_60mhz && shasum -a 256 -c evidence.sha256)
+(cd reports/board_phy && shasum -a 256 -c evidence.sha256)
 ```
 
 [The paper audit](paper/audit.py) includes these individual checks.
