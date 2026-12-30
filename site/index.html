@@ -302,7 +302,7 @@
         <a class="btn primary" href="https://ankitra-j.github.io/omega/">Live GDS Viewer</a>
         <a class="btn" href="../paper/Omega.pdf">Read Omega.pdf</a>
         <a class="btn" href="../paper/AUDIT.md">Claim Audit</a>
-        <a class="btn" href="../formal/bounds/">Formal Proofs</a>
+        <a class="btn" href="https://github.com/ANKITRA-J/omega/tree/main/formal/bounds">Formal Proofs</a>
         <a class="btn" href="../README.md">Repository README</a>
       </div>
     </div>
@@ -354,7 +354,7 @@
     </div>
     <div class="viewer-meta">
       <div><span id="v-scope" class="scope">ASIC Layout</span> &nbsp;<span id="v-caption"></span></div>
-      <div><a id="v-link" href="../reports/final-layout.png">Open file</a> · <a id="v-dir" href="../reports/">Archive</a></div>
+      <div><a id="v-link" href="../reports/final-layout.png">Open file</a> · <a id="v-dir" href="https://github.com/ANKITRA-J/omega/tree/main/reports">Archive</a></div>
     </div>
     <div class="hash" id="v-hash"></div>
   </section>
@@ -397,55 +397,55 @@
         <tbody>
           <tr>
             <td><span class="scope hw">Arty 60 MHz</span></td>
-            <td><a href="../reports/board_60mhz/">reports/board_60mhz/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz">reports/board_60mhz/</a></td>
             <td>182/182 live records: veto (18/18), UART→SPI (30/30), CAN (39/39), USB LS IN (72/72), ARP 10 Mb/s (23/23); 6 Vivado 2026.1 builds 60.08–62.21 MHz</td>
             <td><code>arty_bus</code> timing-only; USB/ARP/veto peers in FPGA; CAN single-ended copper; wire baud unscoped</td>
           </tr>
           <tr>
             <td><span class="scope hw">Arty 36 MHz</span></td>
-            <td><a href="../reports/board_links/">reports/board_links/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_links">reports/board_links/</a></td>
             <td>137/137 live openXC7 records: CAN 500 kbit/s (42/42), USB LS IN (72/72), scaled 6 Mb/s ARP (23/23)</td>
             <td>Byte-identical ARP payload/cycle log to 60 MHz at 6 clocks/bit</td>
           </tr>
           <tr>
             <td><span class="scope hw">Arty 25 MHz</span></td>
-            <td><a href="../reports/board/">reports/board/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board">reports/board/</a></td>
             <td>1,309/1,309 bursts, 27/27 rejects (<code>0x9bbd0050</code>), 520k/525k baud cliff, 12/12 concurrent vetoes</td>
             <td>4 recovery records retain status/verdict without raw CRC pairs</td>
           </tr>
           <tr>
             <td><span class="scope sim">RTL Sim</span></td>
-            <td><a href="../reports/feed_bench/">reports/feed_bench/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/feed_bench">reports/feed_bench/</a></td>
             <td>5,120 synthetic 7-byte quotes, 1,024/1,024 replies, 0 false/dropped/wrong, 305 clk (5.083 µs), 0 jitter, 0 drive/enable diff across 13.76M cycles vs fault run, 4/4 peer controls rejected</td>
             <td>Synthetic digital protocol in Verilator only; not an exchange feed, NIC, or hardware capture</td>
           </tr>
           <tr>
             <td><span class="scope sim">RTL Sim</span></td>
-            <td><a href="../reports/extensions/">reports/extensions/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/extensions">reports/extensions/</a></td>
             <td>HDLC (104), MIL-STD-1553B RT (93), SWD read-only (72) = 269 sessions + 8 matched 3-protocol + E3 veto pairs (8,680 cycles each)</td>
             <td>Simulation only; sampled digital subsets without analog coupling or full standards stacks</td>
           </tr>
           <tr>
             <td><span class="scope sim">RTL + Proofs</span></td>
-            <td><a href="../formal/bounds/">formal/bounds/</a> · <a href="../reports/competition/priority3/">priority3/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/formal/bounds">formal/bounds/</a> · <a href="https://github.com/ANKITRA-J/omega/tree/main/reports/competition/priority3">priority3/</a></td>
             <td>Guard release on deciding edge, 6 cause witnesses, conditional queue isolation, 2,725/2,873 mutants killed + 148 proven equivalent, 8/8 meta-check probes caught</td>
             <td>Queue proof assumes equal traffic to selected destination; trusted host setup</td>
           </tr>
           <tr>
             <td><span class="scope sim">Blind-30</span></td>
-            <td><a href="../reports/blind30/">reports/blind30/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/blind30">reports/blind30/</a></td>
             <td>Raw sealed score <strong>15/30</strong> (89/123 cases); post-disclosure spec audit <strong>30/30</strong> (123/123), 39/39 broken controls rejected</td>
             <td>Synthetic agent-authored exam; both grades preserved</td>
           </tr>
           <tr>
             <td><span class="scope sdf">SDF Gate</span></td>
-            <td><a href="../reports/tt_mux_timing/">reports/tt_mux_timing/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_mux_timing">reports/tt_mux_timing/</a></td>
             <td>SPI mode 0 round-trip delay budget on frozen netlist (<code>5c6b9d76…</code>): slow 7,682 ps, typ 9,410 ps, fast 10,464 ps (41 points/corner)</td>
             <td>Host SPI only (<code>ui_in</code>+<code>uo_out</code>); not silicon mux measurements or CAN/USB/ARP gate-level</td>
           </tr>
           <tr>
             <td><span class="scope pre">Pre-Silicon</span></td>
-            <td><a href="../reports/tt_bringup/">reports/tt_bringup/</a></td>
+            <td><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">reports/tt_bringup/</a></td>
             <td>RP2040 MicroPython <code>bringup/tt_host.py</code> passed verbatim in Verilator shim: loader CRC, 4×255 SRAM words, Q0–Q3, trace wrap, CRC-16, vetoes 1–6, abort/recovery</td>
             <td>Mocked <code>machine.Pin</code> / <code>sleep_us</code>; not yet run on physical RP2040 or fabricated TT die</td>
           </tr>
@@ -482,31 +482,31 @@
 <script>
 (function(){
   const VIEWS = [
-    {label:"ASIC Layout", scope:"ASIC Layout", cls:"sim", img:"../reports/final-layout.png", dir:"../reports/",
+    {label:"ASIC Layout", scope:"ASIC Layout", cls:"sim", img:"../reports/final-layout.png", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports",
      caption:"Filled 8×4 Tiny Tapeout layout on IHP SG13CMOS5L: four 256×16 instruction SRAMs, one 512×32 trace SRAM, 10/10 precheck, 0 DRC/antenna.",
      hash:"286e3fffec01d62eebb9618dd778efe97d9571cd191c4df54f8bf408762ebd97"},
-    {label:"Concurrent RTL", scope:"RTL Sim", cls:"sim", img:"../reports/competition/concurrent.svg", dir:"../reports/competition/",
+    {label:"Concurrent RTL", scope:"RTL Sim", cls:"sim", img:"../reports/competition/concurrent.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/competition",
      caption:"Paired RTL trace: P7 enable releases at IRQ sample 2,197 while SPI and I²C pads match the control every cycle.",
      hash:"d7f86e9c12ed08c9542442720b404d4e311c0bb01b871a9065bcb7401be9c8b4"},
-    {label:"CAN 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/can.svg", dir:"../reports/board_60mhz/",
+    {label:"CAN 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/can.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
      caption:"39/39 live pi3 records over JA3→BCM9→JB3 single-ended copper: 16 ACKs (120 clocks, +4 offset) and 23 silent negative cases.",
      hash:"cc39b3d0b783bd1667e368641ee1e1d674957deabd80f40af2f0891e0198e6df"},
-    {label:"USB 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/usb.svg", dir:"../reports/board_60mhz/",
+    {label:"USB 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/usb.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
      caption:"72/72 live pi3 records with FPGA host peer: 28 DATA0/DATA1/NAK replies (141–143 clk turnaround) and 44 silent inputs.",
      hash:"6fd68887f348b6446bcbeb4e0d921d96224408078089cf189f7d99b73da20372"},
-    {label:"ARP 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/arp.svg", dir:"../reports/board_60mhz/",
+    {label:"ARP 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/arp.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
      caption:"23/23 live pi3 records at 10 Mb/s (6 clk/bit, FPGA peer): 6 replies (3,456 clk, verified FCS) and 17 drops.",
      hash:"7957a67cce381878083cc0a56f3ab2cb3c72b1daa467351ad61265e96273b9e9"},
-    {label:"UART 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/uart.svg", dir:"../reports/board_60mhz/",
+    {label:"UART 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/uart.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
      caption:"30/30 live pi3 records: requested 1.260 Mbaud passed and 1.275 Mbaud rejected; wire baud was not independently scoped.",
      hash:"be50e5979a79f3676a54fc10435ce2ad47ede3fd653410020d556ca8c05a2e56"},
-    {label:"Veto 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/veto.svg", dir:"../reports/board_60mhz/",
+    {label:"Veto 60 MHz", scope:"Arty 60 MHz", cls:"hw", img:"../docs/figures/veto.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
      caption:"18/18 live pi3 records (57.6 kbaud–1 Mbaud): IRQ at I²C count 82, trace 0x2c180613, zero forbidden P7 drives.",
      hash:"c884a3a6b692cddd5cfabf12349df2e6afa834517c511b048e64cc24d577a171"},
-    {label:"Feed Latency", scope:"RTL Sim", cls:"sim", img:"../reports/feed_bench/latency.svg", dir:"../reports/feed_bench/",
+    {label:"Feed Latency", scope:"RTL Sim", cls:"sim", img:"../reports/feed_bench/latency.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/feed_bench",
      caption:"5,120 synthetic quotes, 1,024 responses: constant 305 clocks (5.083 µs), 0 jitter, 0 drive/enable diff across 13.76M cycles.",
      hash:"50aa7d8519e6f450d31db8c8667f7f438a491087f01ee71b4fa73f7aef768644"},
-    {label:"SPI Mux SDF", scope:"SDF Gate", cls:"sdf", img:"../reports/tt_mux_timing/mux_budget.svg", dir:"../reports/tt_mux_timing/",
+    {label:"SPI Mux SDF", scope:"SDF Gate", cls:"sdf", img:"../reports/tt_mux_timing/mux_budget.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/tt_mux_timing",
      caption:"Simulated 3-corner SPI mode 0 round-trip delay budget: slow 7.682 ns, typ 9.410 ns, fast 10.464 ns (not silicon mux data).",
      hash:"f46c7880a131afc6798105b72343c1d3125125b1b8ed8cb39b584c42e8ea5543"}
   ];

@@ -8,7 +8,7 @@ Private 256-word instruction stores per engine, interval-carrying queues, and a 
 |---|---|---|---|---|
 | **60.0 MHz** · 3 corners<br>±5% derate · min hold +16.9 ps | **182 / 182** records<br>5 live wrappers on `pi3` | **2,873** mutants<br>2,725 killed · 148 equiv | **305 clk** (5.083 µs)<br>0 jitter · 1,024 replies | **10 / 10** precheck<br>Boundary LVS · 45,078 nets |
 
-> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · [Live GDS viewer](https://ankitra-j.github.io/omega/) · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md) · [Extra strict SRAM checks open](#limitations-and-open-issues)
+> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · [Showcase site](https://omega-asic.pages.dev/) · [Live GDS viewer](https://ankitra-j.github.io/omega/) · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md) · [Extra strict SRAM checks open](#limitations-and-open-issues)
 
 ---
 
@@ -20,7 +20,7 @@ Private 256-word instruction stores per engine, interval-carrying queues, and a 
 | What ran on hardware? | [Live 60 MHz logs](reports/board_60mhz/) · [Results](#60-mhz-on-pi3) | Five workloads on `pi3`, physical paths and FPGA peers |
 | What is proved? | [Formal proofs](formal/bounds/) · [Verification](#verification) | Release on the deciding edge and conditional queue isolation |
 | What else can the frozen core do? | [Extra protocols](reports/extensions/) · [Blind-30](reports/blind30/) | HDLC, 1553B, SWD pairs, feed bench and both exam grades |
-| Interactive viewer & checks? | [Live GDS viewer](https://ankitra-j.github.io/omega/) · [Showcase page](site/index.html) · [Claim audit](paper/AUDIT.md) | GitHub Pages chip viewer, offline plot/ISA tool, hashes and PDF check |
+| Interactive viewer & checks? | [Showcase site](https://omega-asic.pages.dev/) · [Live GDS viewer](https://ankitra-j.github.io/omega/) · [Claim audit](paper/AUDIT.md) | Custom plot/ISA web app, GitHub Pages chip viewer, hashes and PDF check |
 | Hosted CI status? | [6/6 green (`11d9c75`)](https://github.com/ANKITRA-J/omega/actions/runs/52616370422) · [CI replay](docs/ci-replay.md) | `docs`, `test`, `gds` (`0.215`/`0.226 mV` drop), `precheck`, `gl_test` (13/13), `viewer` |
 | What remains open? | [Limitations](#limitations-and-open-issues) · [Open issues](BUGS.md) | Strict device LVS, VPWR, IR drop and experiment boundaries |
 
