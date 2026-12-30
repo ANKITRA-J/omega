@@ -284,11 +284,26 @@ against the PDK abstracts at `e73adb4045731ddec21634146d536380057f6a26`:
 * `activate_ci_profile()` preserved all `81` `Classic` step IDs and gating rules.
 
 This change leaves `src/`, `spec/`, `src/config.json`, the PDK files, the frozen GDS
-(`70f155b9…`), and native replays untouched. Hosted Actions results remain unverified
-until pushed. The unmodified-LEF `VPWR` failure (`PSM-0069`) and the stricter KLayout
-SRAM findings (`lvsres` vs `res_metal1/2/3`, `0.20 µm` drawn vs `0.26 µm` CDL array
-widths) remain open pending confirmation from the library owner; none of these
-observations accuses a maintainer of error or waives silicon sign-off.
+(`70f155b9…`), and native replays untouched. On GitHub Actions (`11d9c75`, runs
+[`52616370304`](https://github.com/ANKITRA-J/omega/actions/runs/52616370304),
+[`52616370339`](https://github.com/ANKITRA-J/omega/actions/runs/52616370339) and
+[`52616370422`](https://github.com/ANKITRA-J/omega/actions/runs/52616370422)), all **6/6 jobs
+passed**: `docs`, `test`, `gds` (`4h 09m`, `0` routing DRC errors, `PSM-0040` connected on
+both rails, `VPWR` worst `0.215 mV` / avg `0.039 mV`, `VGND` worst `0.226 mV` / avg `0.038 mV`),
+`precheck` (`12m 44s`), `gl_test` (`22m 45s`, `TESTS=13 PASS=13 FAIL=0 SKIP=0`), and `viewer`
+([live GDS viewer](https://ankitra-j.github.io/omega/)). These hosted CI metrics belong to the
+cloud build, separate from the archived local `70f155b9…` GDS.
+
+On [IHP-Open-PDK #239](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239) and open
+[PR #1121](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1121), maintainer `sergeiandreyev`
+noted (1 November 2024) that the SRAM macros passed commercial LVS, and confirmed (27 October 2026)
+both the `BITKIT_CELL` metal-type bug and the `lvsres` width mismatch (`0.20 µm` drawn vs
+`0.26 µm` CDL, also affecting CMOS5L) as upstream bugs to be fixed (`PR #1121`). A 22 November
+2026 comment on `#239` also notes (on byte-identical `512×32` files) that the supplied SRAM
+fast `.lib` is characterized at `−55 °C` while CMOS5L logic/I/O fast `.lib` is `−40 °C`
+(both `1.32 V`). The unmodified-LEF `VPWR` failure (`PSM-0069`) and the stricter KLayout SRAM
+findings remain openly recorded pending upstream updates; none of these failures arises from
+Omega's own logic, wiring, or timing.
 
 ## What the SRAM diagnostics establish
 

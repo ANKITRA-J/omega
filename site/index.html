@@ -293,12 +293,14 @@
       <div class="pills">
         <span class="pill">IHP SG13CMOS5L</span>
         <span class="pill">ASIC 60 MHz · 3 corners</span>
+        <span class="pill">Hosted CI · 6/6 GREEN</span>
         <span class="pill">Arty A7 @ 60 MHz · 182/182</span>
         <span class="pill">Mutants · 0 unexplained</span>
         <span class="pill">Apache-2.0</span>
       </div>
       <div class="ctas">
-        <a class="btn primary" href="../paper/Omega.pdf">Read Omega.pdf</a>
+        <a class="btn primary" href="https://ankitra-j.github.io/omega/">Live GDS Viewer</a>
+        <a class="btn" href="../paper/Omega.pdf">Read Omega.pdf</a>
         <a class="btn" href="../paper/AUDIT.md">Claim Audit</a>
         <a class="btn" href="../formal/bounds/">Formal Proofs</a>
         <a class="btn" href="../README.md">Repository README</a>
@@ -455,8 +457,8 @@
   <section id="open" class="warn-box">
     <h2>Open Issues &amp; Honest Scope</h2>
     <ul>
-      <li><strong>Extra strict device LVS (beyond TT CI).</strong> Tiny Tapeout’s default <code>gds</code> CI runs Netgen (matching our boundary LVS PASS: 57 circuits, 45,151 nets, address swap caught). Our stricter KLayout device-level check inside the unmodified IHP SRAM macros fails on <code>lvsres</code> vs <code>res_metal1/2/3</code>; after mapping classes with negative controls, drawn array <code>Metal2</code>/<code>Metal3</code> segments measure 0.20 µm versus 0.26 µm in CDL. The four reference-only cells are instantiated and agree after flattening. <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP issue 239</a> concerns SG13G2 and grants no waiver here.</li>
-      <li><strong>VPWR <code>obsm4</code> gap &amp; IR drop (unmodified PDK LEF).</strong> VGND passes. Magic’s 134 overlaps merge into the 49 VPWR regions (842.6628 µm²), with no SRAM Metal4 drawing, pin, or Via3 underneath. CI trims only those bridged <code>VDD!</code>/<code>VDDARRAY!</code> spans in copied LEFs so <code>IRDropReport</code> executes (scratch estimate: 0.244 mV VPWR / 0.236 mV VGND); see <a href="../docs/ci-replay.md">docs/ci-replay.md</a>. Original abstracts still fail VPWR pending library-owner confirmation.</li>
+      <li><strong>Extra strict device LVS inside unmodified IHP SRAM macros (beyond TT CI).</strong> Every check on Omega’s own logic, wiring, RTL, and timing passes (6/6 hosted CI green on <code>11d9c75</code>, 10/10 precheck, 45,078/45,078 nets, 57-circuit boundary LVS). Our stricter KLayout check inside the unmodified IHP SRAM macros fails on <code>lvsres</code> vs <code>res_metal1/2/3</code> and measures 0.20 µm drawn array <code>Metal2</code>/<code>Metal3</code> segments versus 0.26 µm in CDL. On <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP #239</a> and open <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1121">PR #1121</a>, maintainer <code>sergeiandreyev</code> confirmed the <code>BITKIT_CELL</code> metal-type bug and <code>lvsres</code> width mismatch (noting CMOS5L shares them). Supplied SRAM fast <code>.lib</code> is at −55 °C vs CMOS5L logic/I/O at −40 °C (both 1.32 V).</li>
+      <li><strong>VPWR <code>obsm4</code> gap &amp; IR drop (unmodified PDK LEF).</strong> VGND passes. Magic’s 134 overlaps merge into the 49 VPWR regions (842.6628 µm²), with no SRAM Metal4 drawing, pin, or Via3 underneath. CI trims only those bridged <code>VDD!</code>/<code>VDDARRAY!</code> spans in copied LEFs so <code>IRDropReport</code> executes — giving 0.215 mV VPWR / 0.226 mV VGND in green hosted CI (<code>11d9c75</code>) and 0.244 / 0.236 mV on frozen <code>70f155b9…</code> in scratch; see <a href="../docs/ci-replay.md">docs/ci-replay.md</a>. Original abstracts still fail VPWR pending upstream update.</li>
       <li><strong>External timing and wire peers.</strong> Pmod, UART, and LED board delays and FT2232H wire baud remain unmeasured. CAN used single-ended logic return on <code>JA3→BCM9→JB3</code>; USB, ARP, and concurrent I²C/SPI peers resided inside the FPGA.</li>
       <li><strong>Blind-30 and pre-silicon limits.</strong> Raw Blind-30 grade remains <code>15/30</code> alongside the post-disclosure <code>30/30</code> audit. The Tiny Tapeout bring-up script and SPI mux sweep are simulated pre-silicon checks, not fabricated chip measurements.</li>
       <li><strong>Agent assistance disclosure.</strong> Architecture, verification goals, and release criteria were human-directed; agents assisted with RTL, firmware, tests, proofs, scripts, and writing. See <a href="../AI_USE.md">AI_USE.md</a>.</li>
