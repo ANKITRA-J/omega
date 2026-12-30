@@ -35,8 +35,6 @@
     <a class="brand" href="#top" aria-label="Omega home"><svg aria-hidden="true"><use href="#omega"/></svg>Omega</a>
     <nav aria-label="Main" id="nav">
       <a href="#top" aria-current="location">Overview</a>
-      <a href="#silicon">Architecture</a>
-      <a href="#guard-sim">Firewall</a>
       <a href="#viewer">Evidence</a>
       <a href="#isa">ISA lab</a>
       <a href="#ledger">Experiments</a>
@@ -52,7 +50,7 @@
       <div class="intro">
         <div class="eyebrow"><i class="bars"></i>Tiny Tapeout <span class="slash">/</span> IHP SG13CMOS5L</div>
         <h1 id="title">Omega<span aria-hidden="true"></span></h1>
-        <p>Omega keeps a faulty protocol program from disrupting the others. Four independent engines, measured timing, and a hardware pin firewall.</p>
+        <p>A four-engine programmable I/O processor that measures signal timing, translates protocols and blocks unsafe pin drives in hardware.</p>
         <div class="cta">
           <a class="button primary" href="../paper/Omega.pdf"><svg class="ic"><use href="#page"/></svg>Read the paper</a>
           <a class="button" href="https://ankitra-j.github.io/omega/">View GDS<svg class="ic"><use href="#arrow"/></svg></a>
@@ -76,24 +74,10 @@
       <div><dt>Mutation tests</dt><dd>2,873</dd><dd>Zero unexplained survivors</dd></div>
       <div><dt>Precheck</dt><dd>10<span class="divide">/</span>10</dd><dd>Tiny Tapeout checks passed</dd></div>
     </dl>
-    <section id="silicon" class="block">
-      <div class="heading">
-        <div><div class="eyebrow"><b>01</b> / Architecture</div><h2>Silicon architecture</h2></div>
-        <p>Select any block inside the 8 × 4 die to trace its buses, see its verified scope, and jump directly to the RTL or archived evidence. Toggle between the schematic map and the filled layout.</p>
-      </div>
-      <div id="silicon-root"></div>
-    </section>
-    <section id="guard-sim" class="block">
-      <div class="heading">
-        <div><div class="eyebrow"><b>02</b> / Interactive firewall</div><h2>Fault containment lab</h2></div>
-        <p>Step through archived board and RTL veto captures, inspect all six hardware veto causes, or combine conflicting rules in a client-side mirror of <code>src/guard.v</code>.</p>
-      </div>
-      <div id="guard-sim-root"></div>
-    </section>
     <section id="viewer" class="block">
       <div class="heading">
-        <div><div class="eyebrow"><b>03</b> / Figures</div><h2>Evidence explorer</h2></div>
-        <p>Inspect the layout, board captures and simulations. Select a figure to see the result, source file and test records.</p>
+        <div><div class="eyebrow"><b>01</b> / Figures</div><h2>Evidence explorer</h2></div>
+        <p>Select a figure for its measurements and source files. Explore the <a href="#silicon">silicon architecture</a> or replay a fault in the <a href="#guard-sim">firewall simulator</a>.</p>
       </div>
       <div class="explorer">
         <div id="tabs" role="tablist" aria-label="Evidence figures" aria-orientation="vertical"></div>
@@ -122,6 +106,20 @@
         <div class="canvas"><img id="large" alt=""></div>
       </dialog>
     </section>
+    <section id="silicon" class="block">
+      <div class="heading">
+        <div><div class="eyebrow"><b>02</b> / Architecture</div><h2>Silicon inspector</h2></div>
+        <p>Select a block to trace its connections and inspect the measurements. Switch to the filled layout to see the physical placement.</p>
+      </div>
+      <div id="silicon-root"></div>
+    </section>
+    <section id="guard-sim" class="block">
+      <div class="heading">
+        <div><div class="eyebrow"><b>03</b> / Safety firewall</div><h2>Fault injection</h2></div>
+        <p>Step through two recorded faults, decode all six veto causes or test a rule against the <a data-file="src/guard.v">pin guard</a>. A veto releases the offending engine’s pins. A full shared queue can still delay a writer.</p>
+      </div>
+      <div id="guard-sim-root"></div>
+    </section>
   </div>
   <section id="isa" class="dark">
     <div class="wrap block">
@@ -142,6 +140,7 @@
         </div>
       </div>
       <div class="links">
+        <a data-file="docs/tutorial.md">Write a protocol ↗</a>
         <a data-file="docs/architecture.md#execution">ISA guide ↗</a>
         <a data-file="spec/interval.yaml">Opcodes ↗</a>
         <a data-file="tools/omega.py">Assembler ↗</a>
@@ -160,11 +159,11 @@
       </div>
       <div id="runs">
         <details data-kind="hardware" open>
-          <summary><small>Arty A7</small><strong>60 MHz board trials</strong><span>182 / 182</span></summary>
+          <summary><small>Arty A7</small><strong>60 MHz board trials · Vivado</strong><span>182 / 182</span></summary>
           <div>
-            <p>All five workloads met their expected outcomes, including deliberate rejections. A sixth build met timing but had no peripheral connected to JD.</p>
+            <p>On pi3, all five workloads met their expected outcomes at 60 MHz, including deliberate rejections. A sixth build met timing but had no peripheral connected to JD.</p>
             <ul>
-              <li><b>18 concurrent transfers.</b> Six injected faults triggered an interrupt while I²C and SPI were active. The guard blocked every forbidden P7 drive. The I²C target, SPI controller and P7 monitor shared the FPGA with Omega.</li>
+              <li><b>18 concurrent transfers.</b> All six injected faults raised IRQ at I²C count 82 during active SPI and I²C transfers. The guard blocked every forbidden P7 drive. The I²C target, SPI controller and P7 monitor shared the FPGA with Omega.</li>
               <li><b>30 UART to SPI trials.</b> The Pi used physical UART and host SPI. The FPGA read back its own output pads.</li>
               <li><b>39 CAN trials.</b> A single-ended copper loop produced 16 ACKs at 500 kbit/s and 23 silent cases.</li>
               <li><b>72 USB polls and 23 ARP requests.</b> The peers ran alongside Omega on the FPGA. For Ethernet, Omega supplied data and phase. The FPGA wrapper performed the Manchester XOR.</li>
@@ -173,16 +172,16 @@
           </div>
         </details>
         <details data-kind="hardware">
-          <summary><small>Arty A7 · openXC7</small><strong>External Ethernet &amp; SPI flash</strong><span>10/10 · 4/4</span></summary>
-          <div><p>Built at 36 MHz with openXC7 (Vivado 2026.1 closed the same core at 60 MHz). On pi7, real 10BASE-T ARP over a TI DP83848J PHY returned 10/10 raw checks, 1/1 arping (1.134 ms), and Linux kernel REACHABLE. On pi3, read-only Micron N25Q128_3V flash checks returned 4/4 matching RDID and JESD216 SFDP bytes.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_phy">External PHY logs ↗</a></div>
+          <summary><small>36 MHz · openXC7</small><strong>External Ethernet &amp; SPI flash</strong><span>10/10 · 4/4</span></summary>
+          <div><p>At 36 MHz on pi7, a TI DP83848J PHY connected the FPGA to a Linux NIC over RJ45. Four ARP replies and six silent cases passed. An arping probe returned in 1.134 ms and Linux marked the neighbor REACHABLE. The wrapper buffered frames between the core and the PHY. On pi3, the Micron N25Q128_3V flash passed four read-only checks covering ID, SFDP, status and chip select.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_phy">External PHY logs ↗</a></div>
         </details>
         <details data-kind="hardware">
-          <summary><small>Arty A7 · openXC7</small><strong>Sealed blind copper test</strong><span>30 / 30</span></summary>
-          <div><p>On pi3 at 36 MHz (45.98 MHz routed), a pure-passthrough listener captured 30 unknown signals over physical copper wires before revealing truth.json. All 30 matched family and exact parameters across UART (19,200–460,800 baud), PWM, Manchester, pulse-width coding, glitches and idle.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_blind">Blind test logs ↗</a></div>
+          <summary><small>36 MHz · openXC7</small><strong>Sealed blind copper test</strong><span>30 / 30</span></summary>
+          <div><p>On pi3 at 36 MHz, Omega recorded edges on two physical wires. A host classified the 30 traces before I unsealed the answer key. All 30 families and all 30 parameter checks matched under the scoring rules. This experiment is separate from the simulated Blind-30 exam.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_blind">Blind test logs ↗</a></div>
         </details>
         <details data-kind="hardware">
           <summary><small>Arty A7</small><strong>36 MHz digital links</strong><span>137 / 137</span></summary>
-          <div><p>42 CAN, 72 USB and 23 ARP cases passed. The ARP replies at 6 Mb/s matched the 10 Mb/s run byte for byte. Both builds used six clocks per bit.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_links">Link measurements ↗</a></div>
+          <div><p>The 36 MHz openXC7 run passed 42 CAN cases over a copper loop and 72 USB and 23 ARP cases against FPGA peers. The ARP replies at 6 Mb/s matched the 10 Mb/s run byte for byte. Both builds used six clocks per bit.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/board_links">Link measurements ↗</a></div>
         </details>
         <details data-kind="hardware">
           <summary><small>Arty A7</small><strong>25 MHz burst transfers</strong><span>1,309 / 1,309</span></summary>
@@ -190,11 +189,11 @@
         </details>
         <details data-kind="rtl">
           <summary><small>RTL</small><strong>Six-cause guard sweep</strong><span>6,000 / 6,000</span></summary>
-          <div><p>The earlier 10,000-pair campaign only exercised causes 1–5. This new paired sweep runs 1,000 trials for every veto cause (1–6) during active UART-to-SPI transfers: 0/24,000 disturbed transfers across 72.76 million clocks, and 7/7 corrupted controls rejected. Because cause 6 observes registered outputs, P2 drives low for one clock before abort release.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/veto6">Six-cause archive ↗</a></div>
+          <div><p>The first 10,000 pairs exercised causes 1–5. I added 1,000 pairs per cause across all six during live UART-to-SPI transfers in RTL simulation. No transfers changed in 24,000 comparisons over 72,764,339 clocks. The checker rejected all seven corrupted controls. Cause 6 observes registered outputs, so P2 drove low for one clock before release.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/veto6">Six-cause archive ↗</a></div>
         </details>
         <details data-kind="rtl">
-          <summary><small>RTL</small><strong>Concurrency &amp; backpressure</strong><span>416 exact · 32 +8 clk</span></summary>
-          <div><p>Across 480 captures (15 profiles, 32 baselines), 416 comparisons matched solo timing exactly (553,553 edges, 5,111,808 samples, 0 jitter), including 1,152 host reads. All 32 shared-queue writer runs (put_contended) stretched intervals by up to 8 clocks (133.3 ns), because the guard does not reserve FIFO bandwidth.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/concurrency">Concurrency matrix ↗</a></div>
+          <summary><small>RTL</small><strong>Concurrency &amp; backpressure</strong><span>416 exact · 32 delayed</span></summary>
+          <div><p>Across 480 RTL captures, 416 of 448 comparisons matched 32 solo baselines with zero jitter, including 1,152 host reads. I checked 553,553 edges and 5,111,808 samples in those matching runs. In the other 32, competing writers filled a shared queue and stretched intervals by up to eight clocks (133.3 ns at 60 MHz).</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/concurrency">Concurrency matrix ↗</a></div>
         </details>
         <details data-kind="rtl">
           <summary><small>RTL</small><strong>Protocol extensions</strong><span>269 sessions</span></summary>
@@ -217,8 +216,8 @@
           <div><p>In a mode 0 SPI sweep with extracted delays, the last passing modeled round trips were 7.682 ns slow, 9.410 ns typical and 10.464 ns fast. The 41 points per corner cover host SPI only. Shuttle mux delays remain unmeasured.</p><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_mux_timing">Delay sweep ↗</a></div>
         </details>
         <details data-kind="pre">
-          <summary><small>Simulation</small><strong>Bring-up self-test</strong><span>6 veto causes</span></summary>
-          <div><p>The unmodified MicroPython host ran against simulated pins in both CPython and the real MicroPython 1.29.0 Unix VM (via <code>ffi</code>, all 16 PASS lines byte-identical at 28,946,520 clocks). Tests covered loader rejection, all four instruction banks, all four queues, trace wrap, CRC, the six guard vetoes and recovery. Testing on a physical RP2040 and fabricated die is still open.</p><div class="links"><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">Bring-up log ↗</a><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup_mpy">MicroPython VM replay ↗</a></div></div>
+          <summary><small>Simulation</small><strong>Bring-up self-test</strong><span>16 matching checks</span></summary>
+          <div><p>I ran the same host script on simulated pins in CPython and the MicroPython 1.29.0 Unix VM. All 16 PASS lines matched byte for byte at 28,946,520 clocks. The script checks loader rejection, all four instruction banks and queues, trace wrap, CRC, six veto causes and recovery. No physical RP2040 or fabricated die was involved.</p><div class="links"><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup">Bring-up log ↗</a><a href="https://github.com/ANKITRA-J/omega/tree/main/reports/tt_bringup_mpy">MicroPython VM replay ↗</a></div></div>
         </details>
       </div>
     </section>
@@ -226,7 +225,7 @@
       <div>
         <div class="eyebrow"><b>06</b> / Scope</div>
         <h2>Open issues</h2>
-        <p>All six <a data-file="docs/ci-replay.md">hosted CI jobs</a> passed at <code>11d9c75</code>. The original SRAM library still has two unresolved physical checks.</p>
+        <p>All six <a data-file="docs/ci-replay.md">hosted CI jobs</a> passed at <code>11d9c75</code>. The archived layout passed all ten prechecks. Two checks still fail with the original SRAM library. No Omega silicon has been fabricated.</p>
         <div class="links"><a data-file="BUGS.md">Engineering notes ↗</a><a href="https://github.com/ANKITRA-J/omega/actions/runs/52616370422">GDS run ↗</a></div>
       </div>
       <div class="notes">
@@ -235,7 +234,7 @@
         <h3>Device-level LVS</h3>
         <p>Boundary LVS matched 57 circuits. Strict comparison fails inside both SRAMs. After resistor class mapping, array widths still differ between layout (0.20 µm) and CDL (0.26 µm). See <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/issues/239">IHP issue 239</a> and <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1121">PR 1121</a>.</p>
         <h3>External interfaces</h3>
-        <p>The CAN return used JA3 → BCM9 → JB3 without a differential transceiver. USB and Ethernet used digital peers without physical transceivers or PC enumeration. Connector delays and actual UART wire rates remain unmeasured.</p>
+        <p>The CAN path used a single-ended JA3 → BCM9 → JB3 loop without a differential transceiver. At 60 MHz, USB and Ethernet used FPGA peers. The separate 36 MHz Ethernet experiment reached a physical PHY and RJ45. USB enumeration, connector delays and actual UART wire rates remain unverified.</p>
       </div>
     </section>
   </div>
@@ -248,6 +247,7 @@
     </div>
     <div class="links">
       <a href="../paper/Omega.pdf">Paper PDF</a>
+      <a data-file="docs/tutorial.md">Tutorial</a><a data-file="docs/results.md">Results guide</a>
       <a data-file="paper/AUDIT.md">Claim audit</a>
       <a data-file="reports/release-check.md">Release checks</a>
       <a data-file="README.md">README</a>
@@ -255,7 +255,7 @@
       <a data-file="NOTICE">Credits</a>
       <a data-file="LICENSE">Apache-2.0</a>
     </div>
-    <p class="credit">ANKITRA-J led the architecture and release decisions and co-authored the RTL, firmware and verification tools with agents.</p>
+    <p class="credit">I led the architecture and release decisions and co-authored the RTL, firmware and verification tools with agents.</p>
     <div class="identity"><span>tt_um_ankitraj_interval</span><span>Frozen GDS · 70f155b9db61f9bfaaff4f85eb8ef000f6ba2a178b6bdfa9de901a5ba5338ce2</span></div>
   </div>
 </footer>

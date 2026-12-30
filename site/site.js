@@ -2,10 +2,10 @@
   "use strict";
   const VIEWS = [
     {label:"Filled layout", scope:"ASIC Layout", img:"../reports/final-layout.png", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports",
-     caption:"The 8 × 4 tile layout contains four 256 × 16 instruction memories and one 512 × 32 trace memory. It passed all ten prechecks with zero DRC or antenna violations.",
+     caption:"The 8 × 4 tile layout contains four 256 × 16 instruction memories and one 512 × 32 trace memory. The archived layout passed all ten prechecks with zero DRC or antenna violations. View GDS opens a separate hosted build.",
      hash:"286e3fffec01d62eebb9618dd778efe97d9571cd191c4df54f8bf408762ebd97"},
     {label:"Concurrent RTL", scope:"RTL Sim", img:"../reports/competition/concurrent.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/competition",
-     caption:"The guard released P7 at sample 2,197 and raised an interrupt. The SPI and I²C outputs matched the control on every cycle.",
+     caption:"In the RTL simulation, the guard released P7 at sample 2,197 and raised IRQ (trace 0x2c100575, PC 4). The SPI and I²C outputs matched the control on every cycle.",
      hash:"d7f86e9c12ed08c9542442720b404d4e311c0bb01b871a9065bcb7401be9c8b4"},
     {label:"CAN receive", scope:"Arty 60 MHz", img:"../docs/figures/can.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
      caption:"Omega sent 16 acknowledgments over the JA3 → BCM9 → JB3 copper loop at 500 kbit/s. Each began four clocks into the slot and lasted 120 clocks. All 23 negative cases stayed silent.",
@@ -20,7 +20,7 @@
      caption:"Across 30 trials, the highest accepted request was 1.260 Mbaud. The first rejection was at 1.275 Mbaud. The wire rate was not independently measured.",
      hash:"be50e5979a79f3676a54fc10435ce2ad47ede3fd653410020d556ca8c05a2e56"},
     {label:"Concurrent veto", scope:"Arty 60 MHz", img:"../docs/figures/veto.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/board_60mhz",
-     caption:"In six of 18 trials, an engine tried to drive P7 high while SPI and I²C were active. The guard blocked all six attempts and raised an interrupt at I²C count 82.",
+     caption:"E3 attempted an illegal P7 drive in six of 18 trials. The guard blocked every attempt at I²C count 82 while SPI and I²C peers ran on the FPGA. Trace 0x2c180613 identifies E3 at PC 6.",
      hash:"c884a3a6b692cddd5cfabf12349df2e6afa834517c511b048e64cc24d577a171"},
     {label:"Feed latency", scope:"RTL Sim", img:"../reports/feed_bench/latency.svg", dir:"https://github.com/ANKITRA-J/omega/tree/main/reports/feed_bench",
      caption:"Of 5,120 synthetic quotes, 1,024 triggered a response. Each took exactly 305 clocks (5.083 µs). Drive and enable signals matched the control across 13.76 million cycles. Only the fault interrupt changed.",
