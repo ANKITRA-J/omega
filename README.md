@@ -8,7 +8,7 @@ Private 256-word instruction stores per engine, interval-carrying queues, and a 
 |---|---|---|---|---|
 | **60.0 MHz** · 3 corners<br>±5% derate · min hold +16.9 ps | **182 / 182** records<br>5 live wrappers on `pi3` | **2,873** mutants<br>2,725 killed · 148 equiv | **305 clk** (5.083 µs)<br>0 jitter · 1,024 replies | **10 / 10** precheck<br>Boundary LVS · 45,078 nets |
 
-> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md) · [Extra strict SRAM checks open](#limitations-and-open-issues)
+> Frozen RTL core `554737d` · Top `tt_um_ankitraj_interval` · [Live GDS viewer](https://ankitra-j.github.io/omega/) · License [Apache-2.0](LICENSE) · [AI disclosure](AI_USE.md) · [Extra strict SRAM checks open](#limitations-and-open-issues)
 
 ---
 
@@ -20,14 +20,14 @@ Private 256-word instruction stores per engine, interval-carrying queues, and a 
 | What ran on hardware? | [Live 60 MHz logs](reports/board_60mhz/) · [Results](#60-mhz-on-pi3) | Five workloads on `pi3`, physical paths and FPGA peers |
 | What is proved? | [Formal proofs](formal/bounds/) · [Verification](#verification) | Release on the deciding edge and conditional queue isolation |
 | What else can the frozen core do? | [Extra protocols](reports/extensions/) · [Blind-30](reports/blind30/) | HDLC, 1553B, SWD pairs, feed bench and both exam grades |
-| Interactive viewer & checks? | [Showcase page](site/index.html) · [Claim audit](paper/AUDIT.md) | Offline plot viewer, 16-bit ISA tool, hashes and PDF check |
-| What changed in CI? | [Local replay](docs/ci-replay.md) | Icarus 12 fix `30b8c79`, 12.5% Metal3 reserve `2f61b1e`, scoped CI OBS-gap trim and extra SRAM checks |
+| Interactive viewer & checks? | [Live GDS viewer](https://ankitra-j.github.io/omega/) · [Showcase page](site/index.html) · [Claim audit](paper/AUDIT.md) | GitHub Pages chip viewer, offline plot/ISA tool, hashes and PDF check |
+| Hosted CI status? | [6/6 green (`11d9c75`)](https://github.com/ANKITRA-J/omega/actions/runs/52616370422) · [CI replay](docs/ci-replay.md) | `docs`, `test`, `gds` (`0.215`/`0.226 mV` drop), `precheck`, `gl_test` (13/13), `viewer` |
 | What remains open? | [Limitations](#limitations-and-open-issues) · [Open issues](BUGS.md) | Strict device LVS, VPWR, IR drop and experiment boundaries |
 
 | Filled ASIC layout (`IHP SG13CMOS5L`) | Concurrent veto (`RTL simulation`) |
 |---|---|
 | [![Filled layout with four instruction memories and one trace memory](reports/final-layout.png)](reports/final-layout.png) | [![P7 releases at IRQ while SPI and I²C continue](reports/competition/concurrent.svg)](reports/competition/concurrent.svg) |
-| [10/10 precheck](reports/final-precheck.xml) · [Zero DRC & antenna errors](reports/final-checks.json) | [Paired sim](verification/bench/concurrency.py) · P7 releases at cycle 2,197; P0–P6 match control |
+| [Live GDS viewer](https://ankitra-j.github.io/omega/) · [10/10 precheck](reports/final-precheck.xml) · [Zero DRC & antenna](reports/final-checks.json) | [Paired sim](verification/bench/concurrency.py) · P7 releases at cycle 2,197; P0–P6 match control |
 
 <details>
 <summary><strong>Preview capture &amp; experiment plots</strong> (CAN, USB, ARP, UART, Veto, Feed latency, SPI mux)</summary>
