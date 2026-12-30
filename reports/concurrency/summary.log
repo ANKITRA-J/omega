@@ -1,0 +1,6 @@
+contended half=5 min=5 p50=5.0 max=13 jitter=8 max_edge_lag=5440 edges=1362..1364
+contended half=8 min=8 p50=8.0 max=16 jitter=8 max_edge_lag=1366 edges=1361..1362
+contended half=13 min=13 p50=13.0 max=21 jitter=8 max_edge_lag=460 edges=908..908
+contended half=31 min=31 p50=31 max=39 jitter=8 max_edge_lag=201 edges=389..390
+PASS captures=480 baseline=32 unchanged=416 changed=32 unchanged_comparison_samples=5111808 unchanged_edges=553553
+PASS register_reads=1152 trace_while_recording_unavailable=512 trace_frozen_valid=256

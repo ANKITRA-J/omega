@@ -1,0 +1,3 @@
+PASS duplicate codec assignment rejected at load, status=00000020
+PASS one deliberately late edge detected, one changed sample
+profiles 15 captures 480 failures 0
