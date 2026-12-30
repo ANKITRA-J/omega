@@ -1,0 +1,9 @@
+PASS policy mask cleared: no IRQ, P2 low for two clocks, P5 still enabled at former IRQ
+REJECT missing IRQ sample: IRQ/release expected at 3201 | IRQ waveform at 3201
+REJECT one-clock late P5 release: IRQ/release expected at 3201 | P5 drive at 3201
+REJECT extra P2 low: P2 drive at 3201
+REJECT missing SPI enable: healthy pin difference at 3201
+REJECT bad CRC: CRC 4513223d/4513223c
+REJECT wrong owner: trace cause/engine/PC
+REJECT wrong status: status 00000017/60010057
+PASS 7/7 capture corruptions rejected

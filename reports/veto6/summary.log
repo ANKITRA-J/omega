@@ -1,0 +1,12 @@
+ARCHIVE simulation: 10000 pairs 120871301 clocks
+causes 1..6: [2000, 2000, 2000, 2000, 2000, 0] trigger_to_irq: {9: 8000, 12: 2000}
+PASS 116 saved samples across six veto windows
+VETO6 simulation: cause pairs samples trigger_to_irq_min p50 max
+1 1000 12116800 4 10.0 17
+2 1000 12085625 4 10.0 17
+3 1000 12128023 4 11.0 17
+4 1000 12214762 4 11.0 17
+5 1000 12131271 5 18.0 31
+6 1000 12087858 5 11.5 18
+PASS pairs=6000 failed=0 cycles=72764339 transfers=24000
+disturbed_transfers=0 changed_samples=0 release_minus_irq=0 policy_low_clocks=1
