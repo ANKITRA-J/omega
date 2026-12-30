@@ -4,7 +4,7 @@
 [![Tests](https://github.com/ANKITRA-J/omega/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/ANKITRA-J/omega/actions/workflows/test.yaml)
 [![Docs](https://github.com/ANKITRA-J/omega/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/ANKITRA-J/omega/actions/workflows/docs.yaml)
 
-**Omega keeps a faulty protocol program from disrupting the others.**
+**Omega stops a faulty program from taking over other programs' pins.**
 
 [Judges: start here](#main-results) · [Showcase](https://omega-asic.pages.dev/) · [Live GDS viewer](https://ankitra-j.github.io/omega/) · [Paper (PDF)](paper/Omega.pdf) · [Tutorial](docs/tutorial.md) · [Open issues](#limitations-and-open-issues) · [AI use](AI_USE.md)
 
@@ -26,7 +26,7 @@ This protects pin ownership. Programs sharing a full queue [can still delay each
 | [36 MHz external devices · openXC7](#physical-ethernet-phy-and-spi-flash-36-mhz-openxc7) | **10/10** real 10BASE-T ARP cases over RJ45 and **4/4** read-only Micron flash checks. |
 | [36 MHz blind copper test · openXC7](reports/board_blind/) | **30/30** family and **30/30** exact by the [scoring rules](reports/board_blind/scripts/blind_score.py). Omega captured edges. A host classified them before unsealing. |
 
-Badges track `main`. [Recorded results](docs/results.md#hosted-build) are from `11d9c75`. This update uses `[skip ci]`.
+Badges track `main`. Previous green [hosted results](docs/results.md#hosted-build) are from `11d9c75`.
 
 ### Deterministic latency and bring-up readiness
 
